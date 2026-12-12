@@ -1,0 +1,36 @@
+/* Envolia : uniquement la couleur de marque, branchée sur les variables de Bootstrap 5.3.
+   Toute la mise en forme vient des classes Bootstrap. */
+:root {
+  --bs-primary: #2f6fed;
+  --bs-primary-rgb: 47, 111, 237;
+  --bs-link-color: #2f6fed;
+  --bs-link-color-rgb: 47, 111, 237;
+  --bs-link-hover-color: #1f55c2;
+  --bs-link-hover-color-rgb: 31, 85, 194;
+}
+.btn-primary {
+  --bs-btn-bg: #2f6fed;
+  --bs-btn-border-color: #2f6fed;
+  --bs-btn-hover-bg: #1f55c2;
+  --bs-btn-hover-border-color: #1f55c2;
+  --bs-btn-active-bg: #1a47a3;
+  --bs-btn-active-border-color: #1a47a3;
+}
+.btn-outline-primary {
+  --bs-btn-color: #2f6fed;
+  --bs-btn-border-color: #2f6fed;
+  --bs-btn-hover-bg: #2f6fed;
+  --bs-btn-hover-border-color: #2f6fed;
+  --bs-btn-active-bg: #1f55c2;
+  --bs-btn-active-border-color: #1f55c2;
+}
+.nav-pills {
+  --bs-nav-pills-link-active-bg: #2f6fed;
+}
+.form-check-input:checked {
+  background-color: #2f6fed;
+  border-color: #2f6fed;
+}
+.btn-check:checked + .btn-outline-primary {
+  color: #fff;
+}
