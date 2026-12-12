@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { boutiqueDuVendeur, effacerProduit } from "@/lib/actions-produits";
+import { basculerPublication, boutiqueDuVendeur, effacerProduit } from "@/lib/actions-produits";
 import { formatPrix, listerProduitsVendeur } from "@/lib/catalogue";
 
 export const metadata = { title: "Mes produits — Envolia" };
@@ -24,6 +24,13 @@ export default async function MesProduits() {
         </Link>
       </div>
 
+      {produits.some((p) => !p.publie) && (
+        <div className="alert alert-warning">
+          <strong>{produits.filter((p) => !p.publie).length} produit(s) en brouillon</strong> : ils
+          n&apos;apparaissent pas sur votre vitrine publique ni dans la marketplace.
+          Cliquez sur <strong>Publier</strong> pour les mettre en vente.
+        </div>
+      )}
       {produits.length === 0 ? (
         <div className="card border-0 shadow-sm">
           <div className="card-body p-4 text-center">
@@ -63,7 +70,12 @@ export default async function MesProduits() {
                         <span className="badge text-bg-secondary">Brouillon</span>
                       )}
                     </td>
-                    <td className="text-end">
+                    <td className="text-end text-nowrap">
+                      <form className="d-inline" action={basculerPublication.bind(null, p.id)}>
+                        <button type="submit" className={`btn btn-sm me-2 ${p.publie ? "btn-outline-warning" : "btn-success"}`}>
+                          {p.publie ? "Dépublier" : "Publier"}
+                        </button>
+                      </form>
                       <Link
                         href={`/dashboard/produits/${p.id}`}
                         className="btn btn-sm btn-outline-secondary me-2"
