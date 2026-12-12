@@ -34,13 +34,14 @@
     "db:seed": "node prisma/seed.mjs",
     "test:isolation": "tsx --test tests/isolation.test.mts",
     "test:commandes": "tsx --test tests/commandes.test.mts",
-    "test": "tsx --test --test-concurrency=1 tests/blocs.test.mts tests/designs.test.mts tests/isolation.test.mts tests/commandes.test.mts tests/sprint4.test.mts tests/livraison-promo.test.mts tests/badge-import-conseils.test.mts tests/marketing-variantes-domaine.test.mts",
+    "test": "tsx --test --test-concurrency=1 tests/blocs.test.mts tests/designs.test.mts tests/isolation.test.mts tests/commandes.test.mts tests/sprint4.test.mts tests/livraison-promo.test.mts tests/badge-import-conseils.test.mts tests/marketing-variantes-domaine.test.mts tests/sorties-financement-admin.test.mts",
     "test:sprint4": "tsx --test tests/sprint4.test.mts",
     "test:blocs": "tsx --test tests/blocs.test.mts",
     "test:designs": "tsx --test tests/designs.test.mts",
     "test:livraison-promo": "tsx --test tests/livraison-promo.test.mts",
     "test:badge-import-conseils": "tsx --test tests/badge-import-conseils.test.mts",
-    "test:marketing-variantes-domaine": "tsx --test tests/marketing-variantes-domaine.test.mts"
+    "test:marketing-variantes-domaine": "tsx --test tests/marketing-variantes-domaine.test.mts",
+    "test:sorties-financement-admin": "tsx --test tests/sorties-financement-admin.test.mts"
   },
   "version": "0.1.0"
 }
