@@ -138,10 +138,26 @@ export async function modifierProduit(
 
 /** Retourne true si supprimé, false si ce n'est pas le sien. */
 export async function supprimerProduit(shopId: string, produitId: string) {
-  const { count } = await prisma.product.deleteMany({
-    where: { id: produitId, shopId },
+  // L'historique des commandes et les avis sont conservés (nom/prix figés,
+  // lien produit mis à NULL) ; les favoris du produit disparaissent.
+  return prisma.$transaction(async (tx) => {
+    const produit = await tx.product.findFirst({
+      where: { id: produitId, shopId },
+      select: { id: true },
+    });
+    if (!produit) return false;
+    await tx.favorite.deleteMany({ where: { productId: produitId } });
+    await tx.review.updateMany({
+      where: { productId: produitId },
+      data: { productId: null },
+    });
+    await tx.orderItem.updateMany({
+      where: { productId: produitId },
+      data: { productId: null },
+    });
+    await tx.product.delete({ where: { id: produitId } });
+    return true;
   });
-  return count > 0;
 }
 
 /* ---------- Lecture publique ---------- */

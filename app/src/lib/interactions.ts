@@ -30,13 +30,13 @@ export async function produitsPlusVendus(limite = 8) {
   });
   if (agregats.length === 0) return [];
   const produits = await prisma.product.findMany({
-    where: { id: { in: agregats.map((a) => a.productId) }, publie: true },
-    include: { shop: { select: { nom: true, slug: true } }, variants: { select: { id: true } } },
+    where: { id: { in: agregats.map((a) => a.productId).filter((id): id is string => id !== null) }, publie: true },
+    include: { shop: { select: { nom: true, slug: true, siret: true, siretVerifie: true } }, variants: { select: { id: true } } },
   });
   const parId = new Map(produits.map((p) => [p.id, p]));
   return agregats
     .map((a) => {
-      const produit = parId.get(a.productId);
+      const produit = a.productId ? parId.get(a.productId) : undefined;
       return produit ? { produit, quantiteVendue: a._sum.quantite ?? 0 } : null;
     })
     .filter((x): x is NonNullable<typeof x> => x !== null);

@@ -284,6 +284,9 @@ export async function confirmerCommande(
           );
         }
       }
+      if (!item.productId) {
+        throw new ErreurCommande(`« ${item.nom} » n'est plus en vente.`);
+      }
       const { count } = await tx.product.updateMany({
         where: { id: item.productId, stock: { gte: item.quantite } },
         data: { stock: { decrement: item.quantite } },
