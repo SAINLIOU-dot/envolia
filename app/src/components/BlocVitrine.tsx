@@ -8,10 +8,12 @@ export default function BlocVitrine({
   bloc,
   couleur,
   nomBoutique,
+  slug,
 }: {
   bloc: Bloc;
   couleur: string;
   nomBoutique: string;
+  slug?: string;
 }) {
   const align = bloc.alignement === "gauche" ? "text-start" : bloc.alignement === "droite" ? "text-end" : "text-center";
   const fondStyle =
@@ -106,8 +108,14 @@ export default function BlocVitrine({
               <h2 className="h4 fw-bold">{bloc.titre || "Une question ?"}</h2>
               {bloc.texte && <p className="text-body-secondary">{bloc.texte}</p>}
               <p className="mb-0 small text-body-secondary">
-                La messagerie client-vendeur arrive bientôt sur Envolia.
+                Utilisez le bouton « Envoyer un message » en haut de cette
+                vitrine pour écrire directement au vendeur.
               </p>
+              {slug && (
+                <a href="#contact-vendeur" className="btn btn-primary mt-3">
+                  Envoyer un message au vendeur
+                </a>
+              )}
             </div>
           </div>
         </div></section>

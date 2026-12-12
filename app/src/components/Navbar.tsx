@@ -48,9 +48,17 @@ export default async function Navbar() {
               <span className="badge text-bg-primary ms-1">{articles}</span>
             </Link>
             {connecte && (
-              <Link href="/commandes" className="btn btn-outline-secondary">
-                Mes commandes
-              </Link>
+              <>
+                <Link href="/commandes" className="btn btn-outline-secondary">
+                  Mes commandes
+                </Link>
+                <Link href="/favoris" className="btn btn-outline-secondary">
+                  Favoris
+                </Link>
+                <Link href="/messages" className="btn btn-outline-secondary">
+                  Messages
+                </Link>
+              </>
             )}
           </div>
           {connecte ? (

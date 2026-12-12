@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { formatPrix } from "@/lib/catalogue";
 import AjouterPanier from "./AjouterPanier";
+import BoutonFavori from "./BoutonFavori";
 
 type ProduitCarte = {
   id: string;
@@ -16,10 +17,16 @@ export default function CarteProduit({
   produit,
   couleur,
   classeCarte = "card h-100 shadow-sm",
+  estFavori = false,
+  connecte = false,
+  quantiteVendue,
 }: {
   produit: ProduitCarte;
   couleur?: string;
   classeCarte?: string;
+  estFavori?: boolean;
+  connecte?: boolean;
+  quantiteVendue?: number;
 }) {
   return (
     <div className={classeCarte}>
@@ -57,8 +64,11 @@ export default function CarteProduit({
         )}
       </div>
       </Link>
-      <div className="card-footer bg-body border-top-0 pt-0">
+      <div className="card-footer bg-body border-top-0 pt-0 d-flex gap-2 align-items-center">
         <AjouterPanier produitId={produit.id} stock={produit.stock} compact />
+        <span className="ms-auto">
+          <BoutonFavori produitId={produit.id} estFavori={estFavori} connecte={connecte} />
+        </span>
       </div>
     </div>
   );
