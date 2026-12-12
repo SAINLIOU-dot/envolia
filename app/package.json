@@ -1,0 +1,38 @@
+{
+  "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "bcryptjs": "^3.0.2",
+    "bootstrap": "^5.3.3",
+    "next": "^15.5.0",
+    "next-auth": "^5.0.0-beta.32",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "stripe": "^23.3.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "prisma": "^6.19.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.8.0"
+  },
+  "name": "envolia-app",
+  "private": true,
+  "scripts": {
+    "build": "prisma generate && next build",
+    "dev": "next dev",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:studio": "prisma studio",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "db:seed": "node prisma/seed.mjs",
+    "test:isolation": "tsx --test tests/isolation.test.mts",
+    "test:commandes": "tsx --test tests/commandes.test.mts",
+    "test": "tsx --test tests/isolation.test.mts tests/commandes.test.mts"
+  },
+  "version": "0.1.0"
+}
