@@ -3,15 +3,19 @@
 import { useActionState, useState } from "react";
 import type { EtatFormulaire } from "@/lib/actions";
 import { actionDeposerAvis } from "@/lib/actions-client";
+import { IconeEtoile } from "@/components/Icones";
 
 /** Étoiles d'affichage d'une note (1-5), lecture seule. */
 export function Etoiles({ note }: { note: number }) {
   const pleines = Math.round(note);
   return (
     <span aria-label={`Note ${note.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} sur 5`}>
-      <span aria-hidden="true" className="text-warning">
-        {"★".repeat(pleines)}
-        <span className="text-body-tertiary">{"★".repeat(5 - pleines)}</span>
+      <span aria-hidden="true" className="d-inline-flex gap-1 align-middle">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <span key={n} className={n <= pleines ? "text-warning" : "text-body-tertiary"}>
+            <IconeEtoile taille={16} rempli={n <= pleines} />
+          </span>
+        ))}
       </span>
     </span>
   );
@@ -100,7 +104,7 @@ export function FormulaireAvis({ produitId }: { produitId: string }) {
               aria-label={`${n} étoile${n > 1 ? "s" : ""}`}
               onClick={() => setNote(n)}
             >
-              ★
+              <IconeEtoile taille={18} rempli={n <= note} />
             </button>
           ))}
           <input type="hidden" name="note" value={note} />

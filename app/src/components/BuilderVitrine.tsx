@@ -8,6 +8,7 @@ import {
   type TypeBloc,
 } from "@/lib/blocs";
 import { enregistrerBlocs } from "@/lib/actions-produits";
+import { IconeAlignCentre, IconeAlignDroite, IconeAlignGauche, IconeAnnuler, IconeBureau, IconeCoche, IconeDescendre, IconeFermer, IconeMobile, IconeMonter, IconePoignee, IconeRefaire, MiniatureBloc } from "@/components/Icones";
 
 /**
  * Mode « building » de la vitrine, sur le principe d'Odoo Website :
@@ -156,12 +157,12 @@ export default function BuilderVitrine({
           Glissez les blocs dans la page, cliquez dessus pour les modifier, puis enregistrez.
         </span>
         <div className="btn-group btn-group-sm" role="group" aria-label="Aperçu appareil">
-          <button type="button" className={`btn ${appareil === "bureau" ? "btn-primary" : "btn-outline-secondary"}`} onClick={() => setAppareil("bureau")}>🖥️ Bureau</button>
-          <button type="button" className={`btn ${appareil === "mobile" ? "btn-primary" : "btn-outline-secondary"}`} onClick={() => setAppareil("mobile")}>📱 Mobile</button>
+          <button type="button" className={`btn ${appareil === "bureau" ? "btn-primary" : "btn-outline-secondary"}`} onClick={() => setAppareil("bureau")}><IconeBureau taille={16} /> Bureau</button>
+          <button type="button" className={`btn ${appareil === "mobile" ? "btn-primary" : "btn-outline-secondary"}`} onClick={() => setAppareil("mobile")}><IconeMobile taille={16} /> Mobile</button>
         </div>
         <div className="btn-group btn-group-sm" role="group" aria-label="Historique">
-          <button type="button" className="btn btn-outline-secondary" onClick={annuler} disabled={!historique.length} title="Annuler">↩</button>
-          <button type="button" className="btn btn-outline-secondary" onClick={refaire} disabled={!futur.length} title="Refaire">↪</button>
+          <button type="button" className="btn btn-outline-secondary" onClick={annuler} disabled={!historique.length} title="Annuler"><IconeAnnuler taille={16} /></button>
+          <button type="button" className="btn btn-outline-secondary" onClick={refaire} disabled={!futur.length} title="Refaire"><IconeRefaire taille={16} /></button>
         </div>
         {modifie && <span className="badge text-bg-warning">Modifications non enregistrées</span>}
         <div className="ms-auto d-flex gap-2">
@@ -203,7 +204,7 @@ export default function BuilderVitrine({
                   title="Glisser dans la page, ou cliquer pour ajouter en bas"
                   style={{ cursor: "grab" }}
                 >
-                  <span aria-hidden="true">{c.icone}</span>
+                  <MiniatureBloc type={c.type} />
                   <span>
                     <span className="fw-semibold d-block">{c.nom}</span>
                     <small className="text-body-secondary">{c.description}</small>
@@ -274,7 +275,7 @@ export default function BuilderVitrine({
                 <div className="mb-3">
                   <div className="form-label">Alignement</div>
                   <div className="btn-group w-100" role="group" aria-label="Alignement">
-                    {([["gauche", "⬅"], ["centre", "↔"], ["droite", "➡"]] as const).map(([v, l]) => (
+                    {([["gauche", <IconeAlignGauche key="g" taille={16} />], ["centre", <IconeAlignCentre key="c" taille={16} />], ["droite", <IconeAlignDroite key="d" taille={16} />]] as const).map(([v, l]) => (
                       <button key={v} type="button" className={`btn btn-sm ${blocSel.alignement === v ? "btn-primary" : "btn-outline-secondary"}`} onClick={() => modifier(blocSel.id, "alignement", v)}>{l} {v}</button>
                     ))}
                   </div>
@@ -344,14 +345,14 @@ export default function BuilderVitrine({
                       title="Glisser pour déplacer le bloc"
                       aria-label="Poignée de déplacement"
                     >
-                      ⠿
+                      <IconePoignee taille={18} />
                     </span>
                     <strong className="small">{nomType(bloc.type)}</strong>
                     <span className="ms-auto d-flex gap-1">
-                      <button type="button" className="btn btn-sm btn-outline-secondary" onClick={(e) => { e.stopPropagation(); deplacer(bloc.id, -1); }} aria-label="Monter le bloc">↑</button>
-                      <button type="button" className="btn btn-sm btn-outline-secondary" onClick={(e) => { e.stopPropagation(); deplacer(bloc.id, 1); }} aria-label="Descendre le bloc">↓</button>
+                      <button type="button" className="btn btn-sm btn-outline-secondary" onClick={(e) => { e.stopPropagation(); deplacer(bloc.id, -1); }} aria-label="Monter le bloc"><IconeMonter taille={16} /></button>
+                      <button type="button" className="btn btn-sm btn-outline-secondary" onClick={(e) => { e.stopPropagation(); deplacer(bloc.id, 1); }} aria-label="Descendre le bloc"><IconeDescendre taille={16} /></button>
                       {bloc.type !== "produits" && (
-                        <button type="button" className="btn btn-sm btn-outline-danger" onClick={(e) => { e.stopPropagation(); supprimer(bloc.id); }} aria-label="Supprimer le bloc">✕</button>
+                        <button type="button" className="btn btn-sm btn-outline-danger" onClick={(e) => { e.stopPropagation(); supprimer(bloc.id); }} aria-label="Supprimer le bloc"><IconeFermer taille={15} /></button>
                       )}
                     </span>
                   </div>
@@ -487,7 +488,7 @@ function ApercuBloc({
           {champ("titre", "h5 fw-bold", "Pourquoi nous choisir")}
           <div className="row mt-2">
             {(points.length ? points : ["Fait main", "Livraison soignée", "Retours faciles"]).map((pt) => (
-              <div className="col-4" key={pt}><span style={{ color: surFond ? "#fff" : couleur }}>✓</span> <strong className="small">{pt}</strong></div>
+              <div className="col-4" key={pt}><span style={{ color: surFond ? "#fff" : couleur }}><IconeCoche taille={16} /></span> <strong className="small">{pt}</strong></div>
             ))}
           </div>
           <small className={surFond ? "opacity-75" : "text-body-secondary"}>Modifiez les 3 points dans les options (séparés par | ).</small>

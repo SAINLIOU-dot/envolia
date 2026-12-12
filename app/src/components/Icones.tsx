@@ -1,0 +1,132 @@
+import type { TypeBloc } from "@/lib/blocs";
+
+/**
+ * Icônes professionnelles Envolia — SVG vectoriel intégré (aucun emoji,
+ * aucune image externe) : trait fin, coins arrondis, couleur héritée,
+ * dans l'esprit des constructeurs de site du marché (Odoo, Shopify, Wix).
+ */
+
+type Props = { taille?: number; className?: string };
+
+function Base({ taille = 20, className, children, rempli = false }: Props & { children: React.ReactNode; rempli?: boolean }) {
+  return (
+    <svg
+      width={taille}
+      height={taille}
+      viewBox="0 0 24 24"
+      fill={rempli ? "currentColor" : "none"}
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+    >
+      {children}
+    </svg>
+  );
+}
+
+export const IconeBanniere = (p: Props) => (
+  <Base {...p}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18" /><path d="M7 15h6" /><circle cx="6.5" cy="6.5" r="0.6" fill="currentColor" /></Base>
+);
+export const IconeProduits = (p: Props) => (
+  <Base {...p}><path d="M5 8h14l-1.2 11a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z" /><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10" /></Base>
+);
+export const IconeTexte = (p: Props) => (
+  <Base {...p}><path d="M6 3h8l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" /><path d="M14 3v4h4" /><path d="M8.5 12h7M8.5 15.5h7M8.5 19h4.5" /></Base>
+);
+export const IconeImage = (p: Props) => (
+  <Base {...p}><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="10" r="1.6" /><path d="m4 18 5.5-5.5 3 3L17 11l3 3.5" /></Base>
+);
+export const IconeAvantages = (p: Props) => (
+  <Base {...p}><circle cx="12" cy="10" r="6" /><path d="m12 7 1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3L8.7 9.4 11 9.1 12 7Z" /><path d="m8.5 15-1.3 6 4.8-2.6L16.8 21l-1.3-6" /></Base>
+);
+export const IconeAppel = (p: Props) => (
+  <Base {...p}><path d="M4 10v4a1 1 0 0 0 1 1h2l9 5V4L7 9H5a1 1 0 0 0-1 1Z" /><path d="M7 15v4a2 2 0 0 0 4 0v-2.5" /><path d="M19.5 9.5a4 4 0 0 1 0 5" /></Base>
+);
+export const IconeContact = (p: Props) => (
+  <Base {...p}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 7 8.5 6 8.5-6" /></Base>
+);
+export const IconeBureau = (p: Props) => (
+  <Base {...p}><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M9 20h6M12 16v4" /></Base>
+);
+export const IconeMobile = (p: Props) => (
+  <Base {...p}><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M10.5 5h3" /></Base>
+);
+export const IconeCoeur = ({ rempli = false, ...p }: Props & { rempli?: boolean }) => (
+  <Base {...p} rempli={rempli}><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8 3.8c0 5.7-8 10.7-8 10.7Z" /></Base>
+);
+export const IconeEtoile = ({ rempli = false, ...p }: Props & { rempli?: boolean }) => (
+  <Base {...p} rempli={rempli}><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5Z" /></Base>
+);
+export const IconeCoche = (p: Props) => (
+  <Base {...p}><circle cx="12" cy="12" r="9" /><path d="m8.5 12.5 2.5 2.5 4.5-5.5" /></Base>
+);
+export const IconePoignee = (p: Props) => (
+  <Base {...p} rempli><circle cx="9" cy="6" r="1.3" stroke="none" /><circle cx="15" cy="6" r="1.3" stroke="none" /><circle cx="9" cy="12" r="1.3" stroke="none" /><circle cx="15" cy="12" r="1.3" stroke="none" /><circle cx="9" cy="18" r="1.3" stroke="none" /><circle cx="15" cy="18" r="1.3" stroke="none" /></Base>
+);
+export const IconeAnnuler = (p: Props) => (
+  <Base {...p}><path d="M8 5 4 9l4 4" /><path d="M4 9h9a6 6 0 0 1 0 12h-3" /></Base>
+);
+export const IconeRefaire = (p: Props) => (
+  <Base {...p}><path d="m16 5 4 4-4 4" /><path d="M20 9h-9a6 6 0 0 0 0 12h3" /></Base>
+);
+export const IconeAlignGauche = (p: Props) => (
+  <Base {...p}><path d="M4 6h16M4 10h10M4 14h16M4 18h10" /></Base>
+);
+export const IconeAlignCentre = (p: Props) => (
+  <Base {...p}><path d="M4 6h16M7 10h10M4 14h16M7 18h10" /></Base>
+);
+export const IconeAlignDroite = (p: Props) => (
+  <Base {...p}><path d="M4 6h16M10 10h10M4 14h16M10 18h10" /></Base>
+);
+export const IconeFermer = (p: Props) => (
+  <Base {...p}><path d="m6 6 12 12M18 6 6 18" /></Base>
+);
+export const IconeMonter = (p: Props) => (
+  <Base {...p}><path d="m6 14 6-6 6 6" /></Base>
+);
+export const IconeDescendre = (p: Props) => (
+  <Base {...p}><path d="m6 10 6 6 6-6" /></Base>
+);
+
+export function IconeBloc({ type, taille = 20 }: { type: TypeBloc; taille?: number }) {
+  switch (type) {
+    case "banniere": return <IconeBanniere taille={taille} />;
+    case "produits": return <IconeProduits taille={taille} />;
+    case "texte": return <IconeTexte taille={taille} />;
+    case "image": return <IconeImage taille={taille} />;
+    case "avantages": return <IconeAvantages taille={taille} />;
+    case "appel": return <IconeAppel taille={taille} />;
+    case "contact": return <IconeContact taille={taille} />;
+  }
+}
+
+/**
+ * Miniature filaire du bloc, comme les vignettes de blocs des constructeurs
+ * concurrents : on voit la forme de la section avant de la déposer.
+ */
+export function MiniatureBloc({ type }: { type: TypeBloc }) {
+  const fond = "#eef3fe";
+  const trait = "#2f6fed";
+  const gris = "#c3cede";
+  const commun = { width: 72, height: 48, viewBox: "0 0 72 48", "aria-hidden": true as const, focusable: false as const };
+  switch (type) {
+    case "banniere":
+      return (<svg {...commun}><rect width="72" height="48" rx="6" fill={trait} /><rect x="16" y="13" width="40" height="6" rx="3" fill="#fff" /><rect x="22" y="23" width="28" height="4" rx="2" fill="#ffffffb3" /><rect x="26" y="32" width="20" height="7" rx="3.5" fill="#fff" /></svg>);
+    case "produits":
+      return (<svg {...commun}><rect width="72" height="48" rx="6" fill={fond} />{[6, 27, 48].map((x) => (<g key={x}><rect x={x} y="8" width="18" height="20" rx="3" fill="#fff" stroke={gris} /><rect x={x + 3} y="32" width="12" height="3.5" rx="1.75" fill={gris} /><rect x={x + 3} y="38" width="8" height="3.5" rx="1.75" fill={trait} /></g>))}</svg>);
+    case "texte":
+      return (<svg {...commun}><rect width="72" height="48" rx="6" fill="#fff" stroke={gris} /><rect x="10" y="9" width="26" height="6" rx="3" fill={trait} />{[21, 28, 35].map((y, i) => (<rect key={y} x="10" y={y} width={i === 2 ? 34 : 52} height="4" rx="2" fill={gris} />))}</svg>);
+    case "image":
+      return (<svg {...commun}><rect width="72" height="48" rx="6" fill={fond} /><rect x="8" y="8" width="56" height="32" rx="4" fill="#fff" stroke={gris} /><circle cx="22" cy="18" r="4" fill={trait} opacity=".55" /><path d="M10 38 28 24l10 8 12-11 12 12v5H10Z" fill={trait} opacity=".8" /></svg>);
+    case "avantages":
+      return (<svg {...commun}><rect width="72" height="48" rx="6" fill={fond} />{[14, 36, 58].map((x) => (<g key={x}><circle cx={x} cy="17" r="7" fill="#fff" stroke={trait} strokeWidth="1.6" /><path d={`m${x - 3} 17 2.2 2.2L${x + 3.4} 14.6`} fill="none" stroke={trait} strokeWidth="1.8" strokeLinecap="round" /><rect x={x - 8} y="30" width="16" height="4" rx="2" fill={gris} /></g>))}</svg>);
+    case "appel":
+      return (<svg {...commun}><rect width="72" height="48" rx="6" fill={trait} /><rect x="8" y="14" width="32" height="6" rx="3" fill="#fff" /><rect x="8" y="24" width="24" height="4" rx="2" fill="#ffffffb3" /><rect x="46" y="17" width="19" height="13" rx="6.5" fill="#fff" /></svg>);
+    case "contact":
+      return (<svg {...commun}><rect width="72" height="48" rx="6" fill="#fff" stroke={gris} /><rect x="14" y="11" width="44" height="26" rx="4" fill={fond} stroke={trait} strokeWidth="1.6" /><path d="m16 14 20 13 20-13" fill="none" stroke={trait} strokeWidth="1.8" strokeLinecap="round" /></svg>);
+  }
+}

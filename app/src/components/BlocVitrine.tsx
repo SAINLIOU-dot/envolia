@@ -1,4 +1,5 @@
 import type { Bloc } from "@/lib/blocs";
+import { IconeCoche } from "@/components/Icones";
 
 /**
  * Rendu public d'un bloc de vitrine (hors bloc « produits », rendu par la page
@@ -77,7 +78,7 @@ export default function BlocVitrine({
             <div className="row g-3 text-center">
               {(points.length ? points : ["Fait main", "Livraison soignée", "Retours faciles"]).map((p) => (
                 <div className="col-md-4" key={p}>
-                  <div className="fs-3" style={{ color: couleur }} aria-hidden="true">✓</div>
+                  <div style={{ color: couleur }} aria-hidden="true"><IconeCoche taille={30} /></div>
                   <div className="fw-semibold">{p}</div>
                 </div>
               ))}

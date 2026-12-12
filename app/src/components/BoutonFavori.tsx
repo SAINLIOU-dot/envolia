@@ -1,4 +1,5 @@
 import { actionBasculerFavori } from "@/lib/actions-client";
+import { IconeCoeur } from "@/components/Icones";
 
 /**
  * Cœur favori (Sprint 4). Formulaire serveur : l'état vient du serveur,
@@ -24,7 +25,7 @@ export default function BoutonFavori({
         aria-label="Se connecter pour mettre en favoris"
         title="Se connecter pour mettre en favoris"
       >
-        🤍{libelle ? " Mettre en favoris" : ""}
+        <IconeCoeur taille={16} />{libelle ? " Mettre en favoris" : ""}
       </a>
     );
   }
@@ -37,7 +38,7 @@ export default function BoutonFavori({
         aria-label={estFavori ? "Retirer des favoris" : "Mettre en favoris"}
         title={estFavori ? "Retirer des favoris" : "Mettre en favoris"}
       >
-        {estFavori ? "❤️" : "🤍"}
+        <IconeCoeur taille={16} rempli={estFavori} />
         {libelle ? (estFavori ? " Dans vos favoris" : " Mettre en favoris") : ""}
       </button>
     </form>
