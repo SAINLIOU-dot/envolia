@@ -19,9 +19,14 @@ export default async function MesProduits() {
             <Link href={`/boutique/${shop.slug}`}>voir ma vitrine publique</Link>
           </p>
         </div>
-        <Link href="/dashboard/produits/nouveau" className="btn btn-primary">
-          Ajouter un produit
-        </Link>
+        <div className="d-flex flex-wrap gap-2">
+          <Link href="/dashboard/produits/importer" className="btn btn-outline-primary">
+            Importer (CSV / Etsy)
+          </Link>
+          <Link href="/dashboard/produits/nouveau" className="btn btn-primary">
+            Ajouter un produit
+          </Link>
+        </div>
       </div>
 
       {produits.some((p) => !p.publie) && (
@@ -37,9 +42,14 @@ export default async function MesProduits() {
             <p className="text-body-secondary">
               Aucun produit pour l&apos;instant. Enregistrez votre première marchandise.
             </p>
-            <Link href="/dashboard/produits/nouveau" className="btn btn-primary">
-              Ajouter un produit
-            </Link>
+            <div className="d-flex flex-wrap justify-content-center gap-2">
+              <Link href="/dashboard/produits/nouveau" className="btn btn-primary">
+                Ajouter un produit
+              </Link>
+              <Link href="/dashboard/produits/importer" className="btn btn-outline-primary">
+                Importer depuis Etsy ou un CSV
+              </Link>
+            </div>
           </div>
         </div>
       ) : (
