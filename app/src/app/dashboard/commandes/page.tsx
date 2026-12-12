@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { boutiqueDuVendeur } from "@/lib/actions-produits";
 import { avancerCommande } from "@/lib/actions-panier";
+import { expedierCommande } from "@/lib/actions-livraison-promo";
 import { formatPrix } from "@/lib/catalogue";
 import { LIBELLES_STATUT, listerCommandesVendeur } from "@/lib/commandes";
 
@@ -45,6 +46,18 @@ export default async function CommandesVendeur() {
                     <span>{formatPrix(i.prixCents * i.quantite)}</span>
                   </li>
                 ))}
+                {c.remiseCents > 0 && (
+                  <li className="list-group-item d-flex justify-content-between text-success">
+                    <span>Remise{c.codePromo ? ` (${c.codePromo})` : ""}</span>
+                    <span>-{formatPrix(c.remiseCents)}</span>
+                  </li>
+                )}
+                <li className="list-group-item d-flex justify-content-between">
+                  <span>Livraison</span>
+                  <span>
+                    {c.fraisPortCents === 0 ? "Offerte" : formatPrix(c.fraisPortCents)}
+                  </span>
+                </li>
               </ul>
               <div className="card-footer bg-body d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <span className="small text-body-secondary">
@@ -54,17 +67,42 @@ export default async function CommandesVendeur() {
                   {" · source : "}
                   {c.source === "DOMAINE" ? "domaine propre" : "marketplace"}
                 </span>
-                <span className="d-flex gap-2">
-                  {(c.statut === "payee" || c.statut === "payee_simulee") && (
-                    <form action={avancerCommande.bind(null, c.id, "expediee")}>
+                <span className="d-flex flex-wrap gap-2 align-items-center">
+                  {(c.statut === "payee" ||
+                    c.statut === "payee_simulee" ||
+                    c.statut === "expediee") && (
+                    <form
+                      action={expedierCommande.bind(null, c.id)}
+                      className="d-flex flex-wrap gap-1"
+                    >
+                      <input
+                        type="text"
+                        name="transporteur"
+                        className="form-control form-control-sm"
+                        style={{ maxWidth: "9rem" }}
+                        placeholder="Transporteur"
+                        defaultValue={c.transporteur ?? ""}
+                        aria-label="Transporteur"
+                      />
+                      <input
+                        type="text"
+                        name="numeroSuivi"
+                        className="form-control form-control-sm"
+                        style={{ maxWidth: "11rem" }}
+                        placeholder="N° de suivi"
+                        defaultValue={c.numeroSuivi ?? ""}
+                        aria-label="Numéro de suivi"
+                      />
                       <button className="btn btn-sm btn-primary" type="submit">
-                        Marquer expédiée
+                        {c.statut === "expediee"
+                          ? "Mettre à jour le suivi"
+                          : "Marquer expédiée"}
                       </button>
                     </form>
                   )}
                   {c.statut === "expediee" && (
                     <form action={avancerCommande.bind(null, c.id, "livree")}>
-                      <button className="btn btn-sm btn-primary" type="submit">
+                      <button className="btn btn-sm btn-outline-primary" type="submit">
                         Marquer livrée
                       </button>
                     </form>
