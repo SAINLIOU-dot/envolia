@@ -44,6 +44,11 @@ export default async function Navbar() {
                 Sorties
               </Link>
             </li>
+            <li className="nav-item">
+              <Link className="nav-link text-nowrap fw-medium" href="/tarifs">
+                Tarifs
+              </Link>
+            </li>
           </ul>
           <div className="d-flex gap-2 align-items-center flex-nowrap">
             <Link href="/panier" className="btn btn-outline-primary btn-sm text-nowrap">
