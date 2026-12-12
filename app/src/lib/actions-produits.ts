@@ -140,6 +140,7 @@ export async function enregistrerTheme(
 /** Enregistre la composition de la vitrine (blocs glissés-déposés, mode building). */
 export async function enregistrerBlocs(
   blocsBruts: unknown,
+  apparence?: { nom: string; couleur: string },
 ): Promise<{ erreur?: string }> {
   const { shop } = await boutiqueDuVendeur();
   const parsed = blocsSchema.safeParse(blocsBruts);
@@ -148,7 +149,7 @@ export async function enregistrerBlocs(
     return {
       erreur: tropDeBlocs
         ? "Composition non enregistrée : 20 blocs maximum. Supprimez un bloc, puis enregistrez à nouveau."
-        : "Composition non enregistrée : vérifiez les blocs, notamment les URL d'image (https://…).",
+        : "Composition non enregistrée : vérifiez les blocs, notamment les images (fichier JPEG/PNG/WebP ou URL https://…).",
     };
   }
   // Une seule grille produits : les doublons éventuels sont écartés ici aussi,
@@ -165,9 +166,17 @@ export async function enregistrerBlocs(
     blocs.push({ id: "produits-auto", type: "produits", titre: "Nos produits", texte: "", imageUrl: "", boutonTexte: "", alignement: "centre", fond: "clair", taille: "normal" });
   }
   const actuel = (shop.theme ?? {}) as Record<string, unknown>;
+  // Design préfait / assistant : thème et couleur appliqués avec les blocs,
+  // après validation stricte (jamais de valeur libre venue du client).
+  const apparenceValide =
+    apparence &&
+    ["classique", "epure", "chaleureux"].includes(apparence.nom) &&
+    /^#[0-9a-fA-F]{6}$/.test(apparence.couleur)
+      ? { nom: apparence.nom, couleur: apparence.couleur }
+      : {};
   await prisma.shop.update({
     where: { id: shop.id },
-    data: { theme: { ...actuel, blocs } },
+    data: { theme: { ...actuel, ...apparenceValide, blocs } },
   });
   revalider(shop.slug);
   return {};

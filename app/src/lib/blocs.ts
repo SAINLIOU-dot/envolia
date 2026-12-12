@@ -1,3 +1,5 @@
+import { imageValide } from "./images";
+
 /**
  * Blocs de vitrine — mode « building » façon Odoo :
  * le vendeur glisse-dépose des blocs (bannière, produits, texte, image…)
@@ -95,7 +97,7 @@ export function lireBlocs(theme: unknown): Bloc[] {
       type: b.type as TypeBloc,
       titre: String(b.titre ?? "").slice(0, 140),
       texte: String(b.texte ?? "").slice(0, 2000),
-      imageUrl: /^https?:\/\//.test(String(b.imageUrl ?? "")) ? String(b.imageUrl).slice(0, 500) : "",
+      imageUrl: imageValide(String(b.imageUrl ?? "")) ? String(b.imageUrl ?? "") : "",
       boutonTexte: String(b.boutonTexte ?? "").slice(0, 60),
       alignement: ["gauche", "centre", "droite"].includes(b.alignement ?? "") ? b.alignement! : "centre",
       fond: ["clair", "couleur", "sombre"].includes(b.fond ?? "") ? b.fond! : "clair",

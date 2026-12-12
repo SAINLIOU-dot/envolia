@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { imageValide, MESSAGE_IMAGE_INVALIDE } from "./images";
 
 const siretSchema = z
   .string()
@@ -91,7 +92,7 @@ export const produitSchema = z.object({
     .trim()
     .optional()
     .default("")
-    .refine((v) => v === "" || /^https?:\/\/\S+$/.test(v), "URL d'image invalide (https://…)."),
+    .refine(imageValide, MESSAGE_IMAGE_INVALIDE),
   publie: z.boolean().default(false),
 });
 
@@ -112,9 +113,8 @@ export const blocsSchema = z
       imageUrl: z
         .string()
         .trim()
-        .max(500)
         .default("")
-        .refine((v) => v === "" || /^https?:\/\/\S+$/.test(v), "URL d'image invalide (https://…)."),
+        .refine(imageValide, MESSAGE_IMAGE_INVALIDE),
       boutonTexte: z.string().trim().max(60).default(""),
       alignement: z.enum(["gauche", "centre", "droite"]).default("centre"),
       fond: z.enum(["clair", "couleur", "sombre"]).default("clair"),
