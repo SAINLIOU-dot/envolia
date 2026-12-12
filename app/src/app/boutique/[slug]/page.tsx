@@ -107,8 +107,22 @@ export default async function Vitrine({
         bloc.type === "produits" ? (
           <div key={bloc.id} id="produits">
             {bloc.titre && (
-              <div className="container pt-4">
-                <h2 className="h3 fw-bold mb-0">{bloc.titre}</h2>
+              <div
+                style={
+                  bloc.fond === "couleur"
+                    ? { backgroundColor: theme.couleur, color: "#fff" }
+                    : bloc.fond === "sombre"
+                      ? { backgroundColor: "#212529", color: "#fff" }
+                      : undefined
+                }
+              >
+                <div
+                  className={`container ${bloc.taille === "grand" ? "py-4" : "pt-4 pb-1"} ${
+                    bloc.alignement === "gauche" ? "text-start" : bloc.alignement === "droite" ? "text-end" : "text-center"
+                  }`}
+                >
+                  <h2 className={`${bloc.taille === "grand" ? "display-6" : "h3"} fw-bold mb-0`}>{bloc.titre}</h2>
+                </div>
               </div>
             )}
       <div className={classes.section}>
