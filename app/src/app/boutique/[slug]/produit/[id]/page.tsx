@@ -5,6 +5,8 @@ import AjouterPanier from "@/components/AjouterPanier";
 import BadgeSiret from "@/components/BadgeSiret";
 import { FormulaireAvis, ListeAvis, ResumeAvis } from "@/components/Avis";
 import BoutonFavori from "@/components/BoutonFavori";
+import Partager from "@/components/Partager";
+import { urlPartageProduit } from "@/lib/partage";
 import { auth } from "@/lib/auth";
 import { formatPrix, lireTheme, produitPublic } from "@/lib/catalogue";
 import { avisProduit, favorisIds, noteMoyenneProduit } from "@/lib/interactions";
@@ -42,12 +44,24 @@ export async function generateMetadata({
   };
 }
 
+const ERREURS_PANIER: Record<string, string> = {
+  epuise: "Ce produit (ou cette option) est épuisé.",
+  "variante-requise": "Choisissez une option avant d'ajouter au panier.",
+  "personnalisation-requise":
+    "Saisissez le texte de personnalisation avant d'ajouter au panier.",
+  "personnalisation-trop-longue":
+    "Le texte de personnalisation fait 100 caractères maximum.",
+};
+
 export default async function FicheProduit({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string; id: string }>;
+  searchParams: Promise<{ panier?: string }>;
 }) {
   const { slug, id } = await params;
+  const { panier: erreurPanier } = await searchParams;
   // Produit publié de CETTE boutique uniquement, sinon 404.
   const produit = await produitPublic(slug, id);
   if (!produit) notFound();
@@ -148,8 +162,17 @@ export default async function FicheProduit({
             <p className="text-body-secondary">{produit.description}</p>
           )}
           <p className="fs-3 fw-bold" style={{ color: theme.couleur }}>
-            {formatPrix(produit.prixCents)}
+            {produit.variants.some((v) => v.prixDiffCents !== 0) ? "dès " : ""}
+            {formatPrix(
+              produit.prixCents +
+                Math.min(0, ...produit.variants.map((v) => v.prixDiffCents)),
+            )}
           </p>
+          {erreurPanier && ERREURS_PANIER[erreurPanier] && (
+            <div className="alert alert-warning" role="alert">
+              {ERREURS_PANIER[erreurPanier]}
+            </div>
+          )}
           <p>
             {produit.stock === 0 ? (
               <span className="badge text-bg-secondary">Épuisé</span>
@@ -161,13 +184,29 @@ export default async function FicheProduit({
               <span className="badge text-bg-success">En stock</span>
             )}
           </p>
-          <div className="d-flex flex-wrap gap-2 align-items-center">
-            <AjouterPanier produitId={produit.id} stock={produit.stock} />
+          <div className="d-flex flex-wrap gap-3 align-items-start">
+            <AjouterPanier
+              produitId={produit.id}
+              stock={produit.stock}
+              prixCents={produit.prixCents}
+              typeVariante={produit.typeVariante}
+              variantes={produit.variants}
+              personnalisable={produit.personnalisable}
+              libellePersonnalisation={produit.libellePersonnalisation}
+            />
             <BoutonFavori
               produitId={produit.id}
               estFavori={favoris.has(produit.id)}
               connecte={connecte}
               libelle
+            />
+          </div>
+          <div className="mt-4" style={{ maxWidth: "28rem" }}>
+            <h2 className="h6 fw-bold">Partager ce produit</h2>
+            <Partager
+              url={urlPartageProduit(urlSite(), slug, produit.id)}
+              texte={`${produit.nom} par ${produit.shop.nom} sur Envolia`}
+              image={produit.photos[0]}
             />
           </div>
           <div className="card bg-body-tertiary border-0 mt-4">
