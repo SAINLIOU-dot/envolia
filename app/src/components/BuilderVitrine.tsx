@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import {
   CATALOGUE_BLOCS,
   MAX_BLOCS,
@@ -50,6 +50,25 @@ export default function BuilderVitrine({
   const [descriptionAssistant, setDescriptionAssistant] = useState("");
   const [resumeAssistant, setResumeAssistant] = useState<string[] | null>(null);
   const [futur, setFutur] = useState<Bloc[][]>([]);
+  const optionsRef = useRef<HTMLDivElement>(null);
+  const fichierPhotoRef = useRef<HTMLInputElement>(null);
+  const blocPhotoRef = useRef<string | null>(null);
+
+  // Quand un bloc est sélectionné, amener le panneau Options dans le champ
+  // de vision (il est sous la palette, souvent hors écran). On ne défile pas
+  // si l'utilisateur est en train d'écrire dans un champ de l'aperçu.
+  useEffect(() => {
+    if (!selection) return;
+    const actif = document.activeElement;
+    if (actif && (actif.tagName === "INPUT" || actif.tagName === "TEXTAREA")) return;
+    optionsRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [selection]);
+
+  function ouvrirSelecteurPhoto(blocId: string) {
+    blocPhotoRef.current = blocId;
+    setSelection(blocId);
+    fichierPhotoRef.current?.click();
+  }
 
   function appliquer(nouveaux: Bloc[]) {
     setHistorique((h) => [...h.slice(-29), blocs]);
@@ -238,6 +257,18 @@ export default function BuilderVitrine({
 
   return (
     <div>
+      <input
+        ref={fichierPhotoRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="d-none"
+        aria-hidden="true"
+        tabIndex={-1}
+        onChange={(e) => {
+          if (blocPhotoRef.current) televerserImageBloc(blocPhotoRef.current, e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
       <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
         <span className="badge text-bg-primary">Mode building</span>
         <span className="text-body-secondary small">
@@ -369,7 +400,7 @@ export default function BuilderVitrine({
 
           {/* Options du bloc sélectionné (principe Odoo) */}
           {blocSel && (
-            <div className="card mt-3 border-primary">
+            <div className="card mt-3 border-primary" ref={optionsRef}>
               <div className="card-header fw-semibold d-flex justify-content-between align-items-center">
                 Options : {nomType(blocSel.type)}
                 <button type="button" className="btn-close" aria-label="Fermer les options" onClick={() => setSelection(null)} />
@@ -398,9 +429,11 @@ export default function BuilderVitrine({
                     />
                   </>
                 )}
-                {(blocSel.type === "banniere" || blocSel.type === "image") && (
+                {blocSel.type !== "produits" && (
                   <>
-                    <label className="form-label" htmlFor="bloc-image-fichier">Photo du bloc</label>
+                    <label className="form-label" htmlFor="bloc-image-fichier">
+                      Photo du bloc{blocSel.type !== "banniere" && blocSel.type !== "image" ? " (optionnelle)" : ""}
+                    </label>
                     <input
                       id="bloc-image-fichier"
                       type="file"
@@ -413,8 +446,17 @@ export default function BuilderVitrine({
                     />
                     <div className="form-text mb-2">Téléversée depuis votre appareil, compressée automatiquement.</div>
                     {blocSel.imageUrl && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={blocSel.imageUrl} alt="Aperçu de l'image du bloc" className="img-fluid rounded-3 mb-2" style={{ maxHeight: "8rem", width: "100%", objectFit: "cover" }} />
+                      <>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={blocSel.imageUrl} alt="Aperçu de l'image du bloc" className="img-fluid rounded-3 mb-2" style={{ maxHeight: "8rem", width: "100%", objectFit: "cover" }} />
+                        <button
+                          type="button"
+                          className="btn btn-outline-danger btn-sm mb-2"
+                          onClick={() => modifier(blocSel.id, "imageUrl", "")}
+                        >
+                          Retirer la photo
+                        </button>
+                      </>
                     )}
                     <label className="form-label" htmlFor="bloc-image">…ou URL de l&apos;image (https://…)</label>
                     <input
@@ -523,7 +565,15 @@ export default function BuilderVitrine({
                     </span>
                   </div>
                   <div className="card-body">
-                    <ApercuBloc bloc={bloc} couleur={couleur} nomBoutique={nomBoutique} produits={produits} onModifier={(champ, valeur) => modifier(bloc.id, champ, valeur)} />
+                    <ApercuBloc
+                      bloc={bloc}
+                      couleur={couleur}
+                      nomBoutique={nomBoutique}
+                      produits={produits}
+                      onModifier={(champ, valeur) => modifier(bloc.id, champ, valeur)}
+                      onPhoto={() => ouvrirSelecteurPhoto(bloc.id)}
+                      onRetirerPhoto={() => modifier(bloc.id, "imageUrl", "")}
+                    />
                   </div>
                 </article>
               </div>
@@ -548,12 +598,16 @@ function ApercuBloc({
   nomBoutique,
   produits,
   onModifier,
+  onPhoto,
+  onRetirerPhoto,
 }: {
   bloc: Bloc;
   couleur: string;
   nomBoutique: string;
   produits: ProduitApercu[];
   onModifier: (champ: keyof Bloc, valeur: string) => void;
+  onPhoto: () => void;
+  onRetirerPhoto: () => void;
 }) {
   const align = bloc.alignement === "gauche" ? "text-start" : bloc.alignement === "droite" ? "text-end" : "text-center";
   const fondStyle =
@@ -585,6 +639,40 @@ function ApercuBloc({
       />
     );
 
+  // Boutons photo visibles directement sur le bloc dans l'aperçu :
+  // pas besoin de chercher le panneau Options pour téléverser.
+  const boutonsPhoto = (variante: "clair" | "sombre" = "clair") => (
+    <span className="d-inline-flex gap-1 mt-2" onClick={(e) => e.stopPropagation()}>
+      <button
+        type="button"
+        className={`btn btn-sm ${variante === "clair" ? "btn-light" : "btn-outline-secondary"}`}
+        onClick={(e) => { e.stopPropagation(); onPhoto(); }}
+      >
+        <IconeImage taille={15} /> {bloc.imageUrl ? "Changer la photo" : "Ajouter une photo"}
+      </button>
+      {bloc.imageUrl && (
+        <button
+          type="button"
+          className={`btn btn-sm ${variante === "clair" ? "btn-outline-light" : "btn-outline-danger"}`}
+          onClick={(e) => { e.stopPropagation(); onRetirerPhoto(); }}
+        >
+          Retirer la photo
+        </button>
+      )}
+    </span>
+  );
+  const imageBloc = (hauteur: string) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={bloc.imageUrl}
+      alt={bloc.titre}
+      className="img-fluid rounded w-100 mb-2"
+      style={{ maxHeight: hauteur, objectFit: "cover", cursor: "pointer" }}
+      title="Cliquer pour changer la photo"
+      onClick={(e) => { e.stopPropagation(); onPhoto(); }}
+    />
+  );
+
   switch (bloc.type) {
     case "banniere":
       return (
@@ -592,6 +680,7 @@ function ApercuBloc({
           {champ("titre", bloc.taille === "grand" ? "display-6 fw-bold text-white" : "h4 fw-bold text-white", nomBoutique)}
           {champ("texte", "text-white", "Votre slogan…", true)}
           {bloc.boutonTexte && <span className="btn btn-light btn-sm mt-2">{bloc.boutonTexte}</span>}
+          <div>{boutonsPhoto("clair")}</div>
         </div>
       );
     case "produits":
@@ -630,7 +719,9 @@ function ApercuBloc({
       return (
         <div className={`rounded ${bloc.taille === "grand" ? "p-4" : "p-2"} ${align}`} style={fondStyle}>
           {champ("titre", bloc.taille === "grand" ? "display-6 fw-bold" : "h5 fw-bold", "Titre…")}
+          {bloc.imageUrl && imageBloc(bloc.taille === "grand" ? "16rem" : "10rem")}
           {champ("texte", surFond ? "opacity-75" : "text-body-secondary", "Écrivez directement ici…", true)}
+          <div>{boutonsPhoto(surFond ? "clair" : "sombre")}</div>
         </div>
       );
     case "image":
@@ -638,13 +729,22 @@ function ApercuBloc({
         <div className={align}>
           {champ("titre", "h5 fw-bold", "Titre de l'image…")}
           {bloc.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={bloc.imageUrl} alt={bloc.titre} className="img-fluid rounded w-100" style={{ maxHeight: bloc.taille === "grand" ? "20rem" : "12rem", objectFit: "cover" }} />
+            imageBloc(bloc.taille === "grand" ? "20rem" : "12rem")
           ) : (
-            <div className="ratio ratio-21x9 bg-body-secondary rounded">
-              <span className="d-flex align-items-center justify-content-center text-body-secondary">Téléversez une photo ou collez une URL dans les options du bloc</span>
-            </div>
+            <button
+              type="button"
+              className="ratio ratio-21x9 bg-body-secondary rounded border-0 w-100"
+              onClick={(e) => { e.stopPropagation(); onPhoto(); }}
+              title="Cliquer pour téléverser une photo"
+            >
+              <span className="d-flex flex-column align-items-center justify-content-center gap-2 text-body-secondary">
+                <IconeImage taille={36} />
+                <span className="fw-semibold">Cliquez ici pour ajouter une photo</span>
+                <small>ou collez une URL dans les options du bloc</small>
+              </span>
+            </button>
           )}
+          <div>{boutonsPhoto("sombre")}</div>
         </div>
       );
     case "avantages": {
@@ -652,28 +752,50 @@ function ApercuBloc({
       return (
         <div className={`rounded ${bloc.taille === "grand" ? "p-4" : "p-2"} ${align}`} style={fondStyle}>
           {champ("titre", "h5 fw-bold", "Pourquoi nous choisir")}
+          {bloc.imageUrl && imageBloc(bloc.taille === "grand" ? "14rem" : "9rem")}
           <div className="row mt-2">
             {(points.length ? points : ["Fait main", "Livraison soignée", "Retours faciles"]).map((pt) => (
               <div className="col-4" key={pt}><span style={{ color: surFond ? "#fff" : couleur }}><IconeCoche taille={16} /></span> <strong className="small">{pt}</strong></div>
             ))}
           </div>
           <small className={surFond ? "opacity-75" : "text-body-secondary"}>Modifiez les 3 points dans les options (séparés par | ).</small>
+          <div>{boutonsPhoto(surFond ? "clair" : "sombre")}</div>
         </div>
       );
     }
     case "appel":
       return (
-        <div className={`rounded p-3 ${align}`} style={fondStyle ?? { backgroundColor: couleur, color: "#fff" }}>
+        <div
+          className={`rounded p-3 text-white ${align}`}
+          style={bloc.imageUrl
+            ? { background: `linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)), url(${bloc.imageUrl}) center/cover` }
+            : (fondStyle ?? { backgroundColor: couleur, color: "#fff" })}
+        >
           {champ("titre", "fw-bold text-white", "Votre appel à l'action…")}
           {champ("texte", "small text-white opacity-75", "Précision…")}
           {bloc.boutonTexte && <span className="btn btn-light btn-sm mt-1">{bloc.boutonTexte}</span>}
+          <div>{boutonsPhoto("clair")}</div>
         </div>
       );
     case "contact":
       return (
-        <div className={`border rounded p-3 ${align}`} style={fondStyle}>
-          {champ("titre", "h5 fw-bold", "Une question ?")}
-          {champ("texte", surFond ? "opacity-75" : "text-body-secondary", "Écrivez-nous…")}
+        <div className={`border rounded overflow-hidden ${align}`} style={fondStyle}>
+          {bloc.imageUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={bloc.imageUrl}
+              alt={bloc.titre}
+              className="img-fluid w-100"
+              style={{ maxHeight: bloc.taille === "grand" ? "14rem" : "9rem", objectFit: "cover", cursor: "pointer" }}
+              title="Cliquer pour changer la photo"
+              onClick={(e) => { e.stopPropagation(); onPhoto(); }}
+            />
+          )}
+          <div className="p-3">
+            {champ("titre", "h5 fw-bold", "Une question ?")}
+            {champ("texte", surFond ? "opacity-75" : "text-body-secondary", "Écrivez-nous…")}
+            <div>{boutonsPhoto(surFond ? "clair" : "sombre")}</div>
+          </div>
         </div>
       );
   }

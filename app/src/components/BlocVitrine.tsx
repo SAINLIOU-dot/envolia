@@ -26,6 +26,12 @@ export default function BlocVitrine({
   const pad = bloc.taille === "grand" ? "py-5" : "py-4";
   const titreCls = bloc.taille === "grand" ? "display-6 fw-bold" : "h3 fw-bold";
   const surFond = bloc.fond !== "clair";
+  const imageOptionnelle = (hauteur: string, classe = "img-fluid rounded-4 w-100 mb-3") =>
+    bloc.imageUrl ? (
+      // URL ou téléversement du vendeur : <img> simple.
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={bloc.imageUrl} alt={bloc.titre || nomBoutique} className={classe} style={{ maxHeight: hauteur, objectFit: "cover" }} />
+    ) : null;
   switch (bloc.type) {
     case "banniere": {
       const fondBanniere = bloc.imageUrl
@@ -54,6 +60,7 @@ export default function BlocVitrine({
       return (
         <section style={fondStyle}><div className={`container ${pad} ${align}`} style={{ maxWidth: "52rem" }}>
           {bloc.titre && <h2 className={`${titreCls} mb-3`}>{bloc.titre}</h2>}
+          {imageOptionnelle(bloc.taille === "grand" ? "28rem" : "20rem")}
           {bloc.texte.split(/\n+/).map((p, i) => (
             <p key={i} className={surFond ? "opacity-75" : "text-body-secondary"}>{p}</p>
           ))}
@@ -79,6 +86,7 @@ export default function BlocVitrine({
         <section className={surFond ? "" : "bg-body-tertiary border-top border-bottom"} style={fondStyle}>
           <div className={`container ${pad} ${align}`}>
             {bloc.titre && <h2 className={`${bloc.taille === "grand" ? "h2" : "h4"} fw-bold mb-4`}>{bloc.titre}</h2>}
+            {imageOptionnelle(bloc.taille === "grand" ? "24rem" : "16rem")}
             <div className={`row g-3 ${align}`}>
               {(points.length ? points : ["Fait main", "Livraison soignée", "Retours faciles"]).map((p) => (
                 <div className="col-md-4" key={p}>
@@ -92,7 +100,9 @@ export default function BlocVitrine({
       );
     }
     case "appel": {
-      const fondAppel = bloc.fond === "clair" ? { backgroundColor: couleur, color: "#fff" } : fondStyle;
+      const fondAppel = bloc.imageUrl
+        ? { background: `linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)), url(${bloc.imageUrl}) center/cover`, color: "#fff" }
+        : bloc.fond === "clair" ? { backgroundColor: couleur, color: "#fff" } : fondStyle;
       const justify = bloc.alignement === "gauche" ? "justify-content-start" : bloc.alignement === "droite" ? "justify-content-end" : "justify-content-center";
       return (
         <section style={fondAppel} className="text-white">
@@ -111,7 +121,11 @@ export default function BlocVitrine({
     case "contact":
       return (
         <section style={fondStyle}><div className={`container ${pad}`} style={{ maxWidth: "52rem" }}>
-          <div className="card shadow-sm">
+          <div className="card shadow-sm overflow-hidden">
+            {bloc.imageUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={bloc.imageUrl} alt={bloc.titre || nomBoutique} className="card-img-top" style={{ maxHeight: bloc.taille === "grand" ? "20rem" : "14rem", objectFit: "cover" }} />
+            )}
             <div className={`card-body p-4 ${align}`}>
               <h2 className={`${bloc.taille === "grand" ? "h2" : "h4"} fw-bold`}>{bloc.titre || "Une question ?"}</h2>
               {bloc.texte && <p className="text-body-secondary">{bloc.texte}</p>}
