@@ -3,11 +3,22 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "./envolia.css";
 import BootstrapClient from "@/components/BootstrapClient";
 import Navbar from "@/components/Navbar";
+import { urlSite } from "@/lib/seo";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(urlSite()),
   title: "Envolia — Lancez-vous, puis envolez-vous",
   description:
     "Envolia : ouvrez votre vitrine artisanat et créateurs, développez votre activité, et gardez la liberté de partir avec trois options de sortie.",
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: "Envolia",
+    title: "Envolia — Lancez-vous, puis envolez-vous",
+    description:
+      "Marketplace et vitrines pour artisans et créateurs en France. Jamais enfermé : trois options de sortie.",
+    images: ["/icon.png"],
+  },
 };
 
 export default function RootLayout({

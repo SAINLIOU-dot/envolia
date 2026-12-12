@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { produitsMarketplace } from "@/lib/catalogue";
 import { favorisIds, produitsPlusVendus } from "@/lib/interactions";
 import { IconeBoutique, IconeCoche, IconeEnvol, IconeGraphique, IconeProduits } from "@/components/Icones";
+import { urlSite } from "@/lib/seo";
 
 // Cartes réelles depuis la base : jamais rendues au build.
 export const dynamic = "force-dynamic";
@@ -29,8 +30,31 @@ export default async function Accueil({
     produits = []; // base non joignable : état vide propre plutôt qu'une erreur
     plusVendues = [];
   }
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        name: "Envolia",
+        url: urlSite(),
+        logo: `${urlSite()}/icon.png`,
+        description:
+          "SaaS tremplin pour artisans et créateurs : marketplace, vitrines constructibles et trois options de sortie.",
+      },
+      {
+        "@type": "WebSite",
+        name: "Envolia",
+        url: urlSite(),
+        inLanguage: "fr-FR",
+      },
+    ],
+  };
   return (
     <main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <header className="hero-envolia">
         <div className="container py-5">
           <div className="row align-items-center py-lg-5 g-5">
