@@ -25,6 +25,7 @@ export default async function Personnalisation() {
       <BuilderVitrine
         blocsInitiaux={blocs}
         couleur={theme.couleur}
+        themeInitial={theme.nom}
         slug={shop.slug}
         nomBoutique={shop.nom}
         produits={produits}
