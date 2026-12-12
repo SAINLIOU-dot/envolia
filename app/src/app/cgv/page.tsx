@@ -7,9 +7,9 @@ export default function Cgv() {
       <div className="alert alert-warning">
         Brouillon à faire valider par un professionnel du droit avant
         l&apos;ouverture publique. Les champs entre crochets restent à
-        compléter par l&apos;éditeur. Les prix et le taux de commission de la
-        plateforme ne sont pas encore arrêtés et seront précisés ici avant
-        toute vente réelle.
+        compléter par l&apos;éditeur. Le taux de commission de la plateforme
+        est arrêté ci-dessous ; il ne s&apos;appliquera qu&apos;à
+        l&apos;ouverture des paiements réels.
       </div>
 
       <h2 className="h5 fw-bold mt-4">1. Objet</h2>
@@ -42,8 +42,13 @@ export default function Cgv() {
         Une commande concerne une seule boutique. Le paiement est traité par
         Stripe (Stripe Connect) lorsque ce service est activé ; à défaut, la
         plateforme fonctionne en mode simulation et aucune somme réelle
-        n&apos;est prélevée. La commission éventuelle d&apos;Envolia sera
-        précisée ici : [À COMPLÉTER — taux non décidé].
+        n&apos;est prélevée. À l&apos;ouverture des paiements réels, la
+        commission d&apos;Envolia sera de 8 % du prix des produits (après
+        remise éventuelle, hors frais de port) pour les ventes issues de la
+        marketplace, et de 4 % pour les ventes directes (domaine propre du
+        vendeur ou client amené par le vendeur). Aucun abonnement ni frais
+        de mise en vente ne s&apos;y ajoute. Le détail figure sur la page
+        Tarifs.
       </p>
 
       <h2 className="h5 fw-bold mt-4">5. Livraison</h2>
