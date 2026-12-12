@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ListeAvis, ResumeAvis } from "@/components/Avis";
@@ -10,11 +11,43 @@ import { avisBoutique, favorisIds, noteMoyenneBoutique } from "@/lib/interaction
 import {
   boutiqueParSlug,
   categoriesBoutique,
+  formatPrix,
   lireTheme,
   produitsPubliesBoutique,
 } from "@/lib/catalogue";
+import { libelleLivraison } from "@/lib/tarification";
+import { descriptionMeta, imageOg, urlSite } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const shop = await boutiqueParSlug(slug);
+  if (!shop) return { title: "Boutique introuvable — Envolia" };
+  const description = descriptionMeta(
+    shop.description,
+    `${shop.nom} sur Envolia : créations artisanales, ${libelleLivraison(shop, formatPrix).toLowerCase()}.`,
+  );
+  const url = `${urlSite()}/boutique/${slug}`;
+  return {
+    title: `${shop.nom} — Vitrine Envolia`,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "website",
+      locale: "fr_FR",
+      siteName: "Envolia",
+      title: `${shop.nom} — Vitrine Envolia`,
+      description,
+      url,
+      images: [imageOg()],
+    },
+  };
+}
 
 const CLASSES_THEME: Record<string, { section: string; carte: string }> = {
   classique: { section: "", carte: "card h-100 shadow-sm" },
@@ -87,8 +120,11 @@ export default async function Vitrine({
               {shop.description && (
                 <p className="text-body-secondary mb-1">{shop.description}</p>
               )}
-              <p className="mb-0">
+              <p className="mb-1">
                 <ResumeAvis moyenne={note.moyenne} nombre={note.nombre} />
+              </p>
+              <p className="mb-0 small text-body-secondary">
+                {libelleLivraison(shop, formatPrix)}
               </p>
             </div>
             <div className="ms-lg-auto d-flex flex-wrap align-items-center gap-2" id="contact-vendeur">
@@ -213,6 +249,18 @@ export default async function Vitrine({
         ) : (
           <BlocVitrine key={bloc.id} bloc={bloc} couleur={theme.couleur} nomBoutique={shop.nom} slug={slug} />
         ),
+      )}
+
+      {shop.politiqueRetours && (
+        <section className="container pt-4" style={{ maxWidth: "52rem" }}>
+          <h2 className="h4 fw-bold mb-2">Livraison et retours</h2>
+          <p className="text-body-secondary mb-1">
+            {libelleLivraison(shop, formatPrix)}.
+          </p>
+          <p className="text-body-secondary mb-0" style={{ whiteSpace: "pre-line" }}>
+            {shop.politiqueRetours}
+          </p>
+        </section>
       )}
 
       <section className="container py-4" style={{ maxWidth: "52rem" }}>
