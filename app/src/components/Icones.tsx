@@ -165,3 +165,18 @@ export function MiniatureDesign({ couleur }: { couleur: string }) {
     </svg>
   );
 }
+
+/** Bouclier coché : badge « SIRET vérifié » (confiance, sans emoji). */
+export const IconeBouclierCoche = (p: Props) => (
+  <Base {...p}><path d="M12 3 5 5.8v5.4c0 4.6 3 7.7 7 9.3 4-1.6 7-4.7 7-9.3V5.8L12 3Z" /><path d="m9 11.8 2.2 2.2 4-4.4" /></Base>
+);
+
+/** Ampoule : conseils vendeur du back-office. */
+export const IconeAmpoule = (p: Props) => (
+  <Base {...p}><path d="M9.5 18.5h5M10.5 21h3" /><path d="M12 3a6 6 0 0 1 3.6 10.8c-.7.6-1.1 1.2-1.3 2.2H9.7c-.2-1-.6-1.6-1.3-2.2A6 6 0 0 1 12 3Z" /></Base>
+);
+
+/** Import de catalogue (flèche vers une boîte). */
+export const IconeImport = (p: Props) => (
+  <Base {...p}><path d="M12 3v10" /><path d="m7.5 9 4.5 4.5L16.5 9" /><path d="M4 16.5V19a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-2.5" /></Base>
+);

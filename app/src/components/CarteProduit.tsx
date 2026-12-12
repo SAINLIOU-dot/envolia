@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatPrix } from "@/lib/catalogue";
 import AjouterPanier from "./AjouterPanier";
 import BoutonFavori from "./BoutonFavori";
+import BadgeSiret from "./BadgeSiret";
 import { IconeImage } from "./Icones";
 import { Etoiles } from "./Avis";
 
@@ -11,7 +12,7 @@ type ProduitCarte = {
   prixCents: number;
   stock: number;
   photos: string[];
-  shop: { nom: string; slug: string };
+  shop: { nom: string; slug: string; siret?: string | null; siretVerifie?: boolean | null };
 };
 
 /** Carte produit façon « carte de recette » : un clic ouvre la fiche. */
@@ -73,7 +74,10 @@ export default function CarteProduit({
       </div>
       <div className="card-body">
         <h3 className="h6 card-title text-body mb-1">{produit.nom}</h3>
-        <p className="card-text small text-body-secondary mb-1">{produit.shop.nom}</p>
+        <p className="card-text small text-body-secondary mb-1 d-flex flex-wrap align-items-center gap-2">
+          <span>{produit.shop.nom}</span>
+          <BadgeSiret shop={produit.shop} compact />
+        </p>
         {note && note.moyenne !== null && note.nombre > 0 && (
           <p className="small mb-1">
             <Etoiles note={note.moyenne} />{" "}
