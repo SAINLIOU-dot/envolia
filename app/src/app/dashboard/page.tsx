@@ -6,6 +6,9 @@ import { connecterStripe } from "@/lib/actions-panier";
 import { formatPrix } from "@/lib/catalogue";
 import { LIBELLES_STATUT } from "@/lib/commandes";
 import { conversationsVendeur } from "@/lib/interactions";
+import BadgeSiret from "@/components/BadgeSiret";
+import { IconeAmpoule, IconeCoche } from "@/components/Icones";
+import { conseilsVendeur } from "@/lib/conseils";
 import { statistiquesVendeur } from "@/lib/statistiques";
 import { stripeConfigure } from "@/lib/stripe";
 
@@ -36,6 +39,7 @@ export default async function Dashboard() {
     ? await conversationsVendeur(user.shop.id, user.id)
     : [];
   const messagesNonLus = conversations.reduce((n, c) => n + c._count.messages, 0);
+  const conseils = user.shop ? await conseilsVendeur(user.shop, user.id) : [];
 
   return (
     <main className="container py-4">
@@ -52,7 +56,10 @@ export default async function Dashboard() {
           <div className="col-lg-6">
             <div className="card h-100 shadow-sm">
               <div className="card-body">
-                <h2 className="h5 card-title">{user.shop.nom}</h2>
+                <h2 className="h5 card-title d-flex flex-wrap align-items-center gap-2">
+                  {user.shop.nom}
+                  <BadgeSiret shop={user.shop} compact />
+                </h2>
                 <p className="card-text text-body-secondary mb-2">
                   Vitrine :{" "}
                   <Link href={`/boutique/${user.shop.slug}`}>/boutique/{user.shop.slug}</Link>
@@ -60,6 +67,9 @@ export default async function Dashboard() {
                 <div className="d-flex flex-wrap gap-2">
                   <Link href="/dashboard/produits" className="btn btn-primary">
                     Mes produits
+                  </Link>
+                  <Link href="/dashboard/produits/importer" className="btn btn-outline-primary">
+                    Importer mes produits
                   </Link>
                   <Link href="/dashboard/personnalisation" className="btn btn-outline-primary">
                     Gérer ma vitrine (building)
@@ -178,6 +188,38 @@ export default async function Dashboard() {
                     renseignées, les commandes sont « payées (simulation) ».
                     L&apos;onboarding Stripe Connect s&apos;activera avec les clés.
                   </p>
+                )}
+              </div>
+            </div>
+          </div>
+          <div className="col-12">
+            <div className="card shadow-sm">
+              <div className="card-body">
+                <h2 className="h5 card-title d-flex align-items-center gap-2">
+                  <IconeAmpoule taille={20} /> Conseils pour vendre plus
+                </h2>
+                {conseils.length === 0 ? (
+                  <p className="card-text mb-0 d-flex align-items-center gap-2">
+                    <IconeCoche taille={18} /> Tout est en ordre : vitrine complète,
+                    produits publiés et réglages au point. Continuez comme ça !
+                  </p>
+                ) : (
+                  <ul className="list-group list-group-flush">
+                    {conseils.map((conseil) => (
+                      <li
+                        key={conseil.id}
+                        className="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 px-0"
+                      >
+                        <div style={{ maxWidth: "42rem" }}>
+                          <div className="fw-semibold">{conseil.titre}</div>
+                          <small className="text-body-secondary">{conseil.explication}</small>
+                        </div>
+                        <Link href={conseil.lien} className="btn btn-sm btn-outline-primary">
+                          {conseil.libelleLien}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </div>
             </div>
