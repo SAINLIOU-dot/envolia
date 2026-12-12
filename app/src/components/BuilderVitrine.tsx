@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import {
   CATALOGUE_BLOCS,
+  MAX_BLOCS,
   blocParDefaut,
   type Bloc,
   type TypeBloc,
@@ -67,8 +68,17 @@ export default function BuilderVitrine({
   }
 
   const blocSel = blocs.find((b) => b.id === selection) ?? null;
+  const nbProduits = blocs.filter((b) => b.type === "produits").length;
 
   function inserer(bloc: Bloc, index: number) {
+    const dejaPresent = blocs.some((b) => b.id === bloc.id);
+    if (!dejaPresent && blocs.length >= MAX_BLOCS) {
+      setMessage({
+        type: "erreur",
+        texte: `Limite atteinte : ${MAX_BLOCS} blocs maximum. Supprimez un bloc avant d'en ajouter un autre, sinon l'enregistrement sera refusé.`,
+      });
+      return;
+    }
     const copie = blocs.filter((b) => b.id !== bloc.id);
     copie.splice(Math.max(0, Math.min(index, copie.length)), 0, bloc);
     appliquer(copie);
@@ -76,6 +86,17 @@ export default function BuilderVitrine({
   }
 
   function ajouter(type: TypeBloc) {
+    if (type === "produits") {
+      const existant = blocs.find((b) => b.type === "produits");
+      if (existant) {
+        setSelection(existant.id);
+        setMessage({
+          type: "ok",
+          texte: "La grille produits est déjà dans la page : elle est sélectionnée, vous pouvez la déplacer avec sa poignée.",
+        });
+        return;
+      }
+    }
     inserer(blocParDefaut(type), blocs.length);
   }
 
@@ -100,10 +121,32 @@ export default function BuilderVitrine({
   }
 
   function dupliquer(bloc: Bloc) {
+    if (bloc.type === "produits") {
+      setMessage({ type: "ok", texte: "Une seule grille produits par vitrine : déplacez-la plutôt que de la dupliquer." });
+      return;
+    }
     inserer({ ...bloc, id: Math.random().toString(36).slice(2, 10) }, blocs.findIndex((b) => b.id === bloc.id) + 1);
   }
 
   function enregistrer() {
+    if (blocs.length > MAX_BLOCS) {
+      setMessage({
+        type: "erreur",
+        texte: `Composition non enregistrée : ${blocs.length} blocs, ${MAX_BLOCS} maximum. Supprimez ${blocs.length - MAX_BLOCS} bloc(s), puis enregistrez à nouveau.`,
+      });
+      return;
+    }
+    const imageInvalide = blocs.find(
+      (b) => b.imageUrl.trim() !== "" && !/^https?:\/\/\S+$/.test(b.imageUrl.trim()),
+    );
+    if (imageInvalide) {
+      setSelection(imageInvalide.id);
+      setMessage({
+        type: "erreur",
+        texte: `Composition non enregistrée : l'URL d'image du bloc « ${nomType(imageInvalide.type)} » doit commencer par https://`,
+      });
+      return;
+    }
     demarrer(async () => {
       const r = await enregistrerBlocs(blocs);
       if (!r.erreur) setModifie(false);
@@ -129,7 +172,11 @@ export default function BuilderVitrine({
     setSurvol(null);
     try {
       const data = JSON.parse(e.dataTransfer.getData("application/x-envolia-bloc"));
-      if (data.nouveau) inserer(blocParDefaut(data.nouveau as TypeBloc), index);
+      if (data.nouveau === "produits") {
+        const existant = blocs.find((b) => b.type === "produits");
+        if (existant) inserer(existant, index);
+        else inserer(blocParDefaut("produits"), index);
+      } else if (data.nouveau) inserer(blocParDefaut(data.nouveau as TypeBloc), index);
       else if (data.existant) {
         const bloc = blocs.find((b) => b.id === data.existant);
         if (bloc) inserer(bloc, index);
@@ -214,6 +261,10 @@ export default function BuilderVitrine({
             </div>
             <div className="card-footer small text-body-secondary">
               Astuce : glissez un bloc entre deux sections pour le placer exactement où vous voulez.
+              <span className={`d-block mt-1 fw-semibold ${blocs.length >= MAX_BLOCS ? "text-danger" : ""}`}>
+                {blocs.length} / {MAX_BLOCS} blocs
+                {blocs.length >= MAX_BLOCS ? " — limite atteinte, supprimez un bloc pour en ajouter un autre." : ""}
+              </span>
             </div>
           </div>
 
@@ -300,7 +351,7 @@ export default function BuilderVitrine({
                   <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => dupliquer(blocSel)}>
                     Dupliquer
                   </button>
-                  {blocSel.type !== "produits" && (
+                  {(blocSel.type !== "produits" || nbProduits > 1) && (
                     <button type="button" className="btn btn-outline-danger btn-sm" onClick={() => supprimer(blocSel.id)}>
                       Supprimer le bloc
                     </button>
@@ -351,7 +402,7 @@ export default function BuilderVitrine({
                     <span className="ms-auto d-flex gap-1">
                       <button type="button" className="btn btn-sm btn-outline-secondary" onClick={(e) => { e.stopPropagation(); deplacer(bloc.id, -1); }} aria-label="Monter le bloc"><IconeMonter taille={16} /></button>
                       <button type="button" className="btn btn-sm btn-outline-secondary" onClick={(e) => { e.stopPropagation(); deplacer(bloc.id, 1); }} aria-label="Descendre le bloc"><IconeDescendre taille={16} /></button>
-                      {bloc.type !== "produits" && (
+                      {(bloc.type !== "produits" || nbProduits > 1) && (
                         <button type="button" className="btn btn-sm btn-outline-danger" onClick={(e) => { e.stopPropagation(); supprimer(bloc.id); }} aria-label="Supprimer le bloc"><IconeFermer taille={15} /></button>
                       )}
                     </span>

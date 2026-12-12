@@ -27,7 +27,7 @@ export default function ThemeForm({
   const [enregistre, setEnregistre] = useState(false);
 
   return (
-    <form action={formAction} noValidate>
+    <form action={formAction} noValidate onChange={() => setEnregistre(false)}>
       {etat.erreur && <div className="alert alert-danger">{etat.erreur}</div>}
       {enregistre && !etat.erreur && (
         <div className="alert alert-success">

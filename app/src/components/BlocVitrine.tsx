@@ -4,6 +4,8 @@ import { IconeCoche } from "@/components/Icones";
 /**
  * Rendu public d'un bloc de vitrine (hors bloc « produits », rendu par la page
  * boutique car il porte les filtres et la grille). Lecture seule pour le client.
+ * Les options du building (alignement, fond, taille) doivent produire le même
+ * effet ici que dans l'aperçu, sinon le vendeur enregistre sans voir le résultat.
  */
 export default function BlocVitrine({
   bloc,
@@ -25,27 +27,29 @@ export default function BlocVitrine({
   const titreCls = bloc.taille === "grand" ? "display-6 fw-bold" : "h3 fw-bold";
   const surFond = bloc.fond !== "clair";
   switch (bloc.type) {
-    case "banniere":
+    case "banniere": {
+      const fondBanniere = bloc.imageUrl
+        ? { background: `linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)), url(${bloc.imageUrl}) center/cover`, color: "#fff" }
+        : bloc.fond === "sombre"
+          ? { backgroundColor: "#212529", color: "#fff" }
+          : bloc.fond === "clair"
+            ? undefined
+            : { backgroundColor: couleur, color: "#fff" };
+      const texteClair = Boolean(bloc.imageUrl) || bloc.fond !== "clair";
       return (
-        <section
-          className="text-white"
-          style={{
-            background: bloc.imageUrl
-              ? `linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)), url(${bloc.imageUrl}) center/cover`
-              : couleur,
-          }}
-        >
-          <div className="container py-5 text-center">
-            <h2 className="display-6 fw-bold">{bloc.titre || nomBoutique}</h2>
-            {bloc.texte && <p className="lead mb-4">{bloc.texte}</p>}
+        <section className={texteClair ? "text-white" : ""} style={fondBanniere}>
+          <div className={`container ${bloc.taille === "grand" ? "py-5" : "py-4"} ${align}`}>
+            <h2 className={titreCls}>{bloc.titre || nomBoutique}</h2>
+            {bloc.texte && <p className={`lead mb-4 ${texteClair ? "" : "text-body-secondary"}`}>{bloc.texte}</p>}
             {bloc.boutonTexte && (
-              <a href="#produits" className="btn btn-light btn-lg">
+              <a href="#produits" className={`btn ${texteClair ? "btn-light" : "btn-primary"} btn-lg`}>
                 {bloc.boutonTexte}
               </a>
             )}
           </div>
         </section>
       );
+    }
     case "texte":
       return (
         <section style={fondStyle}><div className={`container ${pad} ${align}`} style={{ maxWidth: "52rem" }}>
@@ -57,28 +61,28 @@ export default function BlocVitrine({
       );
     case "image":
       return (
-        <section className="container py-4">
-          {bloc.titre && <h2 className="h3 fw-bold mb-3 text-center">{bloc.titre}</h2>}
+        <section style={fondStyle}><div className={`container ${pad} ${align}`}>
+          {bloc.titre && <h2 className={`${titreCls} mb-3`}>{bloc.titre}</h2>}
           {bloc.imageUrl ? (
             // URL fournie par le vendeur : <img> simple.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={bloc.imageUrl} alt={bloc.titre || nomBoutique} className="img-fluid rounded-4 w-100" style={{ maxHeight: "28rem", objectFit: "cover" }} />
+            <img src={bloc.imageUrl} alt={bloc.titre || nomBoutique} className="img-fluid rounded-4 w-100" style={{ maxHeight: bloc.taille === "grand" ? "36rem" : "28rem", objectFit: "cover" }} />
           ) : (
             <div className="ratio ratio-21x9 bg-body-secondary rounded-4" role="img" aria-label="Image de la boutique" />
           )}
-          {bloc.texte && <p className="text-body-secondary text-center mt-3">{bloc.texte}</p>}
-        </section>
+          {bloc.texte && <p className={`${surFond ? "opacity-75" : "text-body-secondary"} mt-3`}>{bloc.texte}</p>}
+        </div></section>
       );
     case "avantages": {
       const points = bloc.texte.split("|").map((s) => s.trim()).filter(Boolean).slice(0, 3);
       return (
         <section className={surFond ? "" : "bg-body-tertiary border-top border-bottom"} style={fondStyle}>
-          <div className="container py-4">
-            {bloc.titre && <h2 className="h4 fw-bold text-center mb-4">{bloc.titre}</h2>}
-            <div className="row g-3 text-center">
+          <div className={`container ${pad} ${align}`}>
+            {bloc.titre && <h2 className={`${bloc.taille === "grand" ? "h2" : "h4"} fw-bold mb-4`}>{bloc.titre}</h2>}
+            <div className={`row g-3 ${align}`}>
               {(points.length ? points : ["Fait main", "Livraison soignée", "Retours faciles"]).map((p) => (
                 <div className="col-md-4" key={p}>
-                  <div style={{ color: couleur }} aria-hidden="true"><IconeCoche taille={30} /></div>
+                  <div style={{ color: surFond ? "#fff" : couleur }} aria-hidden="true"><IconeCoche taille={bloc.taille === "grand" ? 40 : 30} /></div>
                   <div className="fw-semibold">{p}</div>
                 </div>
               ))}
@@ -87,26 +91,29 @@ export default function BlocVitrine({
         </section>
       );
     }
-    case "appel":
+    case "appel": {
+      const fondAppel = bloc.fond === "clair" ? { backgroundColor: couleur, color: "#fff" } : fondStyle;
+      const justify = bloc.alignement === "gauche" ? "justify-content-start" : bloc.alignement === "droite" ? "justify-content-end" : "justify-content-center";
       return (
-        <section style={{ backgroundColor: couleur }} className="text-white">
-          <div className="container py-4 d-flex flex-wrap align-items-center gap-3">
-            <div className="me-auto">
-              <h2 className="h4 fw-bold mb-1">{bloc.titre}</h2>
+        <section style={fondAppel} className="text-white">
+          <div className={`container ${pad} d-flex flex-wrap align-items-center gap-3 ${justify} ${align}`}>
+            <div className={bloc.alignement === "gauche" ? "me-auto" : ""}>
+              <h2 className={`${bloc.taille === "grand" ? "h2" : "h4"} fw-bold mb-1`}>{bloc.titre}</h2>
               {bloc.texte && <p className="mb-0 opacity-75">{bloc.texte}</p>}
             </div>
             {bloc.boutonTexte && (
-              <a href="#contact" className="btn btn-light btn-lg">{bloc.boutonTexte}</a>
+              <a href="#contact-vendeur" className="btn btn-light btn-lg">{bloc.boutonTexte}</a>
             )}
           </div>
         </section>
       );
+    }
     case "contact":
       return (
-        <section id="contact" style={fondStyle}><div className={`container ${pad}`} style={{ maxWidth: "52rem" }}>
+        <section style={fondStyle}><div className={`container ${pad}`} style={{ maxWidth: "52rem" }}>
           <div className="card shadow-sm">
-            <div className="card-body p-4 text-center">
-              <h2 className="h4 fw-bold">{bloc.titre || "Une question ?"}</h2>
+            <div className={`card-body p-4 ${align}`}>
+              <h2 className={`${bloc.taille === "grand" ? "h2" : "h4"} fw-bold`}>{bloc.titre || "Une question ?"}</h2>
               {bloc.texte && <p className="text-body-secondary">{bloc.texte}</p>}
               <p className="mb-0 small text-body-secondary">
                 Utilisez le bouton « Envoyer un message » en haut de cette
