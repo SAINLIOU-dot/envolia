@@ -14,6 +14,8 @@ import { stripeConfigure } from "@/lib/stripe";
 import Partager from "@/components/Partager";
 import { urlPartageBoutique } from "@/lib/partage";
 import { urlSite } from "@/lib/seo";
+import { tauxAffiches } from "@/lib/tarifs";
+import { formatPct } from "@/lib/tremplin";
 
 export const metadata = { title: "Tableau de bord — Envolia" };
 // Lit la session et la base à chaque requête : jamais au build.
@@ -43,6 +45,7 @@ export default async function Dashboard() {
     : [];
   const messagesNonLus = conversations.reduce((n, c) => n + c._count.messages, 0);
   const conseils = user.shop ? await conseilsVendeur(user.shop, user.id) : [];
+  const taux = tauxAffiches();
 
   return (
     <main className="container py-4">
@@ -210,6 +213,81 @@ export default async function Dashboard() {
             </div>
           </div>
           <div className="col-12">
+            <div className="card shadow-sm border-primary">
+              <div className="card-body">
+                <h2 className="h5 card-title">Votre envol</h2>
+                <p className="card-text text-body-secondary">
+                  Ce qui rend Envolia différent, à utiliser dès maintenant :
+                  vos clients directs au taux réduit, le simulateur
+                  d&apos;incubation, votre domaine en duplicata et vos trois
+                  portes de sortie. Jamais enfermé.
+                </p>
+                <div className="row g-3">
+                  <div className="col-md-6 col-lg-3">
+                    <div className="border rounded-4 p-3 h-100 d-flex flex-column">
+                      <h3 className="h6 fw-bold">
+                        Amenez vos clients ({formatPct(taux.directPct)})
+                      </h3>
+                      <p className="small text-body-secondary flex-grow-1">
+                        Partagez votre lien ou votre QR code : ces ventes
+                        directes sont tracées et commissionnées à{" "}
+                        {formatPct(taux.directPct)}, contre{" "}
+                        {formatPct(taux.marketplacePct)} via la marketplace.
+                      </p>
+                      <a href="#partager" className="btn btn-sm btn-outline-primary align-self-start">
+                        Mon lien et mon QR code
+                      </a>
+                    </div>
+                  </div>
+                  <div className="col-md-6 col-lg-3">
+                    <div className="border rounded-4 p-3 h-100 d-flex flex-column">
+                      <h3 className="h6 fw-bold">Incubation : le simulateur</h3>
+                      <p className="small text-body-secondary flex-grow-1">
+                        Score transparent et micro-avance indicative, en
+                        lecture seule. Ce n&apos;est ni une offre de crédit,
+                        ni une promesse : le financement réel viendra après
+                        validation des ventes.
+                      </p>
+                      <Link href="/dashboard/financement" className="btn btn-sm btn-outline-primary align-self-start">
+                        Voir mon score
+                      </Link>
+                    </div>
+                  </div>
+                  <div className="col-md-6 col-lg-3">
+                    <div className="border rounded-4 p-3 h-100 d-flex flex-column">
+                      <h3 className="h6 fw-bold">Domaine et duplicata</h3>
+                      <p className="small text-body-secondary flex-grow-1">
+                        Gardez votre vitrine Envolia et ajoutez votre propre
+                        domaine. Activation après branchement DNS et
+                        vérification manuelle.
+                      </p>
+                      <Link href="/dashboard/domaine" className="btn btn-sm btn-outline-primary align-self-start">
+                        Brancher mon domaine
+                      </Link>
+                    </div>
+                  </div>
+                  <div className="col-md-6 col-lg-3">
+                    <div className="border rounded-4 p-3 h-100 d-flex flex-column">
+                      <h3 className="h6 fw-bold">Sorties et export</h3>
+                      <p className="small text-body-secondary flex-grow-1">
+                        Indépendance, duplicata ou migration : exports JSON,
+                        CSV, Shopify et WooCommerce, demande suivie, rien
+                        d&apos;automatique.
+                      </p>
+                      <Link href="/dashboard/sorties" className="btn btn-sm btn-outline-primary align-self-start">
+                        Mes options de sortie
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+                <p className="small text-body-secondary mt-3 mb-0">
+                  Le parcours complet, à partager à un partenaire :{" "}
+                  <Link href="/tremplin">la page du tremplin</Link>.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="col-12" id="partager">
             <div className="card shadow-sm">
               <div className="card-body">
                 <h2 className="h5 card-title">Partager ma boutique</h2>
