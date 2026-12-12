@@ -51,6 +51,7 @@ export default function RootLayout({
                   <li><a href="/#plus-vendues" className="text-body-secondary text-decoration-none">Les plus vendues</a></li>
                   <li><a href="/inscription" className="text-body-secondary text-decoration-none">Devenir vendeur</a></li>
                   <li><a href="/#sorties" className="text-body-secondary text-decoration-none">Nos trois sorties</a></li>
+                  <li><a href="/tarifs" className="text-body-secondary text-decoration-none">Tarifs</a></li>
                 </ul>
               </nav>
               <nav className="col-6 col-md-2" aria-label="Mon compte">
