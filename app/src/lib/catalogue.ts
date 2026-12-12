@@ -115,7 +115,7 @@ export function produitsMarketplace(recherche?: string) {
           }
         : {}),
     },
-    include: { shop: { select: { nom: true, slug: true } } },
+    include: { shop: { select: { nom: true, slug: true, siret: true, siretVerifie: true } } },
     orderBy: { createdAt: "desc" },
     take: 48,
   });

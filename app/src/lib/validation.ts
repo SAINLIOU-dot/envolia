@@ -1,10 +1,21 @@
 import { z } from "zod";
 import { imageValide, MESSAGE_IMAGE_INVALIDE } from "./images";
+import { siretValide } from "./siret";
 
+// 14 chiffres + clé de contrôle de Luhn (format officiel INSEE, cas
+// La Poste inclus) : un numéro inventé est refusé dès l'inscription.
 const siretSchema = z
   .string()
   .transform((v) => v.replace(/\s/g, ""))
-  .pipe(z.string().regex(/^\d{14}$/, "Le SIRET doit contenir 14 chiffres."));
+  .pipe(
+    z
+      .string()
+      .regex(/^\d{14}$/, "Le SIRET doit contenir 14 chiffres.")
+      .refine(
+        siretValide,
+        "SIRET invalide : la clé de contrôle ne correspond pas. Vérifiez le numéro sur votre extrait Kbis ou avis SIRENE.",
+      ),
+  );
 
 export const inscriptionSchema = z
   .object({
@@ -38,7 +49,7 @@ export const inscriptionSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["siret"],
-          message: "SIRET de 14 chiffres requis pour vendre en France.",
+          message: "SIRET valide requis pour vendre en France (14 chiffres, clé de contrôle vérifiée).",
         });
       }
     }

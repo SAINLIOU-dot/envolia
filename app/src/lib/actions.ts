@@ -74,6 +74,9 @@ export async function inscrire(
                 nom: data.boutique,
                 slug: await slugUnique(data.boutique),
                 siret: data.siret.replace(/\s/g, ""),
+                // SIRET déjà validé par Luhn dans inscriptionSchema.
+                siretVerifie: true,
+                verifieLe: new Date(),
                 theme: THEME_DEFAUT,
               },
             },
@@ -138,6 +141,9 @@ export async function devenirVendeur(
         nom: parsed.data.boutique,
         slug: await slugUnique(parsed.data.boutique),
         siret: parsed.data.siret,
+        // SIRET déjà validé par Luhn dans devenirVendeurSchema.
+        siretVerifie: true,
+        verifieLe: new Date(),
         theme: THEME_DEFAUT,
       },
     }),

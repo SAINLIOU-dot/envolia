@@ -163,7 +163,7 @@ export function listerFavoris(userId: string) {
   return prisma.favorite.findMany({
     where: { userId, product: { publie: true } },
     include: {
-      product: { include: { shop: { select: { nom: true, slug: true } } } },
+      product: { include: { shop: { select: { nom: true, slug: true, siret: true, siretVerifie: true } } } },
     },
   });
 }
