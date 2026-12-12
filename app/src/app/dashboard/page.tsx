@@ -86,6 +86,17 @@ export default async function Dashboard() {
                   <Link href="/dashboard/domaine" className="btn btn-outline-primary">
                     Mon domaine
                   </Link>
+                  <Link href="/dashboard/financement" className="btn btn-outline-primary">
+                    Financement
+                  </Link>
+                  <Link href="/dashboard/sorties" className="btn btn-outline-primary">
+                    Mes options de sortie
+                  </Link>
+                  {user.role === "ADMIN" && (
+                    <Link href="/admin" className="btn btn-outline-dark">
+                      Administration
+                    </Link>
+                  )}
                   <Link href="/dashboard/messages" className="btn btn-outline-primary">
                     Messages
                     {messagesNonLus > 0 && (
@@ -266,6 +277,15 @@ export default async function Dashboard() {
                   <a href="/api/export?format=csv-commandes" className="btn btn-outline-primary">
                     Commandes (CSV)
                   </a>
+                  <a href="/api/export?format=shopify" className="btn btn-outline-primary">
+                    Produits Shopify (CSV)
+                  </a>
+                  <a href="/api/export?format=woocommerce" className="btn btn-outline-primary">
+                    Produits WooCommerce (CSV)
+                  </a>
+                  <Link href="/dashboard/sorties" className="btn btn-outline-secondary">
+                    Mes options de sortie
+                  </Link>
                 </div>
               </div>
             </div>
