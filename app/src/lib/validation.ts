@@ -138,3 +138,112 @@ export const avisSchema = z.object({
 export const messageSchema = z.object({
   texte: z.string().trim().min(1, "Le message est vide.").max(2000),
 });
+
+/** Montant en euros saisi ("4,90") -> centimes ; chaîne vide -> null. */
+const eurosOptionnel = z
+  .string()
+  .trim()
+  .optional()
+  .default("")
+  .transform((v) => v.replace(/\s/g, "").replace(",", "."))
+  .pipe(
+    z
+      .string()
+      .regex(/^(\d+(\.\d{1,2})?)?$/, "Montant invalide, ex. 4,90.")
+      .transform((v) => (v === "" ? null : Math.round(parseFloat(v) * 100))),
+  )
+  .pipe(z.number().int().min(0).max(10_000_000).nullable());
+
+/** Réglages livraison et retours de la boutique. */
+export const livraisonSchema = z.object({
+  fraisPort: eurosOptionnel.transform((v) => v ?? 0),
+  francoSeuil: eurosOptionnel.transform((v) => (v === null || v === 0 ? null : v)),
+  delaiExpeditionJours: z.coerce
+    .number({ invalid_type_error: "Délai invalide." })
+    .int("Délai : nombre entier de jours.")
+    .min(0, "Délai négatif impossible.")
+    .max(60, "Délai maximum : 60 jours."),
+  politiqueRetours: z.string().trim().max(2000).optional().default(""),
+});
+
+/** Code promo vendeur : pourcentage 1-90 ou montant fixe en euros. */
+export const promoSchema = z
+  .object({
+    code: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(
+        /^[A-Z0-9-]{3,20}$/,
+        "Code : 3 à 20 caractères, lettres, chiffres et tirets uniquement.",
+      ),
+    type: z.enum(["pourcentage", "montant"]),
+    valeur: z.string().trim().min(1, "Valeur requise."),
+    dateExpiration: z.string().trim().optional().default(""),
+    utilisationMax: z.string().trim().optional().default(""),
+  })
+  .transform((d, ctx) => {
+    let valeur: number;
+    if (d.type === "pourcentage") {
+      valeur = Number(d.valeur.replace(",", "."));
+      if (!Number.isInteger(valeur) || valeur < 1 || valeur > 90) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["valeur"],
+          message: "Pourcentage : nombre entier entre 1 et 90.",
+        });
+        return z.NEVER;
+      }
+    } else {
+      const euros = d.valeur.replace(/\s/g, "").replace(",", ".");
+      if (!/^\d+(\.\d{1,2})?$/.test(euros)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["valeur"],
+          message: "Montant invalide, ex. 5 ou 5,00.",
+        });
+        return z.NEVER;
+      }
+      valeur = Math.round(parseFloat(euros) * 100);
+      if (valeur <= 0 || valeur > 10_000_000) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["valeur"],
+          message: "Le montant doit être supérieur à 0.",
+        });
+        return z.NEVER;
+      }
+    }
+    let dateExpiration: Date | null = null;
+    if (d.dateExpiration) {
+      const date = new Date(`${d.dateExpiration}T23:59:59`);
+      if (Number.isNaN(date.getTime())) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["dateExpiration"],
+          message: "Date d'expiration invalide.",
+        });
+        return z.NEVER;
+      }
+      dateExpiration = date;
+    }
+    let utilisationMax: number | null = null;
+    if (d.utilisationMax) {
+      utilisationMax = Number(d.utilisationMax);
+      if (!Number.isInteger(utilisationMax) || utilisationMax < 1 || utilisationMax > 1_000_000) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["utilisationMax"],
+          message: "Utilisations max : nombre entier positif.",
+        });
+        return z.NEVER;
+      }
+    }
+    return { code: d.code, type: d.type, valeur, dateExpiration, utilisationMax };
+  });
+
+/** Suivi d'expédition saisi par le vendeur. */
+export const suiviSchema = z.object({
+  numeroSuivi: z.string().trim().max(80).optional().default(""),
+  transporteur: z.string().trim().max(60).optional().default(""),
+});

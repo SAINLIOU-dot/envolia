@@ -36,7 +36,12 @@ export async function ajouterAuPanier(produitId: string, formData: FormData) {
   if (ligne) ligne.quantite = Math.min(produit.stock, ligne.quantite + quantite);
   else lignes.push({ produitId, quantite: Math.min(produit.stock, quantite) });
 
-  await ecrirePanier({ shopId: produit.shopId, lignes });
+  // Changement de boutique : l'ancien code promo ne s'applique plus.
+  await ecrirePanier({
+    shopId: produit.shopId,
+    lignes,
+    ...(remplace ? {} : { codePromo: actuel?.codePromo }),
+  });
   revalidatePath("/panier");
   redirect(remplace ? "/panier?remplace=1" : "/panier");
 }
@@ -51,7 +56,7 @@ export async function modifierQuantite(produitId: string, formData: FormData) {
       : panier.lignes.map((l) =>
           l.produitId === produitId ? { ...l, quantite: Math.min(99, Math.floor(quantite)) } : l,
         );
-  await ecrirePanier({ shopId: panier.shopId, lignes });
+  await ecrirePanier({ ...panier, lignes });
   revalidatePath("/panier");
   redirect("/panier");
 }
@@ -60,7 +65,7 @@ export async function retirerDuPanier(produitId: string) {
   const panier = await lirePanier();
   if (panier) {
     await ecrirePanier({
-      shopId: panier.shopId,
+      ...panier,
       lignes: panier.lignes.filter((l) => l.produitId !== produitId),
     });
   }
@@ -89,6 +94,7 @@ export async function passerCommande() {
         shopId: detail.shop.id,
         lignes,
         source: "MARKETPLACE",
+        codePromo: detail.codePromo,
       });
       await ecrirePanier(null);
       revalidatePath("/commandes");
@@ -105,10 +111,34 @@ export async function passerCommande() {
       lignes,
       source: "MARKETPLACE",
       modePaiement: "stripe",
+      codePromo: detail.codePromo,
     });
     const pct = tauxCommissionPct();
+    const coupon =
+      order.remiseCents > 0
+        ? await stripe.coupons.create({
+            amount_off: order.remiseCents,
+            currency: "eur",
+            duration: "once",
+            name: order.codePromo ? `Code promo ${order.codePromo}` : "Remise",
+          })
+        : null;
     const checkout = await stripe.checkout.sessions.create({
       mode: "payment",
+      ...(coupon ? { discounts: [{ coupon: coupon.id }] } : {}),
+      ...(order.fraisPortCents > 0
+        ? {
+            shipping_options: [
+              {
+                shipping_rate_data: {
+                  type: "fixed_amount" as const,
+                  fixed_amount: { amount: order.fraisPortCents, currency: "eur" },
+                  display_name: "Livraison",
+                },
+              },
+            ],
+          }
+        : {}),
       line_items: order.items.map((i) => ({
         quantity: i.quantite,
         price_data: {

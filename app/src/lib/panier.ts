@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { prisma } from "./prisma";
 import type { LignePanier } from "./commandes";
+import { calculerTotaux, erreurPromo } from "./tarification";
 
 /**
  * Panier par boutique (choix Sprint 3, aligné Stripe Connect : un paiement
@@ -9,7 +10,12 @@ import type { LignePanier } from "./commandes";
  * serveur. Ajouter un produit d'une autre boutique remplace le panier
  * (signalé à l'utilisateur).
  */
-export type Panier = { shopId: string; lignes: LignePanier[] };
+export type Panier = {
+  shopId: string;
+  lignes: LignePanier[];
+  /** Code promo appliqué (un seul), validé côté serveur à chaque lecture. */
+  codePromo?: string;
+};
 
 const COOKIE = "envolia_panier";
 
@@ -60,10 +66,25 @@ export async function panierDetaille() {
         disponible: produit.publie && produit.stock >= l.quantite,
       };
     });
+  const sousTotalCents = lignes.reduce((s, l) => s + l.sousTotalCents, 0);
+  // Code promo relu et revalidé en base : s'il est devenu invalide
+  // (expiré, désactivé, quota), la remise tombe et l'erreur s'affiche.
+  let promo = null;
+  let promoErreur: string | null = null;
+  if (panier.codePromo) {
+    promo = await prisma.promoCode.findFirst({
+      where: { shopId: shop.id, code: panier.codePromo },
+    });
+    promoErreur = erreurPromo(promo);
+    if (promoErreur) promo = null;
+  }
+  const totaux = calculerTotaux({ sousTotalCents, reglages: shop, promo });
   return {
     shop,
     lignes,
-    totalCents: lignes.reduce((s, l) => s + l.sousTotalCents, 0),
+    codePromo: panier.codePromo ?? null,
+    promoErreur,
+    ...totaux,
     nombreArticles: lignes.reduce((s, l) => s + l.quantite, 0),
   };
 }

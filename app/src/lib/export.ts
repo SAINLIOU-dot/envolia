@@ -18,11 +18,15 @@ export async function donneesExport(shopId: string) {
       siret: true,
       description: true,
       theme: true,
+      fraisPortCents: true,
+      francoSeuilCents: true,
+      delaiExpeditionJours: true,
+      politiqueRetours: true,
       createdAt: true,
     },
   });
   if (!shop) return null;
-  const [produits, commandes] = await Promise.all([
+  const [produits, commandes, codesPromo] = await Promise.all([
     prisma.product.findMany({
       where: { shopId },
       include: { variants: true },
@@ -36,12 +40,17 @@ export async function donneesExport(shopId: string) {
       },
       orderBy: { createdAt: "asc" },
     }),
+    prisma.promoCode.findMany({
+      where: { shopId },
+      orderBy: { createdAt: "asc" },
+    }),
   ]);
   return {
     exporteLe: new Date().toISOString(),
     boutique: shop,
     produits,
     commandes,
+    codesPromo,
   };
 }
 
@@ -96,8 +105,13 @@ export function commandesCsv(donnees: Export): string {
         i.quantite,
         (i.prixCents / 100).toFixed(2).replace(".", ","),
         ((i.prixCents * i.quantite) / 100).toFixed(2).replace(".", ","),
+        (c.remiseCents / 100).toFixed(2).replace(".", ","),
+        c.codePromo ?? "",
+        (c.fraisPortCents / 100).toFixed(2).replace(".", ","),
         (c.totalCents / 100).toFixed(2).replace(".", ","),
         (c.commissionCents / 100).toFixed(2).replace(".", ","),
+        c.transporteur ?? "",
+        c.numeroSuivi ?? "",
       ]);
     }
   }
@@ -105,7 +119,9 @@ export function commandesCsv(donnees: Export): string {
     [
       "numero", "date", "statut", "source", "mode_paiement", "client", "email_client",
       "produit", "quantite", "prix_unitaire_euros", "total_ligne_euros",
+      "remise_euros", "code_promo", "frais_port_euros",
       "total_commande_euros", "commission_envolia_euros",
+      "transporteur", "numero_suivi",
     ],
     lignes,
   );
