@@ -27,44 +27,44 @@ export default async function Navbar() {
         <div className="collapse navbar-collapse" id="menu">
           <ul className="navbar-nav me-auto mb-2 mb-lg-0">
             <li className="nav-item">
-              <Link className="nav-link" href="/#decouvrir">
+              <Link className="nav-link text-nowrap" href="/#decouvrir">
                 Découvrir
               </Link>
             </li>
             <li className="nav-item">
-              <Link className="nav-link" href="/#vendeur">
+              <Link className="nav-link text-nowrap" href="/#vendeur">
                 Devenir vendeur
               </Link>
             </li>
             <li className="nav-item">
-              <Link className="nav-link" href="/#sorties">
+              <Link className="nav-link text-nowrap" href="/#sorties">
                 Sorties
               </Link>
             </li>
           </ul>
-          <div className="d-flex gap-2 align-items-center">
-            <Link href="/panier" className="btn btn-outline-primary">
+          <div className="d-flex gap-2 align-items-center flex-nowrap">
+            <Link href="/panier" className="btn btn-outline-primary btn-sm text-nowrap">
               Panier{" "}
               <span className="badge text-bg-primary ms-1">{articles}</span>
             </Link>
             {connecte && (
               <>
-                <Link href="/commandes" className="btn btn-outline-secondary">
+                <Link href="/commandes" className="btn btn-outline-secondary btn-sm text-nowrap">
                   Mes commandes
                 </Link>
-                <Link href="/favoris" className="btn btn-outline-secondary">
+                <Link href="/favoris" className="btn btn-outline-secondary btn-sm text-nowrap">
                   Favoris
                 </Link>
-                <Link href="/messages" className="btn btn-outline-secondary">
+                <Link href="/messages" className="btn btn-outline-secondary btn-sm text-nowrap">
                   Messages
                 </Link>
               </>
             )}
           </div>
           {connecte ? (
-            <div className="d-flex gap-2 align-items-center">
-              <span className="badge text-bg-light border">{session?.user.role}</span>
-              <Link href="/dashboard" className="btn btn-outline-primary">
+            <div className="d-flex gap-2 align-items-center flex-nowrap">
+              <span className="badge text-bg-light border d-none d-xl-inline">{session?.user.role}</span>
+              <Link href="/dashboard" className="btn btn-outline-primary btn-sm text-nowrap">
                 Mon tableau de bord
               </Link>
               <form
@@ -73,7 +73,7 @@ export default async function Navbar() {
                   await signOut({ redirectTo: "/" });
                 }}
               >
-                <button type="submit" className="btn btn-primary">
+                <button type="submit" className="btn btn-primary btn-sm text-nowrap">
                   Déconnexion
                 </button>
               </form>
