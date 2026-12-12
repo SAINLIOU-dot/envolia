@@ -100,3 +100,23 @@ export const themeSchema = z.object({
   couleur: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Couleur invalide."),
   description: z.string().trim().max(500).optional().default(""),
 });
+
+/** Composition de la vitrine (mode building, glisser-déposer). */
+export const blocsSchema = z
+  .array(
+    z.object({
+      id: z.string().min(1).max(40),
+      type: z.enum(["banniere", "produits", "texte", "image", "avantages", "appel", "contact"]),
+      titre: z.string().trim().max(140).default(""),
+      texte: z.string().trim().max(2000).default(""),
+      imageUrl: z
+        .string()
+        .trim()
+        .max(500)
+        .default("")
+        .refine((v) => v === "" || /^https?:\/\/\S+$/.test(v), "URL d'image invalide (https://…)."),
+      boutonTexte: z.string().trim().max(60).default(""),
+    }),
+  )
+  .min(1)
+  .max(20);

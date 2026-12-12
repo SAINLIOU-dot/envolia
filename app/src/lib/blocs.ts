@@ -1,0 +1,87 @@
+/**
+ * Blocs de vitrine — mode « building » façon Odoo :
+ * le vendeur glisse-dépose des blocs (bannière, produits, texte, image…)
+ * dans sa page, les réordonne, clique dessus pour les modifier, puis enregistre.
+ * La composition est stockée en JSON dans shop.theme.blocs (aucune migration).
+ */
+
+export const TYPES_BLOC = [
+  "banniere",
+  "produits",
+  "texte",
+  "image",
+  "avantages",
+  "appel",
+  "contact",
+] as const;
+
+export type TypeBloc = (typeof TYPES_BLOC)[number];
+
+export type Bloc = {
+  id: string;
+  type: TypeBloc;
+  titre: string;
+  texte: string;
+  imageUrl: string;
+  boutonTexte: string;
+};
+
+export const CATALOGUE_BLOCS: {
+  type: TypeBloc;
+  nom: string;
+  description: string;
+  icone: string;
+}[] = [
+  { type: "banniere", nom: "Bannière", description: "Grand titre d'accueil de votre boutique", icone: "🖼️" },
+  { type: "produits", nom: "Produits", description: "La grille de vos marchandises en vente", icone: "🛍️" },
+  { type: "texte", nom: "Texte", description: "Votre histoire, votre savoir-faire", icone: "📝" },
+  { type: "image", nom: "Image", description: "Une photo de votre atelier ou de vos créations", icone: "📷" },
+  { type: "avantages", nom: "Avantages", description: "Fait main, livraison, retours… en 3 points", icone: "⭐" },
+  { type: "appel", nom: "Appel à l'action", description: "Un bandeau avec un bouton", icone: "📣" },
+  { type: "contact", nom: "Contact", description: "Inviter les clients à vous écrire", icone: "✉️" },
+];
+
+export function blocParDefaut(type: TypeBloc): Bloc {
+  const base = { id: Math.random().toString(36).slice(2, 10), type, titre: "", texte: "", imageUrl: "", boutonTexte: "" };
+  switch (type) {
+    case "banniere":
+      return { ...base, titre: "Bienvenue dans ma boutique", texte: "Des créations artisanales, faites à la main en France.", boutonTexte: "Découvrir mes produits" };
+    case "produits":
+      return { ...base, titre: "Nos produits" };
+    case "texte":
+      return { ...base, titre: "Notre histoire", texte: "Racontez ici votre parcours, vos matières, votre passion…" };
+    case "image":
+      return { ...base, titre: "Dans notre atelier" };
+    case "avantages":
+      return { ...base, titre: "Pourquoi nous choisir", texte: "Fait main en France | Livraison soignée | Retours sous 14 jours" };
+    case "appel":
+      return { ...base, titre: "Une envie particulière ?", texte: "Commandes personnalisées sur demande.", boutonTexte: "Nous contacter" };
+    case "contact":
+      return { ...base, titre: "Une question ?", texte: "Écrivez-nous, nous répondons vite." };
+  }
+}
+
+export function blocsParDefaut(): Bloc[] {
+  return [blocParDefaut("banniere"), blocParDefaut("produits"), blocParDefaut("texte")];
+}
+
+/** Lit les blocs depuis shop.theme ; composition par défaut si jamais enregistrée. */
+export function lireBlocs(theme: unknown): Bloc[] {
+  const t = (theme ?? {}) as { blocs?: unknown };
+  if (!Array.isArray(t.blocs) || t.blocs.length === 0) return blocsParDefaut();
+  const blocs: Bloc[] = [];
+  for (const brut of t.blocs.slice(0, 20)) {
+    const b = (brut ?? {}) as Partial<Bloc>;
+    if (!TYPES_BLOC.includes(b.type as TypeBloc)) continue;
+    blocs.push({
+      id: typeof b.id === "string" && b.id ? b.id.slice(0, 40) : Math.random().toString(36).slice(2, 10),
+      type: b.type as TypeBloc,
+      titre: String(b.titre ?? "").slice(0, 140),
+      texte: String(b.texte ?? "").slice(0, 2000),
+      imageUrl: /^https?:\/\//.test(String(b.imageUrl ?? "")) ? String(b.imageUrl).slice(0, 500) : "",
+      boutonTexte: String(b.boutonTexte ?? "").slice(0, 60),
+    });
+  }
+  if (!blocs.some((b) => b.type === "produits")) blocs.push(blocParDefaut("produits"));
+  return blocs.length ? blocs : blocsParDefaut();
+}

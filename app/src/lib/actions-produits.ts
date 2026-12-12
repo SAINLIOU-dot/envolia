@@ -11,7 +11,7 @@ import {
   type DonneesProduit,
 } from "./catalogue";
 import { prisma } from "./prisma";
-import { produitSchema, themeSchema } from "./validation";
+import { blocsSchema, produitSchema, themeSchema } from "./validation";
 import type { EtatFormulaire } from "./actions";
 
 /**
@@ -133,4 +133,25 @@ export async function enregistrerTheme(
   });
   revalider(shop.slug);
   return { erreur: undefined };
+}
+
+/** Enregistre la composition de la vitrine (blocs glissés-déposés, mode building). */
+export async function enregistrerBlocs(
+  blocsBruts: unknown,
+): Promise<{ erreur?: string }> {
+  const { shop } = await boutiqueDuVendeur();
+  const parsed = blocsSchema.safeParse(blocsBruts);
+  if (!parsed.success) return { erreur: "Composition invalide : vérifiez les blocs (20 maximum, URL d'image en https://…)." };
+  const blocs = [...parsed.data];
+  // La grille produits est le cœur de la vitrine : toujours présente.
+  if (!blocs.some((b) => b.type === "produits")) {
+    blocs.push({ id: "produits-auto", type: "produits", titre: "Nos produits", texte: "", imageUrl: "", boutonTexte: "" });
+  }
+  const actuel = (shop.theme ?? {}) as Record<string, unknown>;
+  await prisma.shop.update({
+    where: { id: shop.id },
+    data: { theme: { ...actuel, blocs } },
+  });
+  revalider(shop.slug);
+  return {};
 }
