@@ -1,26 +1,42 @@
+import BuilderVitrine from "@/components/BuilderVitrine";
 import ThemeForm from "@/components/ThemeForm";
 import { boutiqueDuVendeur } from "@/lib/actions-produits";
+import { lireBlocs } from "@/lib/blocs";
 import { lireTheme } from "@/lib/catalogue";
 
-export const metadata = { title: "Personnaliser ma vitrine — Envolia" };
+export const metadata = { title: "Gérer ma vitrine — Envolia" };
 export const dynamic = "force-dynamic";
 
 export default async function Personnalisation() {
   const { shop } = await boutiqueDuVendeur();
   const theme = lireTheme(shop.theme);
+  const blocs = lireBlocs(shop.theme);
   return (
-    <main className="container py-4" style={{ maxWidth: "48rem" }}>
-      <h1 className="h3 fw-bold mb-1">Personnaliser ma vitrine</h1>
+    <main className="container py-4">
+      <h1 className="h3 fw-bold mb-1">Gérer ma vitrine</h1>
       <p className="text-body-secondary mb-4">
-        {shop.nom} · le thème et la couleur sont enregistrés dans la configuration
-        de votre boutique et s&apos;appliquent immédiatement à la vitrine publique.
+        {shop.nom} · construisez votre page en glissant-déposant des blocs,
+        comme dans un constructeur de site. L&apos;enregistrement publie
+        immédiatement sur votre vitrine.
       </p>
-      <ThemeForm
-        themeActuel={theme.nom}
-        couleurActuelle={theme.couleur}
-        descriptionActuelle={shop.description ?? ""}
+
+      <BuilderVitrine
+        blocsInitiaux={blocs}
+        couleur={theme.couleur}
         slug={shop.slug}
+        nomBoutique={shop.nom}
       />
+
+      <hr className="my-5" />
+      <h2 className="h4 fw-bold mb-3">Thème et couleur</h2>
+      <div style={{ maxWidth: "48rem" }}>
+        <ThemeForm
+          themeActuel={theme.nom}
+          couleurActuelle={theme.couleur}
+          descriptionActuelle={shop.description ?? ""}
+          slug={shop.slug}
+        />
+      </div>
     </main>
   );
 }
