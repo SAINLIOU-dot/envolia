@@ -2,19 +2,20 @@
  * Tarifs publics Envolia — calculs purs du simulateur de commission.
  *
  * Honnêteté (étude du 12 déc. 2026, etude-marche-simulation-commission.md) :
- * le taux définitif n'est PAS encore décidé par le fondateur. La grille
- * 8 % marketplace / 4 % ventes directes est la « tarification de lancement
- * envisagée », jamais un taux appliqué codé en dur : le taux réellement
- * prélevé vient de COMMISSION_PCT / COMMISSION_DIRECT_PCT (0 par défaut,
- * phase pilote en simulation). Si COMMISSION_PCT est réglée dans
- * l'environnement, la page /tarifs affiche ce taux comme taux en vigueur.
+ * la grille 8 % marketplace / 4 % ventes directes a été DÉCIDÉE le
+ * 12 déc. 2026, et COMMISSION_PCT=8 / COMMISSION_DIRECT_PCT=4 sont posées
+ * en production. Le taux n'est jamais codé en dur dans les pages : il
+ * vient de COMMISSION_PCT / COMMISSION_DIRECT_PCT via tauxAffiches()
+ * (repli sur la grille décidée si l'environnement n'est pas réglé, par
+ * exemple en local). Les paiements restent en simulation pendant la
+ * phase pilote (Stripe non branché) : aucun argent réel ne circule.
  *
  * Règles déjà codées dans la plateforme et rappelées ici : commission
  * jamais sur les frais de port, calculée après remise promo, aucun
  * abonnement, aucun frais de fiche. Tous les montants en centimes entiers.
  */
 
-/** Tarification de lancement ENVISAGÉE (hypothèse, pas un taux appliqué). */
+/** Grille décidée le 12 déc. 2026, repli d'affichage sans environnement réglé. */
 export const TAUX_ENVISAGE_MARKETPLACE_PCT = 8;
 export const TAUX_ENVISAGE_DIRECT_PCT = 4;
 
@@ -190,8 +191,9 @@ export type TauxAffiches = {
 };
 
 /**
- * Taux à afficher sur la page publique : ceux de l'environnement s'ils sont
- * réglés (taux en vigueur), sinon la grille envisagée de l'étude. Le taux
+ * Taux à afficher sur les pages publiques : ceux de l'environnement s'ils
+ * sont réglés (taux en vigueur, le cas en production), sinon la grille
+ * décidée le 12 déc. 2026. Le taux
  * direct retombe sur le taux marketplace si COMMISSION_DIRECT_PCT est vide,
  * comme dans commandes.ts.
  */
