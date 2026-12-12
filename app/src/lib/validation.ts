@@ -123,3 +123,18 @@ export const blocsSchema = z
   )
   .min(1)
   .max(20);
+
+/** Appréciation client : note 1 à 5, commentaire optionnel. */
+export const avisSchema = z.object({
+  note: z.coerce
+    .number({ invalid_type_error: "Choisissez une note." })
+    .int("Note invalide.")
+    .min(1, "La note doit être entre 1 et 5.")
+    .max(5, "La note doit être entre 1 et 5."),
+  commentaire: z.string().trim().max(1000).optional().default(""),
+});
+
+/** Message client-vendeur. */
+export const messageSchema = z.object({
+  texte: z.string().trim().min(1, "Le message est vide.").max(2000),
+});
