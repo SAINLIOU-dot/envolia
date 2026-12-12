@@ -40,8 +40,8 @@ export default async function Navbar() {
               </Link>
             </li>
             <li className="nav-item">
-              <Link className="nav-link text-nowrap fw-medium" href="/#sorties">
-                Sorties
+              <Link className="nav-link text-nowrap fw-medium" href="/tremplin">
+                Le tremplin
               </Link>
             </li>
             <li className="nav-item">
