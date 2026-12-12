@@ -57,7 +57,12 @@ export default async function Vitrine({
 
   return (
     <main>
-      <header className="bg-body-tertiary border-bottom">
+      <header
+        className="border-bottom"
+        style={{
+          background: `linear-gradient(120deg, ${theme.couleur}14 0%, #ffffff 55%, ${theme.couleur}0d 100%)`,
+        }}
+      >
         <div className="container py-4">
           <nav aria-label="Fil d'Ariane">
             <ol className="breadcrumb mb-2">
@@ -67,8 +72,12 @@ export default async function Vitrine({
           </nav>
           <div className="d-flex flex-wrap align-items-center gap-3">
             <div
-              className="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white fs-3 px-4 py-3"
-              style={{ backgroundColor: theme.couleur }}
+              className="rounded-4 d-flex align-items-center justify-content-center fw-bold text-white fs-3 shadow"
+              style={{
+                background: `linear-gradient(140deg, ${theme.couleur}, ${theme.couleur}bb)`,
+                width: "4.5rem",
+                height: "4.5rem",
+              }}
               aria-hidden="true"
             >
               {shop.nom.slice(0, 2).toUpperCase()}
@@ -129,7 +138,7 @@ export default async function Vitrine({
         <div className="container py-4">
           <div className="row g-4">
             <aside className="col-lg-3">
-              <div className="card">
+              <div className="card shadow-sm rounded-4 overflow-hidden">
                 <div className="card-header fw-semibold">Catégories</div>
                 <div className="list-group list-group-flush">
                   <Link
@@ -151,7 +160,7 @@ export default async function Vitrine({
                   ))}
                 </div>
               </div>
-              <div className="card mt-3">
+              <div className="card mt-3 shadow-sm rounded-4">
                 <div className="card-body">
                   <div className="form-label fw-semibold">Trier par</div>
                   <div className="d-grid gap-1">
@@ -175,7 +184,7 @@ export default async function Vitrine({
 
             <section className="col-lg-9">
               {produits.length === 0 ? (
-                <div className="card border-0 shadow-sm">
+                <div className="card border-0 shadow-sm rounded-4">
                   <div className="card-body p-4 text-center text-body-secondary">
                     Aucun produit publié{categorie ? ` dans « ${categorie} »` : ""} pour
                     l&apos;instant.
