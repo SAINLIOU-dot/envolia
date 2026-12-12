@@ -48,6 +48,9 @@ model User {
   shop         Shop?
   orders       Order[]
   favorites    Favorite[]
+  reviews      Review[]
+  conversations Conversation[] @relation("ConversationsClient")
+  messages     Message[]
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 }
@@ -70,6 +73,8 @@ model Shop {
   domains         Domain[]
   rbfContracts    RbfContract[]
   exitRequests    ExitRequest[]
+  reviews         Review[]
+  conversations   Conversation[]
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 }
@@ -88,6 +93,7 @@ model Product {
   variants    ProductVariant[]
   orderItems  OrderItem[]
   favorites   Favorite[]
+  reviews     Review[]
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
 
@@ -183,4 +189,55 @@ model StripeEvent {
   id        String   @id // id de l'événement Stripe (evt_...)
   type      String
   createdAt DateTime @default(now())
+}
+
+model Review {
+  // Appréciation client (Sprint 4) : note 1-5 sur une boutique, et
+  // optionnellement sur un produit précis de cette boutique.
+  id          String   @id @default(cuid())
+  shopId      String
+  shop        Shop     @relation(fields: [shopId], references: [id])
+  productId   String?
+  product     Product? @relation(fields: [productId], references: [id])
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id])
+  note        Int // 1 à 5, validé côté serveur
+  commentaire String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Un seul avis par auteur et par produit (les avis boutique sans
+  // produit, productId NULL, ne sont pas contraints par cet index).
+  @@unique([authorId, productId])
+  @@index([shopId, createdAt])
+  @@index([productId, createdAt])
+}
+
+model Conversation {
+  // Messagerie client-vendeur (Sprint 4) : un fil par client et boutique.
+  id        String    @id @default(cuid())
+  shopId    String
+  shop      Shop      @relation(fields: [shopId], references: [id])
+  clientId  String
+  client    User      @relation("ConversationsClient", fields: [clientId], references: [id])
+  messages  Message[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@unique([shopId, clientId])
+  @@index([clientId, updatedAt])
+  @@index([shopId, updatedAt])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  auteurId       String
+  auteur         User         @relation(fields: [auteurId], references: [id])
+  texte          String
+  lu             Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
 }
