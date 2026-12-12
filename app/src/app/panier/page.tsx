@@ -82,9 +82,27 @@ export default async function Panier({
                   </thead>
                   <tbody>
                     {detail.lignes.map((l) => (
-                      <tr key={l.produit.id}>
+                      <tr
+                        key={`${l.produit.id}-${l.variante?.id ?? ""}-${l.personnalisation ?? ""}`}
+                      >
                         <td>
                           <div className="fw-semibold">{l.produit.nom}</div>
+                          {l.variante && (
+                            <div className="small text-body-secondary">
+                              {l.produit.typeVariante
+                                ? `${l.produit.typeVariante} : ${l.variante.nom}`
+                                : l.variante.nom}
+                            </div>
+                          )}
+                          {l.personnalisation && (
+                            <div className="small text-body-secondary">
+                              {l.produit.libellePersonnalisation ?? "Personnalisation"} :{" "}
+                              « {l.personnalisation} »
+                            </div>
+                          )}
+                          <div className="small text-body-secondary">
+                            {formatPrix(l.prixUnitaireCents)} l&apos;unité
+                          </div>
                           {!l.disponible && (
                             <span className="badge text-bg-danger">
                               Indisponible ou stock insuffisant
@@ -93,7 +111,12 @@ export default async function Panier({
                         </td>
                         <td>
                           <form
-                            action={modifierQuantite.bind(null, l.produit.id)}
+                            action={modifierQuantite.bind(
+                              null,
+                              l.produit.id,
+                              l.variante?.id ?? null,
+                              l.personnalisation,
+                            )}
                             className="d-flex gap-1"
                           >
                             <input
@@ -102,7 +125,7 @@ export default async function Panier({
                               className="form-control"
                               defaultValue={l.quantite}
                               min="0"
-                              max={l.produit.stock}
+                              max={l.stockDispo}
                               aria-label="Quantité"
                             />
                             <button className="btn btn-outline-secondary" type="submit">
@@ -112,7 +135,14 @@ export default async function Panier({
                         </td>
                         <td className="text-end">{formatPrix(l.sousTotalCents)}</td>
                         <td className="text-end">
-                          <form action={retirerDuPanier.bind(null, l.produit.id)}>
+                          <form
+                            action={retirerDuPanier.bind(
+                              null,
+                              l.produit.id,
+                              l.variante?.id ?? null,
+                              l.personnalisation,
+                            )}
+                          >
                             <button className="btn btn-sm btn-outline-danger" type="submit">
                               Retirer
                             </button>
