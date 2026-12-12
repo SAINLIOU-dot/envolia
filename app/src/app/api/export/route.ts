@@ -1,12 +1,18 @@
 import { auth } from "@/lib/auth";
-import { commandesCsv, donneesExport, produitsCsv } from "@/lib/export";
+import {
+  commandesCsv,
+  donneesExport,
+  produitsCsv,
+  produitsShopifyCsv,
+  produitsWoocommerceCsv,
+} from "@/lib/export";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Export des données du vendeur connecté (promesse « jamais enfermé »).
- * GET /api/export?format=json | csv-produits | csv-commandes
+ * GET /api/export?format=json | csv-produits | csv-commandes | shopify | woocommerce
  * La boutique est résolue depuis la session : impossible d'exporter
  * les données d'un autre vendeur.
  */
@@ -34,9 +40,14 @@ export async function GET(request: Request) {
   const date = new Date().toISOString().slice(0, 10);
   const base = `envolia-${user.shop.slug}-${date}`;
 
-  if (format === "csv-produits" || format === "csv-commandes") {
-    const csv = format === "csv-produits" ? produitsCsv(donnees) : commandesCsv(donnees);
-    const nom = format === "csv-produits" ? "produits" : "commandes";
+  const formatsCsv: Record<string, { csv: string; nom: string }> = {
+    "csv-produits": { csv: produitsCsv(donnees), nom: "produits" },
+    "csv-commandes": { csv: commandesCsv(donnees), nom: "commandes" },
+    shopify: { csv: produitsShopifyCsv(donnees), nom: "shopify" },
+    woocommerce: { csv: produitsWoocommerceCsv(donnees), nom: "woocommerce" },
+  };
+  if (formatsCsv[format]) {
+    const { csv, nom } = formatsCsv[format];
     return new Response(csv, {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
@@ -47,7 +58,7 @@ export async function GET(request: Request) {
   }
   if (format !== "json") {
     return Response.json(
-      { erreur: "Format inconnu : json, csv-produits ou csv-commandes." },
+      { erreur: "Format inconnu : json, csv-produits, csv-commandes, shopify ou woocommerce." },
       { status: 400 },
     );
   }
