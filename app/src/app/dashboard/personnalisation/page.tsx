@@ -1,4 +1,6 @@
+import Link from "next/link";
 import BuilderVitrine from "@/components/BuilderVitrine";
+import LivraisonForm from "@/components/LivraisonForm";
 import ThemeForm from "@/components/ThemeForm";
 import { boutiqueDuVendeur } from "@/lib/actions-produits";
 import { listerProduitsVendeur } from "@/lib/catalogue";
@@ -38,6 +40,24 @@ export default async function Personnalisation() {
           themeActuel={theme.nom}
           couleurActuelle={theme.couleur}
           descriptionActuelle={shop.description ?? ""}
+          slug={shop.slug}
+        />
+      </div>
+
+      <hr className="my-5" />
+      <h2 className="h4 fw-bold mb-1">Livraison et retours</h2>
+      <p className="text-body-secondary mb-3">
+        Frais de port forfaitaires, livraison offerte dès un seuil, délai
+        d&apos;expédition et politique de retours : affichés sur votre vitrine
+        et appliqués automatiquement au panier de vos clients.{" "}
+        <Link href="/dashboard/codes-promo">Gérer mes codes promo</Link>
+      </p>
+      <div style={{ maxWidth: "56rem" }}>
+        <LivraisonForm
+          fraisPortCents={shop.fraisPortCents}
+          francoSeuilCents={shop.francoSeuilCents}
+          delaiExpeditionJours={shop.delaiExpeditionJours}
+          politiqueRetours={shop.politiqueRetours ?? ""}
           slug={shop.slug}
         />
       </div>
