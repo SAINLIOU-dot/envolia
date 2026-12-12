@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import AjouterPanier from "@/components/AjouterPanier";
@@ -6,8 +7,39 @@ import BoutonFavori from "@/components/BoutonFavori";
 import { auth } from "@/lib/auth";
 import { formatPrix, lireTheme, produitPublic } from "@/lib/catalogue";
 import { avisProduit, favorisIds, noteMoyenneProduit } from "@/lib/interactions";
+import { libelleLivraison } from "@/lib/tarification";
+import { descriptionMeta, imageOg, urlSite } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string; id: string }>;
+}): Promise<Metadata> {
+  const { slug, id } = await params;
+  const produit = await produitPublic(slug, id);
+  if (!produit) return { title: "Produit introuvable — Envolia" };
+  const description = descriptionMeta(
+    produit.description,
+    `${produit.nom} par ${produit.shop.nom} : ${formatPrix(produit.prixCents)} sur Envolia.`,
+  );
+  const url = `${urlSite()}/boutique/${slug}/produit/${id}`;
+  return {
+    title: `${produit.nom} — ${produit.shop.nom} | Envolia`,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "website",
+      locale: "fr_FR",
+      siteName: "Envolia",
+      title: `${produit.nom} — ${formatPrix(produit.prixCents)}`,
+      description,
+      url,
+      images: [imageOg(produit.photos)],
+    },
+  };
+}
 
 export default async function FicheProduit({
   params,
@@ -28,8 +60,49 @@ export default async function FicheProduit({
     favorisIds(session?.user?.id),
   ]);
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: produit.nom,
+    description: descriptionMeta(produit.description, produit.nom),
+    image: imageOg(produit.photos),
+    category: produit.categorie ?? undefined,
+    brand: { "@type": "Brand", name: produit.shop.nom },
+    offers: {
+      "@type": "Offer",
+      url: `${urlSite()}/boutique/${slug}/produit/${id}`,
+      priceCurrency: "EUR",
+      price: (produit.prixCents / 100).toFixed(2),
+      availability:
+        produit.stock > 0
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: {
+          "@type": "MonetaryAmount",
+          value: (produit.shop.fraisPortCents / 100).toFixed(2),
+          currency: "EUR",
+        },
+      },
+    },
+    ...(note.moyenne !== null && note.nombre > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: note.moyenne.toFixed(1),
+            reviewCount: note.nombre,
+          },
+        }
+      : {}),
+  };
+
   return (
     <main className="container py-4">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <nav aria-label="Fil d'Ariane">
         <ol className="breadcrumb">
           <li className="breadcrumb-item"><Link href="/">Accueil</Link></li>
@@ -96,10 +169,21 @@ export default async function FicheProduit({
           <div className="card bg-body-tertiary border-0 mt-4">
             <div className="card-body">
               <h2 className="h6 fw-bold">Livraison et retours</h2>
-              <p className="small text-body-secondary mb-0">
-                Expédition par le vendeur. Conditions précisées par la boutique
-                
+              <p className="small text-body-secondary mb-1">
+                {libelleLivraison(produit.shop, formatPrix)}.
               </p>
+              {produit.shop.politiqueRetours ? (
+                <p
+                  className="small text-body-secondary mb-0"
+                  style={{ whiteSpace: "pre-line" }}
+                >
+                  {produit.shop.politiqueRetours}
+                </p>
+              ) : (
+                <p className="small text-body-secondary mb-0">
+                  Conditions de retour précisées par la boutique sur demande.
+                </p>
+              )}
             </div>
           </div>
         </div>
