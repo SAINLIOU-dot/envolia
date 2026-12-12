@@ -13,6 +13,14 @@ export default function BlocVitrine({
   couleur: string;
   nomBoutique: string;
 }) {
+  const align = bloc.alignement === "gauche" ? "text-start" : bloc.alignement === "droite" ? "text-end" : "text-center";
+  const fondStyle =
+    bloc.fond === "couleur" ? { backgroundColor: couleur, color: "#fff" }
+    : bloc.fond === "sombre" ? { backgroundColor: "#212529", color: "#fff" }
+    : undefined;
+  const pad = bloc.taille === "grand" ? "py-5" : "py-4";
+  const titreCls = bloc.taille === "grand" ? "display-6 fw-bold" : "h3 fw-bold";
+  const surFond = bloc.fond !== "clair";
   switch (bloc.type) {
     case "banniere":
       return (
@@ -37,12 +45,12 @@ export default function BlocVitrine({
       );
     case "texte":
       return (
-        <section className="container py-4" style={{ maxWidth: "52rem" }}>
-          {bloc.titre && <h2 className="h3 fw-bold mb-3">{bloc.titre}</h2>}
+        <section style={fondStyle}><div className={`container ${pad} ${align}`} style={{ maxWidth: "52rem" }}>
+          {bloc.titre && <h2 className={`${titreCls} mb-3`}>{bloc.titre}</h2>}
           {bloc.texte.split(/\n+/).map((p, i) => (
-            <p key={i} className="text-body-secondary">{p}</p>
+            <p key={i} className={surFond ? "opacity-75" : "text-body-secondary"}>{p}</p>
           ))}
-        </section>
+        </div></section>
       );
     case "image":
       return (
@@ -61,7 +69,7 @@ export default function BlocVitrine({
     case "avantages": {
       const points = bloc.texte.split("|").map((s) => s.trim()).filter(Boolean).slice(0, 3);
       return (
-        <section className="bg-body-tertiary border-top border-bottom">
+        <section className={surFond ? "" : "bg-body-tertiary border-top border-bottom"} style={fondStyle}>
           <div className="container py-4">
             {bloc.titre && <h2 className="h4 fw-bold text-center mb-4">{bloc.titre}</h2>}
             <div className="row g-3 text-center">
@@ -92,7 +100,7 @@ export default function BlocVitrine({
       );
     case "contact":
       return (
-        <section id="contact" className="container py-4" style={{ maxWidth: "52rem" }}>
+        <section id="contact" style={fondStyle}><div className={`container ${pad}`} style={{ maxWidth: "52rem" }}>
           <div className="card shadow-sm">
             <div className="card-body p-4 text-center">
               <h2 className="h4 fw-bold">{bloc.titre || "Une question ?"}</h2>
@@ -102,7 +110,7 @@ export default function BlocVitrine({
               </p>
             </div>
           </div>
-        </section>
+        </div></section>
       );
     default:
       return null;

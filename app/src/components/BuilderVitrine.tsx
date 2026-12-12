@@ -16,33 +16,62 @@ import { enregistrerBlocs } from "@/lib/actions-produits";
  * - clic sur un bloc = panneau d'options (titre, texte, image, bouton)
  * - « Enregistrer » publie la composition sur la vitrine publique
  */
+export type ProduitApercu = { id: string; nom: string; prixCents: number; publie: boolean; photo: string | null };
+
 export default function BuilderVitrine({
   blocsInitiaux,
   couleur,
   slug,
   nomBoutique,
+  produits = [],
 }: {
   blocsInitiaux: Bloc[];
   couleur: string;
   slug: string;
   nomBoutique: string;
+  produits?: ProduitApercu[];
 }) {
   const [blocs, setBlocs] = useState<Bloc[]>(blocsInitiaux);
   const [selection, setSelection] = useState<string | null>(null);
   const [survol, setSurvol] = useState<number | null>(null); // index d'insertion survolé
   const [message, setMessage] = useState<{ type: "ok" | "erreur"; texte: string } | null>(null);
   const [enCours, demarrer] = useTransition();
+  const [appareil, setAppareil] = useState<"bureau" | "mobile">("bureau");
+  const [modifie, setModifie] = useState(false);
+  const [historique, setHistorique] = useState<Bloc[][]>([]);
+  const [futur, setFutur] = useState<Bloc[][]>([]);
+
+  function appliquer(nouveaux: Bloc[]) {
+    setHistorique((h) => [...h.slice(-29), blocs]);
+    setFutur([]);
+    setBlocs(nouveaux);
+    setModifie(true);
+    setMessage(null);
+  }
+  function annuler() {
+    const precedent = historique[historique.length - 1];
+    if (!precedent) return;
+    setFutur((f) => [blocs, ...f]);
+    setHistorique((h) => h.slice(0, -1));
+    setBlocs(precedent);
+    setModifie(true);
+  }
+  function refaire() {
+    const suivant = futur[0];
+    if (!suivant) return;
+    setHistorique((h) => [...h, blocs]);
+    setFutur((f) => f.slice(1));
+    setBlocs(suivant);
+    setModifie(true);
+  }
 
   const blocSel = blocs.find((b) => b.id === selection) ?? null;
 
   function inserer(bloc: Bloc, index: number) {
-    setBlocs((bs) => {
-      const copie = bs.filter((b) => b.id !== bloc.id);
-      copie.splice(Math.max(0, Math.min(index, copie.length)), 0, bloc);
-      return copie;
-    });
+    const copie = blocs.filter((b) => b.id !== bloc.id);
+    copie.splice(Math.max(0, Math.min(index, copie.length)), 0, bloc);
+    appliquer(copie);
     setSelection(bloc.id);
-    setMessage(null);
   }
 
   function ajouter(type: TypeBloc) {
@@ -50,26 +79,23 @@ export default function BuilderVitrine({
   }
 
   function deplacer(id: string, delta: number) {
-    setBlocs((bs) => {
-      const i = bs.findIndex((b) => b.id === id);
-      const j = i + delta;
-      if (i < 0 || j < 0 || j >= bs.length) return bs;
-      const copie = [...bs];
-      [copie[i], copie[j]] = [copie[j], copie[i]];
-      return copie;
-    });
-    setMessage(null);
+    const i = blocs.findIndex((b) => b.id === id);
+    const j = i + delta;
+    if (i < 0 || j < 0 || j >= blocs.length) return;
+    const copie = [...blocs];
+    [copie[i], copie[j]] = [copie[j], copie[i]];
+    appliquer(copie);
   }
 
   function modifier(id: string, champ: keyof Bloc, valeur: string) {
     setBlocs((bs) => bs.map((b) => (b.id === id ? { ...b, [champ]: valeur } : b)));
+    setModifie(true);
     setMessage(null);
   }
 
   function supprimer(id: string) {
-    setBlocs((bs) => bs.filter((b) => b.id !== id));
+    appliquer(blocs.filter((b) => b.id !== id));
     if (selection === id) setSelection(null);
-    setMessage(null);
   }
 
   function dupliquer(bloc: Bloc) {
@@ -79,6 +105,7 @@ export default function BuilderVitrine({
   function enregistrer() {
     demarrer(async () => {
       const r = await enregistrerBlocs(blocs);
+      if (!r.erreur) setModifie(false);
       setMessage(
         r.erreur
           ? { type: "erreur", texte: r.erreur }
@@ -128,6 +155,15 @@ export default function BuilderVitrine({
         <span className="text-body-secondary small">
           Glissez les blocs dans la page, cliquez dessus pour les modifier, puis enregistrez.
         </span>
+        <div className="btn-group btn-group-sm" role="group" aria-label="Aperçu appareil">
+          <button type="button" className={`btn ${appareil === "bureau" ? "btn-primary" : "btn-outline-secondary"}`} onClick={() => setAppareil("bureau")}>🖥️ Bureau</button>
+          <button type="button" className={`btn ${appareil === "mobile" ? "btn-primary" : "btn-outline-secondary"}`} onClick={() => setAppareil("mobile")}>📱 Mobile</button>
+        </div>
+        <div className="btn-group btn-group-sm" role="group" aria-label="Historique">
+          <button type="button" className="btn btn-outline-secondary" onClick={annuler} disabled={!historique.length} title="Annuler">↩</button>
+          <button type="button" className="btn btn-outline-secondary" onClick={refaire} disabled={!futur.length} title="Refaire">↪</button>
+        </div>
+        {modifie && <span className="badge text-bg-warning">Modifications non enregistrées</span>}
         <div className="ms-auto d-flex gap-2">
           <a href={`/boutique/${slug}`} target="_blank" rel="noreferrer" className="btn btn-outline-secondary">
             Voir la vitrine
@@ -235,6 +271,30 @@ export default function BuilderVitrine({
                     />
                   </>
                 )}
+                <div className="mb-3">
+                  <div className="form-label">Alignement</div>
+                  <div className="btn-group w-100" role="group" aria-label="Alignement">
+                    {([["gauche", "⬅"], ["centre", "↔"], ["droite", "➡"]] as const).map(([v, l]) => (
+                      <button key={v} type="button" className={`btn btn-sm ${blocSel.alignement === v ? "btn-primary" : "btn-outline-secondary"}`} onClick={() => modifier(blocSel.id, "alignement", v)}>{l} {v}</button>
+                    ))}
+                  </div>
+                </div>
+                <div className="mb-3">
+                  <div className="form-label">Fond du bloc</div>
+                  <div className="btn-group w-100" role="group" aria-label="Fond">
+                    {([["clair", "Clair"], ["couleur", "Couleur"], ["sombre", "Sombre"]] as const).map(([v, l]) => (
+                      <button key={v} type="button" className={`btn btn-sm ${blocSel.fond === v ? "btn-primary" : "btn-outline-secondary"}`} onClick={() => modifier(blocSel.id, "fond", v)}>{l}</button>
+                    ))}
+                  </div>
+                </div>
+                <div className="mb-3">
+                  <div className="form-label">Taille</div>
+                  <div className="btn-group w-100" role="group" aria-label="Taille">
+                    {([["normal", "Normal"], ["grand", "Grand"]] as const).map(([v, l]) => (
+                      <button key={v} type="button" className={`btn btn-sm ${blocSel.taille === v ? "btn-primary" : "btn-outline-secondary"}`} onClick={() => modifier(blocSel.id, "taille", v)}>{l}</button>
+                    ))}
+                  </div>
+                </div>
                 <div className="d-flex gap-2">
                   <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => dupliquer(blocSel)}>
                     Dupliquer
@@ -257,7 +317,7 @@ export default function BuilderVitrine({
 
         {/* Page en construction */}
         <section className="col-lg-9">
-          <div className="border rounded-3 bg-body-tertiary p-2">
+          <div className="border rounded-3 bg-body-tertiary p-2 mx-auto" style={{ maxWidth: appareil === "mobile" ? "24rem" : "100%", transition: "max-width .3s" }}>
             <div className="text-center text-body-secondary small py-1">
               {nomBoutique} — aperçu de votre vitrine (l&apos;en-tête de la boutique reste fixe)
             </div>
@@ -265,10 +325,10 @@ export default function BuilderVitrine({
               <div key={bloc.id}>
                 <div
                   {...zoneDepot(i)}
-                  className={`rounded ${survol === i ? "bg-primary bg-opacity-25" : ""}`}
+                  className={`rounded ${survol === i ? "bg-primary text-white text-center small fw-semibold" : ""}`}
                   style={{ height: survol === i ? "1.5rem" : "0.5rem", transition: "height .15s" }}
                   aria-hidden="true"
-                />
+                >{survol === i ? "Déposez ici" : ""}</div>
                 <article
                   onClick={() => setSelection(bloc.id)}
                   className={`card mb-0 ${selection === bloc.id ? "border-primary border-2 shadow" : ""}`}
@@ -296,7 +356,7 @@ export default function BuilderVitrine({
                     </span>
                   </div>
                   <div className="card-body">
-                    <ApercuBloc bloc={bloc} couleur={couleur} nomBoutique={nomBoutique} />
+                    <ApercuBloc bloc={bloc} couleur={couleur} nomBoutique={nomBoutique} produits={produits} onModifier={(champ, valeur) => modifier(bloc.id, champ, valeur)} />
                   </div>
                 </article>
               </div>
@@ -314,81 +374,139 @@ export default function BuilderVitrine({
   );
 }
 
-/** Aperçu simplifié mais fidèle d'un bloc dans le builder. */
-function ApercuBloc({ bloc, couleur, nomBoutique }: { bloc: Bloc; couleur: string; nomBoutique: string }) {
+/** Aperçu interactif : cliquez sur un titre ou un texte pour l'écrire directement dans la page. */
+function ApercuBloc({
+  bloc,
+  couleur,
+  nomBoutique,
+  produits,
+  onModifier,
+}: {
+  bloc: Bloc;
+  couleur: string;
+  nomBoutique: string;
+  produits: ProduitApercu[];
+  onModifier: (champ: keyof Bloc, valeur: string) => void;
+}) {
+  const align = bloc.alignement === "gauche" ? "text-start" : bloc.alignement === "droite" ? "text-end" : "text-center";
+  const fondStyle =
+    bloc.fond === "couleur" ? { backgroundColor: couleur, color: "#fff" }
+    : bloc.fond === "sombre" ? { backgroundColor: "#212529", color: "#fff" }
+    : undefined;
+  const surFond = bloc.fond !== "clair";
+  const champ = (champNom: "titre" | "texte" | "boutonTexte", classe: string, placeholder: string, multiligne = false) =>
+    multiligne ? (
+      <textarea
+        className={`${classe} form-control border-0 bg-transparent shadow-none p-0 ${align}`}
+        style={{ color: "inherit", resize: "vertical" }}
+        value={bloc[champNom]}
+        placeholder={placeholder}
+        rows={2}
+        onClick={(e) => e.stopPropagation()}
+        onChange={(e) => onModifier(champNom, e.target.value)}
+        aria-label={placeholder}
+      />
+    ) : (
+      <input
+        className={`${classe} form-control border-0 bg-transparent shadow-none p-0 ${align}`}
+        style={{ color: "inherit" }}
+        value={bloc[champNom]}
+        placeholder={placeholder}
+        onClick={(e) => e.stopPropagation()}
+        onChange={(e) => onModifier(champNom, e.target.value)}
+        aria-label={placeholder}
+      />
+    );
+
   switch (bloc.type) {
     case "banniere":
       return (
-        <div className="text-white text-center rounded p-4" style={{ background: bloc.imageUrl ? `linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)), url(${bloc.imageUrl}) center/cover` : couleur }}>
-          <div className="h4 fw-bold">{bloc.titre || nomBoutique}</div>
-          {bloc.texte && <p className="mb-2">{bloc.texte}</p>}
-          {bloc.boutonTexte && <span className="btn btn-light btn-sm">{bloc.boutonTexte}</span>}
+        <div className={`text-white rounded ${bloc.taille === "grand" ? "p-5" : "p-4"} ${align}`} style={{ background: bloc.imageUrl ? `linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)), url(${bloc.imageUrl}) center/cover` : couleur }}>
+          {champ("titre", bloc.taille === "grand" ? "display-6 fw-bold text-white" : "h4 fw-bold text-white", nomBoutique)}
+          {champ("texte", "text-white", "Votre slogan…", true)}
+          {bloc.boutonTexte && <span className="btn btn-light btn-sm mt-2">{bloc.boutonTexte}</span>}
         </div>
       );
     case "produits":
       return (
-        <div>
-          <div className="h5 fw-bold mb-2">{bloc.titre || "Nos produits"}</div>
-          <div className="row row-cols-3 g-2">
-            {[1, 2, 3].map((n) => (
-              <div className="col" key={n}>
-                <div className="ratio ratio-4x3 bg-body-secondary rounded" />
-                <div className="placeholder-glow mt-1"><span className="placeholder col-8" /></div>
-              </div>
-            ))}
-          </div>
-          <small className="text-body-secondary">Vos produits publiés s&apos;afficheront ici, avec catégories et tri.</small>
+        <div className={align}>
+          {champ("titre", "h5 fw-bold", "Nos produits")}
+          {produits.length === 0 ? (
+            <p className="text-body-secondary small mb-0">Aucun produit pour l'instant : ajoutez-en dans « Mes produits », ils apparaîtront ici.</p>
+          ) : (
+            <div className="row row-cols-2 row-cols-md-3 g-2 text-start">
+              {produits.slice(0, 6).map((pr) => (
+                <div className="col" key={pr.id}>
+                  <div className="card h-100">
+                    {pr.photo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={pr.photo} alt={pr.nom} className="card-img-top" style={{ aspectRatio: "4/3", objectFit: "cover" }} />
+                    ) : (
+                      <div className="ratio ratio-4x3 bg-body-secondary rounded-top" />
+                    )}
+                    <div className="card-body p-2">
+                      <div className="small fw-semibold text-truncate">{pr.nom}</div>
+                      <div className="small" style={{ color: couleur }}>
+                        {(pr.prixCents / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" })}
+                      </div>
+                      {!pr.publie && <span className="badge text-bg-secondary">Brouillon — invisible pour les clients</span>}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          <small className="text-body-secondary">Aperçu réel de vos produits, avec catégories et tri sur la vitrine publique.</small>
         </div>
       );
     case "texte":
       return (
-        <div>
-          {bloc.titre && <div className="h5 fw-bold">{bloc.titre}</div>}
-          <p className="text-body-secondary mb-0">{bloc.texte || "Votre texte…"}</p>
+        <div className={`rounded ${bloc.taille === "grand" ? "p-4" : "p-2"} ${align}`} style={fondStyle}>
+          {champ("titre", bloc.taille === "grand" ? "display-6 fw-bold" : "h5 fw-bold", "Titre…")}
+          {champ("texte", surFond ? "opacity-75" : "text-body-secondary", "Écrivez directement ici…", true)}
         </div>
       );
     case "image":
       return (
-        <div>
-          {bloc.titre && <div className="h5 fw-bold text-center">{bloc.titre}</div>}
+        <div className={align}>
+          {champ("titre", "h5 fw-bold", "Titre de l'image…")}
           {bloc.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={bloc.imageUrl} alt={bloc.titre} className="img-fluid rounded w-100" style={{ maxHeight: "12rem", objectFit: "cover" }} />
+            <img src={bloc.imageUrl} alt={bloc.titre} className="img-fluid rounded w-100" style={{ maxHeight: bloc.taille === "grand" ? "20rem" : "12rem", objectFit: "cover" }} />
           ) : (
-            <div className="ratio ratio-21x9 bg-body-secondary rounded d-flex align-items-center justify-content-center">
-              <span className="text-body-secondary">Ajoutez une URL d&apos;image dans les options</span>
+            <div className="ratio ratio-21x9 bg-body-secondary rounded">
+              <span className="d-flex align-items-center justify-content-center text-body-secondary">Collez une URL d'image dans les options du bloc</span>
             </div>
           )}
         </div>
       );
     case "avantages": {
-      const points = bloc.texte.split("|").map((s) => s.trim()).filter(Boolean).slice(0, 3);
+      const points = bloc.texte.split("|").map((x) => x.trim()).filter(Boolean).slice(0, 3);
       return (
-        <div className="text-center">
-          {bloc.titre && <div className="h5 fw-bold mb-2">{bloc.titre}</div>}
-          <div className="row">
-            {(points.length ? points : ["Fait main", "Livraison soignée", "Retours faciles"]).map((p) => (
-              <div className="col-4" key={p}><span style={{ color: couleur }}>✓</span> <strong className="small">{p}</strong></div>
+        <div className={`rounded ${bloc.taille === "grand" ? "p-4" : "p-2"} ${align}`} style={fondStyle}>
+          {champ("titre", "h5 fw-bold", "Pourquoi nous choisir")}
+          <div className="row mt-2">
+            {(points.length ? points : ["Fait main", "Livraison soignée", "Retours faciles"]).map((pt) => (
+              <div className="col-4" key={pt}><span style={{ color: surFond ? "#fff" : couleur }}>✓</span> <strong className="small">{pt}</strong></div>
             ))}
           </div>
+          <small className={surFond ? "opacity-75" : "text-body-secondary"}>Modifiez les 3 points dans les options (séparés par | ).</small>
         </div>
       );
     }
     case "appel":
       return (
-        <div className="text-white rounded p-3 d-flex flex-wrap align-items-center gap-2" style={{ backgroundColor: couleur }}>
-          <div className="me-auto">
-            <div className="fw-bold">{bloc.titre}</div>
-            {bloc.texte && <small className="opacity-75">{bloc.texte}</small>}
-          </div>
-          {bloc.boutonTexte && <span className="btn btn-light btn-sm">{bloc.boutonTexte}</span>}
+        <div className={`rounded p-3 ${align}`} style={fondStyle ?? { backgroundColor: couleur, color: "#fff" }}>
+          {champ("titre", "fw-bold text-white", "Votre appel à l'action…")}
+          {champ("texte", "small text-white opacity-75", "Précision…")}
+          {bloc.boutonTexte && <span className="btn btn-light btn-sm mt-1">{bloc.boutonTexte}</span>}
         </div>
       );
     case "contact":
       return (
-        <div className="text-center border rounded p-3">
-          <div className="h5 fw-bold">{bloc.titre || "Une question ?"}</div>
-          {bloc.texte && <p className="text-body-secondary mb-0">{bloc.texte}</p>}
+        <div className={`border rounded p-3 ${align}`} style={fondStyle}>
+          {champ("titre", "h5 fw-bold", "Une question ?")}
+          {champ("texte", surFond ? "opacity-75" : "text-body-secondary", "Écrivez-nous…")}
         </div>
       );
   }
