@@ -11,6 +11,9 @@ import { IconeAmpoule, IconeCoche } from "@/components/Icones";
 import { conseilsVendeur } from "@/lib/conseils";
 import { statistiquesVendeur } from "@/lib/statistiques";
 import { stripeConfigure } from "@/lib/stripe";
+import Partager from "@/components/Partager";
+import { urlPartageBoutique } from "@/lib/partage";
+import { urlSite } from "@/lib/seo";
 
 export const metadata = { title: "Tableau de bord — Envolia" };
 // Lit la session et la base à chaque requête : jamais au build.
@@ -79,6 +82,9 @@ export default async function Dashboard() {
                   </Link>
                   <Link href="/dashboard/codes-promo" className="btn btn-outline-primary">
                     Codes promo
+                  </Link>
+                  <Link href="/dashboard/domaine" className="btn btn-outline-primary">
+                    Mon domaine
                   </Link>
                   <Link href="/dashboard/messages" className="btn btn-outline-primary">
                     Messages
@@ -189,6 +195,23 @@ export default async function Dashboard() {
                     L&apos;onboarding Stripe Connect s&apos;activera avec les clés.
                   </p>
                 )}
+              </div>
+            </div>
+          </div>
+          <div className="col-12">
+            <div className="card shadow-sm">
+              <div className="card-body">
+                <h2 className="h5 card-title">Partager ma boutique</h2>
+                <p className="card-text text-body-secondary">
+                  Votre lien personnel : les clients qui arrivent par ce lien
+                  ou ce QR code sont reconnus comme amenés par vous.
+                </p>
+                <Partager
+                  url={urlPartageBoutique(urlSite(), user.shop.slug)}
+                  texte={`Découvrez ${user.shop.nom}, ma boutique sur Envolia`}
+                  avecQr
+                  nomFichierQr={`qr-${user.shop.slug}.png`}
+                />
               </div>
             </div>
           </div>
