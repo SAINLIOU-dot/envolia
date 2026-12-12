@@ -42,7 +42,15 @@ export default async function CommandesVendeur() {
               <ul className="list-group list-group-flush">
                 {c.items.map((i) => (
                   <li key={i.id} className="list-group-item d-flex justify-content-between">
-                    <span>{i.nom} × {i.quantite}</span>
+                    <span>
+                      {i.nom}
+                      {i.varianteNom ? ` — ${i.varianteNom}` : ""} × {i.quantite}
+                      {i.personnalisation && (
+                        <span className="d-block small text-body-secondary">
+                          Personnalisation : « {i.personnalisation} »
+                        </span>
+                      )}
+                    </span>
                     <span>{formatPrix(i.prixCents * i.quantite)}</span>
                   </li>
                 ))}
@@ -65,7 +73,11 @@ export default async function CommandesVendeur() {
                   {c.commissionCents > 0 &&
                     ` · commission Envolia ${formatPrix(c.commissionCents)}`}
                   {" · source : "}
-                  {c.source === "DOMAINE" ? "domaine propre" : "marketplace"}
+                  {c.source === "DOMAINE"
+                    ? `domaine propre${c.sourceDetail ? ` (${c.sourceDetail})` : ""}`
+                    : c.source === "DIRECT"
+                      ? "client amené par vous (partage)"
+                      : "marketplace"}
                 </span>
                 <span className="d-flex flex-wrap gap-2 align-items-center">
                   {(c.statut === "payee" ||
