@@ -60,6 +60,25 @@ export default async function MesCommandes({
                     <span>{formatPrix(i.prixCents * i.quantite)}</span>
                   </li>
                 ))}
+                {c.remiseCents > 0 && (
+                  <li className="list-group-item d-flex justify-content-between text-success">
+                    <span>Remise{c.codePromo ? ` (${c.codePromo})` : ""}</span>
+                    <span>-{formatPrix(c.remiseCents)}</span>
+                  </li>
+                )}
+                <li className="list-group-item d-flex justify-content-between">
+                  <span>Livraison</span>
+                  <span>
+                    {c.fraisPortCents === 0 ? "Offerte" : formatPrix(c.fraisPortCents)}
+                  </span>
+                </li>
+                {c.numeroSuivi && (
+                  <li className="list-group-item">
+                    <span className="text-body-secondary">Suivi d&apos;expédition : </span>
+                    <strong>{c.numeroSuivi}</strong>
+                    {c.transporteur ? ` (${c.transporteur})` : ""}
+                  </li>
+                )}
               </ul>
               <div className="card-footer bg-body d-flex justify-content-between">
                 <span className="text-body-secondary small">
