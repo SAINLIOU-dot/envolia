@@ -68,7 +68,14 @@ model Shop {
   stripeAccountId String?
   // non_connecte | en_cours | actif (onboarding Stripe Connect)
   stripeStatut    String        @default("non_connecte")
+  // Livraison par boutique (chantier livraison/promo/SEO) : forfait en
+  // centimes, franco dès un seuil optionnel, délai et retours affichés.
+  fraisPortCents       Int     @default(0)
+  francoSeuilCents     Int?
+  delaiExpeditionJours Int     @default(3)
+  politiqueRetours     String?
   products        Product[]
+  promoCodes      PromoCode[]
   orders          Order[]
   domains         Domain[]
   rbfContracts    RbfContract[]
@@ -116,7 +123,13 @@ model Order {
   client          User        @relation(fields: [clientId], references: [id])
   shopId          String
   shop            Shop        @relation(fields: [shopId], references: [id])
+  // totalCents = produits - remiseCents + fraisPortCents (figés à la commande)
   totalCents      Int
+  fraisPortCents  Int         @default(0)
+  codePromo       String?
+  remiseCents     Int         @default(0)
+  numeroSuivi     String?
+  transporteur    String?
   // Part Envolia : taux non décidé, aucun tarif codé en dur (Sprint 3).
   commissionCents Int         @default(0)
   statut          String      @default("en_attente")
@@ -240,4 +253,24 @@ model Message {
   createdAt      DateTime     @default(now())
 
   @@index([conversationId, createdAt])
+}
+
+model PromoCode {
+  // Code promo vendeur : un seul par commande, unique par boutique.
+  // type "pourcentage" (valeur 1-90) ou "montant" (valeur en centimes).
+  id             String    @id @default(cuid())
+  shopId         String
+  shop           Shop      @relation(fields: [shopId], references: [id])
+  code           String // stocké en majuscules
+  type           String // pourcentage | montant
+  valeur         Int
+  actif          Boolean   @default(true)
+  dateExpiration DateTime?
+  utilisationMax Int?
+  utilisations   Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([shopId, code])
+  @@index([shopId, actif])
 }
