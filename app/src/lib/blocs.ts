@@ -17,6 +17,9 @@ export const TYPES_BLOC = [
 
 export type TypeBloc = (typeof TYPES_BLOC)[number];
 
+/** Limite partagée builder + validation serveur (blocsSchema). */
+export const MAX_BLOCS = 20;
+
 export type Bloc = {
   id: string;
   type: TypeBloc;
@@ -73,11 +76,22 @@ export function lireBlocs(theme: unknown): Bloc[] {
   const t = (theme ?? {}) as { blocs?: unknown };
   if (!Array.isArray(t.blocs) || t.blocs.length === 0) return blocsParDefaut();
   const blocs: Bloc[] = [];
-  for (const brut of t.blocs.slice(0, 20)) {
+  const idsVus = new Set<string>();
+  let produitsVu = false;
+  for (const brut of t.blocs.slice(0, MAX_BLOCS)) {
     const b = (brut ?? {}) as Partial<Bloc>;
     if (!TYPES_BLOC.includes(b.type as TypeBloc)) continue;
+    // Une seule grille produits sur la vitrine, même si d'anciennes
+    // compositions enregistrées en contiennent plusieurs.
+    if (b.type === "produits") {
+      if (produitsVu) continue;
+      produitsVu = true;
+    }
+    let id = typeof b.id === "string" && b.id ? b.id.slice(0, 40) : Math.random().toString(36).slice(2, 10);
+    while (idsVus.has(id)) id = `${id}-${Math.random().toString(36).slice(2, 6)}`.slice(0, 40);
+    idsVus.add(id);
     blocs.push({
-      id: typeof b.id === "string" && b.id ? b.id.slice(0, 40) : Math.random().toString(36).slice(2, 10),
+      id,
       type: b.type as TypeBloc,
       titre: String(b.titre ?? "").slice(0, 140),
       texte: String(b.texte ?? "").slice(0, 2000),

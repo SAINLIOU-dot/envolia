@@ -5,7 +5,6 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "./auth";
 import {
   creerProduit,
-  lireTheme,
   modifierProduit,
   supprimerProduit,
   type DonneesProduit,
@@ -123,7 +122,10 @@ export async function enregistrerTheme(
     description: formData.get("description") ?? "",
   });
   if (!parsed.success) return erreursZod(parsed.error);
-  const actuel = lireTheme(shop.theme);
+  // IMPORTANT : repartir du thème brut, pas de lireTheme() qui ne garde que
+  // nom/couleur/ordreProduits et effacerait la composition « blocs » du
+  // building à chaque enregistrement de l'apparence.
+  const actuel = (shop.theme ?? {}) as Record<string, unknown>;
   await prisma.shop.update({
     where: { id: shop.id },
     data: {
@@ -141,8 +143,23 @@ export async function enregistrerBlocs(
 ): Promise<{ erreur?: string }> {
   const { shop } = await boutiqueDuVendeur();
   const parsed = blocsSchema.safeParse(blocsBruts);
-  if (!parsed.success) return { erreur: "Composition invalide : vérifiez les blocs (20 maximum, URL d'image en https://…)." };
-  const blocs = [...parsed.data];
+  if (!parsed.success) {
+    const tropDeBlocs = Array.isArray(blocsBruts) && blocsBruts.length > 20;
+    return {
+      erreur: tropDeBlocs
+        ? "Composition non enregistrée : 20 blocs maximum. Supprimez un bloc, puis enregistrez à nouveau."
+        : "Composition non enregistrée : vérifiez les blocs, notamment les URL d'image (https://…).",
+    };
+  }
+  // Une seule grille produits : les doublons éventuels sont écartés ici aussi,
+  // pour ne jamais afficher plusieurs fois catégories + grille sur la vitrine.
+  let produitsVu = false;
+  const blocs = parsed.data.filter((b) => {
+    if (b.type !== "produits") return true;
+    if (produitsVu) return false;
+    produitsVu = true;
+    return true;
+  });
   // La grille produits est le cœur de la vitrine : toujours présente.
   if (!blocs.some((b) => b.type === "produits")) {
     blocs.push({ id: "produits-auto", type: "produits", titre: "Nos produits", texte: "", imageUrl: "", boutonTexte: "", alignement: "centre", fond: "clair", taille: "normal" });
