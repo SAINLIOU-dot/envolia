@@ -38,7 +38,7 @@ La technologie du duplicata — constructeur de pages par glisser-déposer, desi
 
 ## Modèle économique
 
-- **Au démarrage : une commission unique et lisible sur les ventes, sans abonnement.** Le vendeur ne paie que lorsqu'il vend. Le taux exact est en cours de définition, avec un objectif de transparence totale.
+- **Commission unique et lisible, sans abonnement ni frais de fiche : 8 % tout compris sur les ventes marketplace, 4 % sur les ventes directes** (domaine propre/partage), jamais sur les frais de port, après remise. Le vendeur ne paie que lorsqu'il vend. Détail et simulateur comparatif : https://envolia.vercel.app/tarifs
 - **À terme** : accompagnement financier (partage de chiffre d'affaires), services de sortie (domaine propre, maintenance du duplicata), partenariats (logistique, migration), et création/hébergement de sites web pour d'autres secteurs via le duplicata.
 
 ## Ce qui fonctionne déjà
@@ -66,11 +66,11 @@ npx prisma migrate dev
 npm run dev            # http://localhost:3000
 ```
 
-Sans clés Stripe, les commandes fonctionnent en mode simulation. La commission est lue depuis `COMMISSION_PCT` (0 par défaut, taux non encore décidé — aucun taux codé en dur). Ne jamais committer de secret : voir `app/.env.example` pour la liste des variables.
+Sans clés Stripe, les commandes fonctionnent en mode simulation. Les commissions sont lues depuis `COMMISSION_PCT` et `COMMISSION_DIRECT_PCT` (8 et 4 en production, aucun taux codé en dur dans le code). Ne jamais committer de secret : voir `app/.env.example` pour la liste des variables.
 
 ## Feuille de route
 
-1. **Valider** — première cohorte de vendeurs pilotes artisanat/créateurs, paiements réels, commission fixée, premières ventes ;
+1. **Valider** — première cohorte de vendeurs pilotes artisanat/créateurs, paiements réels, premières ventes ;
 2. **Faire grandir** — marketing intégré, domaine propre du vendeur, variantes produit, visibilité des vitrines ;
 3. **Incuber** — financement des vendeurs à potentiel, après validation du cadre juridique français, et automatisation des trois options de sortie ;
 4. **Élargir par le duplicata** — sites web pour particuliers, écoles, restaurants et autres secteurs, une fois le cœur artisanat validé.
