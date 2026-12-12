@@ -19,7 +19,7 @@ export default async function Favoris() {
         <div className="card border-0 shadow-sm">
           <div className="card-body p-4 text-center">
             <p className="text-body-secondary mb-3">
-              Aucun favori pour l&apos;instant. Touchez le cœur 🤍 d&apos;un
+              Aucun favori pour l&apos;instant. Touchez le cœur d&apos;un
               produit pour le retrouver ici.
             </p>
             <Link href="/#decouvrir" className="btn btn-primary">
