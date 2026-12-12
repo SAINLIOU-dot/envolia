@@ -6,7 +6,8 @@ import { COOKIE_SOURCE, valeurCookiePartage } from "@/lib/partage";
 
 /**
  * Middleware Envolia :
- * 1. protège /dashboard (connexion requise) ;
+ * 1. protège /dashboard et /admin (connexion requise ; le rôle ADMIN
+ *    est revérifié en base par la page admin) ;
  * 2. traçage partage : une arrivée avec ?source=partage sur une vitrine
  *    ou un produit pose un cookie léger (7 jours) pour créditer la
  *    commande éventuelle en source DIRECT (client amené par le vendeur) ;
@@ -19,7 +20,7 @@ export default NextAuth(authConfig).auth(async (request) => {
   const { pathname, searchParams } = request.nextUrl;
   const hote = request.headers.get("host") ?? request.nextUrl.host;
 
-  if (pathname.startsWith("/dashboard") && !request.auth?.user) {
+  if ((pathname.startsWith("/dashboard") || pathname.startsWith("/admin")) && !request.auth?.user) {
     const connexion = new URL("/connexion", request.nextUrl);
     connexion.searchParams.set("callbackUrl", pathname);
     return NextResponse.redirect(connexion);
