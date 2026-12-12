@@ -56,7 +56,15 @@ export default async function MesCommandes({
               <ul className="list-group list-group-flush">
                 {c.items.map((i) => (
                   <li key={i.id} className="list-group-item d-flex justify-content-between">
-                    <span>{i.nom} × {i.quantite}</span>
+                    <span>
+                      {i.nom}
+                      {i.varianteNom ? ` — ${i.varianteNom}` : ""} × {i.quantite}
+                      {i.personnalisation && (
+                        <span className="d-block small text-body-secondary">
+                          Personnalisation : « {i.personnalisation} »
+                        </span>
+                      )}
+                    </span>
                     <span>{formatPrix(i.prixCents * i.quantite)}</span>
                   </li>
                 ))}
