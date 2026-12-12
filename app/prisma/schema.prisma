@@ -1,0 +1,185 @@
+// Envolia — schéma Prisma (Sprint 1)
+// Reprend le modèle de ../architecture-technique.md.
+// Règles : montants en centimes entiers, shopId sur chaque table métier,
+// source de commande tracée dès la Phase 1 (marketplace | domaine).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CLIENT
+  SELLER
+  INCUBATED_SELLER
+  ADMIN
+}
+
+enum OrderSource {
+  MARKETPLACE
+  DOMAINE
+}
+
+enum ExitOption {
+  DECENTRALISEE
+  DUPLICATA
+  DELOCALISATION
+}
+
+enum ExitStatus {
+  DEMANDEE
+  EN_COURS
+  TERMINEE
+  ANNULEE
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String
+  prenom       String?
+  nom          String?
+  role         Role       @default(CLIENT)
+  shop         Shop?
+  orders       Order[]
+  favorites    Favorite[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model Shop {
+  // = tenant : chaque vendeur est isolé par shopId
+  id              String        @id @default(cuid())
+  ownerId         String        @unique
+  owner           User          @relation(fields: [ownerId], references: [id])
+  nom             String
+  slug            String        @unique // /boutique/[slug]
+  siret           String? // vendeurs France (14 chiffres)
+  description     String?
+  theme           Json // { nom, couleur, ordreProduits } — exportable tel quel
+  stripeAccountId String?
+  // non_connecte | en_cours | actif (onboarding Stripe Connect)
+  stripeStatut    String        @default("non_connecte")
+  products        Product[]
+  orders          Order[]
+  domains         Domain[]
+  rbfContracts    RbfContract[]
+  exitRequests    ExitRequest[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model Product {
+  id          String           @id @default(cuid())
+  shopId      String
+  shop        Shop             @relation(fields: [shopId], references: [id])
+  nom         String
+  description String?
+  prixCents   Int // jamais de float pour l'argent
+  stock       Int              @default(0)
+  categorie   String?
+  photos      String[]
+  publie      Boolean          @default(false)
+  variants    ProductVariant[]
+  orderItems  OrderItem[]
+  favorites   Favorite[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([shopId, publie])
+}
+
+model ProductVariant {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  nom       String
+  prixCents Int
+  stock     Int     @default(0)
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  numero          String      @unique
+  clientId        String
+  client          User        @relation(fields: [clientId], references: [id])
+  shopId          String
+  shop            Shop        @relation(fields: [shopId], references: [id])
+  totalCents      Int
+  // Part Envolia : taux non décidé, aucun tarif codé en dur (Sprint 3).
+  commissionCents Int         @default(0)
+  statut          String      @default("en_attente")
+  source          OrderSource @default(MARKETPLACE)
+  stripePaymentId String?
+  stripeSessionId String?     @unique
+  // simulation (sans clés Stripe) | stripe
+  modePaiement    String      @default("simulation")
+  items           OrderItem[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @default(now()) @updatedAt
+
+  @@index([shopId, createdAt])
+}
+
+model OrderItem {
+  id         String  @id @default(cuid())
+  orderId    String
+  order      Order   @relation(fields: [orderId], references: [id])
+  productId  String
+  product    Product @relation(fields: [productId], references: [id])
+  nom        String // copie figée au moment de l'achat
+  prixCents  Int
+  quantite   Int
+}
+
+model Favorite {
+  userId    String
+  productId String
+  user      User    @relation(fields: [userId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+
+  @@id([userId, productId])
+}
+
+model Domain {
+  // Sorties 1 et 2 (Phase 3)
+  id       String  @id @default(cuid())
+  shopId   String
+  shop     Shop    @relation(fields: [shopId], references: [id])
+  hostname String  @unique // www.mon-atelier.fr
+  verifie  Boolean @default(false)
+}
+
+model RbfContract {
+  // Phase 3 uniquement, après validation juridique
+  id             String @id @default(cuid())
+  shopId         String
+  shop           Shop   @relation(fields: [shopId], references: [id])
+  montantCents   Int
+  capCents       Int // plafond de remboursement
+  rembourseCents Int    @default(0)
+  partEnvoliaPct Float?
+  statut         String @default("actif")
+}
+
+model ExitRequest {
+  // Les 3 sorties (Phase 3)
+  id        String     @id @default(cuid())
+  shopId    String
+  shop      Shop       @relation(fields: [shopId], references: [id])
+  option    ExitOption
+  status    ExitStatus @default(DEMANDEE)
+  createdAt DateTime   @default(now())
+}
+
+model StripeEvent {
+  // Journal des webhooks traités : idempotence (un événement rejoué
+  // ne crée ni double commande ni double décrément de stock).
+  id        String   @id // id de l'événement Stripe (evt_...)
+  type      String
+  createdAt DateTime @default(now())
+}
