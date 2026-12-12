@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import AjouterPanier from "@/components/AjouterPanier";
+import { FormulaireAvis, ListeAvis, ResumeAvis } from "@/components/Avis";
+import BoutonFavori from "@/components/BoutonFavori";
+import { auth } from "@/lib/auth";
 import { formatPrix, lireTheme, produitPublic } from "@/lib/catalogue";
+import { avisProduit, favorisIds, noteMoyenneProduit } from "@/lib/interactions";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +19,14 @@ export default async function FicheProduit({
   const produit = await produitPublic(slug, id);
   if (!produit) notFound();
   const theme = lireTheme(produit.shop.theme);
+  const session = await auth();
+  const connecte = Boolean(session?.user?.id);
+  const estProprietaire = session?.user?.id === produit.shop.ownerId;
+  const [avis, note, favoris] = await Promise.all([
+    avisProduit(produit.id),
+    noteMoyenneProduit(produit.id),
+    favorisIds(session?.user?.id),
+  ]);
 
   return (
     <main className="container py-4">
@@ -52,6 +64,9 @@ export default async function FicheProduit({
             {produit.categorie ? ` · ${produit.categorie}` : ""}
           </p>
           <h1 className="h2 fw-bold">{produit.nom}</h1>
+          <p className="mb-2">
+            <ResumeAvis moyenne={note.moyenne} nombre={note.nombre} />
+          </p>
           {produit.description && (
             <p className="text-body-secondary">{produit.description}</p>
           )}
@@ -69,7 +84,15 @@ export default async function FicheProduit({
               <span className="badge text-bg-success">En stock</span>
             )}
           </p>
-          <AjouterPanier produitId={produit.id} stock={produit.stock} />
+          <div className="d-flex flex-wrap gap-2 align-items-center">
+            <AjouterPanier produitId={produit.id} stock={produit.stock} />
+            <BoutonFavori
+              produitId={produit.id}
+              estFavori={favoris.has(produit.id)}
+              connecte={connecte}
+              libelle
+            />
+          </div>
           <div className="card bg-body-tertiary border-0 mt-4">
             <div className="card-body">
               <h2 className="h6 fw-bold">Livraison et retours</h2>
@@ -81,6 +104,24 @@ export default async function FicheProduit({
           </div>
         </div>
       </div>
+
+      <section className="mt-5" style={{ maxWidth: "52rem" }}>
+        <h2 className="h4 fw-bold mb-3">Appréciations</h2>
+        <ListeAvis avis={avis} />
+        <div className="mt-4">
+          {estProprietaire ? (
+            <p className="text-body-secondary">
+              C&apos;est votre produit : vous ne pouvez pas le noter.
+            </p>
+          ) : connecte ? (
+            <FormulaireAvis produitId={produit.id} />
+          ) : (
+            <p className="text-body-secondary">
+              <Link href="/connexion">Connectez-vous</Link> pour donner votre avis.
+            </p>
+          )}
+        </div>
+      </section>
     </main>
   );
 }
