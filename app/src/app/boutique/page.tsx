@@ -1,0 +1,151 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import CarteProduit from "@/components/CarteProduit";
+import {
+  boutiqueParSlug,
+  categoriesBoutique,
+  lireTheme,
+  produitsPubliesBoutique,
+} from "@/lib/catalogue";
+
+export const dynamic = "force-dynamic";
+
+const CLASSES_THEME: Record<string, { section: string; carte: string }> = {
+  classique: { section: "", carte: "card h-100 shadow-sm" },
+  epure: { section: "", carte: "card h-100 border-0" },
+  chaleureux: { section: "bg-warning-subtle", carte: "card h-100 shadow border-0" },
+};
+
+export default async function Vitrine({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ categorie?: string; tri?: string }>;
+}) {
+  const { slug } = await params;
+  const { categorie, tri } = await searchParams;
+  const shop = await boutiqueParSlug(slug);
+  if (!shop) notFound();
+
+  const theme = lireTheme(shop.theme);
+  const classes = CLASSES_THEME[theme.nom] ?? CLASSES_THEME.classique;
+  const [produits, categories] = await Promise.all([
+    produitsPubliesBoutique(shop.id, { categorie, tri }),
+    categoriesBoutique(shop.id),
+  ]);
+  const lien = (cat?: string, t?: string) => {
+    const p = new URLSearchParams();
+    if (cat) p.set("categorie", cat);
+    if (t) p.set("tri", t);
+    const s = p.toString();
+    return `/boutique/${slug}${s ? `?${s}` : ""}`;
+  };
+
+  return (
+    <main>
+      <header className="bg-body-tertiary border-bottom">
+        <div className="container py-4">
+          <nav aria-label="Fil d'Ariane">
+            <ol className="breadcrumb mb-2">
+              <li className="breadcrumb-item"><Link href="/">Accueil</Link></li>
+              <li className="breadcrumb-item active" aria-current="page">{shop.nom}</li>
+            </ol>
+          </nav>
+          <div className="d-flex flex-wrap align-items-center gap-3">
+            <div
+              className="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white fs-3 px-4 py-3"
+              style={{ backgroundColor: theme.couleur }}
+              aria-hidden="true"
+            >
+              {shop.nom.slice(0, 2).toUpperCase()}
+            </div>
+            <div>
+              <h1 className="h2 fw-bold mb-1">{shop.nom}</h1>
+              {shop.description && (
+                <p className="text-body-secondary mb-0">{shop.description}</p>
+              )}
+            </div>
+            <span className="badge text-bg-light border ms-lg-auto">
+              Vitrine hébergée sur Envolia
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <div className={classes.section}>
+        <div className="container py-4">
+          <div className="row g-4">
+            <aside className="col-lg-3">
+              <div className="card">
+                <div className="card-header fw-semibold">Catégories</div>
+                <div className="list-group list-group-flush">
+                  <Link
+                    href={lien(undefined, tri)}
+                    className={`list-group-item list-group-item-action${!categorie ? " active" : ""}`}
+                    {...(!categorie ? { "aria-current": "true" as const } : {})}
+                  >
+                    Tout
+                  </Link>
+                  {categories.map((cat) => (
+                    <Link
+                      key={cat}
+                      href={lien(cat, tri)}
+                      className={`list-group-item list-group-item-action${categorie === cat ? " active" : ""}`}
+                      {...(categorie === cat ? { "aria-current": "true" as const } : {})}
+                    >
+                      {cat}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              <div className="card mt-3">
+                <div className="card-body">
+                  <div className="form-label fw-semibold">Trier par</div>
+                  <div className="d-grid gap-1">
+                    {[
+                      [undefined, "Nouveautés"],
+                      ["prix-croissant", "Prix croissant"],
+                      ["prix-decroissant", "Prix décroissant"],
+                    ].map(([valeur, libelle]) => (
+                      <Link
+                        key={libelle}
+                        href={lien(categorie, valeur)}
+                        className={`btn btn-sm text-start ${tri === valeur || (!tri && !valeur) ? "btn-primary" : "btn-outline-secondary"}`}
+                      >
+                        {libelle}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </aside>
+
+            <section className="col-lg-9">
+              {produits.length === 0 ? (
+                <div className="card border-0 shadow-sm">
+                  <div className="card-body p-4 text-center text-body-secondary">
+                    Aucun produit publié{categorie ? ` dans « ${categorie} »` : ""} pour
+                    l&apos;instant.
+                  </div>
+                </div>
+              ) : (
+                <div className="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-4">
+                  {produits.map((p) => (
+                    <div className="col" key={p.id}>
+                      <CarteProduit
+                        produit={{ ...p, shop: { nom: shop.nom, slug: shop.slug } }}
+                        couleur={theme.couleur}
+                        classeCarte={classes.carte}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}
