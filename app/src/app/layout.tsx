@@ -24,6 +24,17 @@ export default function RootLayout({
             <small className="text-body-secondary">
               SaaS tremplin pour artisans et créateurs — jamais enfermé.
             </small>
+            <nav className="d-flex flex-wrap gap-3" aria-label="Liens légaux">
+              <a href="/mentions-legales" className="text-body-secondary text-decoration-none">
+                Mentions légales
+              </a>
+              <a href="/cgv" className="text-body-secondary text-decoration-none">
+                CGV
+              </a>
+              <a href="/confidentialite" className="text-body-secondary text-decoration-none">
+                Confidentialité
+              </a>
+            </nav>
             <small className="text-body-secondary">© 2026 Envolia</small>
           </div>
         </footer>

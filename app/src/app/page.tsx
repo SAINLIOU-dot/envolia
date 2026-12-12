@@ -1,6 +1,8 @@
 import Link from "next/link";
 import CarteProduit from "@/components/CarteProduit";
+import { auth } from "@/lib/auth";
 import { produitsMarketplace } from "@/lib/catalogue";
+import { favorisIds, produitsPlusVendus } from "@/lib/interactions";
 
 // Cartes réelles depuis la base : jamais rendues au build.
 export const dynamic = "force-dynamic";
@@ -11,11 +13,20 @@ export default async function Accueil({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q } = await searchParams;
+  const session = await auth();
+  const connecte = Boolean(session?.user?.id);
   let produits: Awaited<ReturnType<typeof produitsMarketplace>> = [];
+  let plusVendues: Awaited<ReturnType<typeof produitsPlusVendus>> = [];
+  let favoris = new Set<string>();
   try {
-    produits = await produitsMarketplace(q);
+    [produits, plusVendues, favoris] = await Promise.all([
+      produitsMarketplace(q),
+      produitsPlusVendus(8),
+      favorisIds(session?.user?.id),
+    ]);
   } catch {
     produits = []; // base non joignable : état vide propre plutôt qu'une erreur
+    plusVendues = [];
   }
   return (
     <main>
@@ -61,6 +72,37 @@ export default async function Accueil({
         </div>
       </header>
 
+      <section id="plus-vendues" className="py-5 pb-0">
+        <div className="container">
+          <h2 className="fw-bold mb-1">Les plus vendues</h2>
+          <p className="text-body-secondary mb-4">
+            Le classement des marchandises les plus achetées sur Envolia.
+            Un clic ouvre la fiche, puis tout le marché du vendeur.
+          </p>
+          {plusVendues.length === 0 ? (
+            <div className="card border-0 bg-body-tertiary">
+              <div className="card-body p-4 text-center text-body-secondary">
+                Aucune vente pour l&apos;instant : le classement apparaîtra dès
+                les premières commandes.
+              </div>
+            </div>
+          ) : (
+            <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+              {plusVendues.map(({ produit, quantiteVendue }) => (
+                <div className="col" key={produit.id}>
+                  <CarteProduit
+                    produit={produit}
+                    quantiteVendue={quantiteVendue}
+                    estFavori={favoris.has(produit.id)}
+                    connecte={connecte}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
       <section id="decouvrir" className="py-5">
         <div className="container">
           <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
@@ -99,7 +141,11 @@ export default async function Accueil({
             <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
               {produits.map((p) => (
                 <div className="col" key={p.id}>
-                  <CarteProduit produit={p} />
+                  <CarteProduit
+                    produit={p}
+                    estFavori={favoris.has(p.id)}
+                    connecte={connecte}
+                  />
                 </div>
               ))}
             </div>
