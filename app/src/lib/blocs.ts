@@ -34,15 +34,14 @@ export const CATALOGUE_BLOCS: {
   type: TypeBloc;
   nom: string;
   description: string;
-  icone: string;
 }[] = [
-  { type: "banniere", nom: "Bannière", description: "Grand titre d'accueil de votre boutique", icone: "🖼️" },
-  { type: "produits", nom: "Produits", description: "La grille de vos marchandises en vente", icone: "🛍️" },
-  { type: "texte", nom: "Texte", description: "Votre histoire, votre savoir-faire", icone: "📝" },
-  { type: "image", nom: "Image", description: "Une photo de votre atelier ou de vos créations", icone: "📷" },
-  { type: "avantages", nom: "Avantages", description: "Fait main, livraison, retours… en 3 points", icone: "⭐" },
-  { type: "appel", nom: "Appel à l'action", description: "Un bandeau avec un bouton", icone: "📣" },
-  { type: "contact", nom: "Contact", description: "Inviter les clients à vous écrire", icone: "✉️" },
+  { type: "banniere", nom: "Bannière", description: "Grand titre d'accueil de votre boutique" },
+  { type: "produits", nom: "Produits", description: "La grille de vos marchandises en vente" },
+  { type: "texte", nom: "Texte", description: "Votre histoire, votre savoir-faire" },
+  { type: "image", nom: "Image", description: "Une photo de votre atelier ou de vos créations" },
+  { type: "avantages", nom: "Avantages", description: "Fait main, livraison, retours… en 3 points" },
+  { type: "appel", nom: "Appel à l'action", description: "Un bandeau avec un bouton" },
+  { type: "contact", nom: "Contact", description: "Inviter les clients à vous écrire" },
 ];
 
 export function blocParDefaut(type: TypeBloc): Bloc {
