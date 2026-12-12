@@ -1,0 +1,152 @@
+import Link from "next/link";
+import { formatPrix } from "@/lib/catalogue";
+import { panierDetaille } from "@/lib/panier";
+import { stripeConfigure } from "@/lib/stripe";
+import {
+  modifierQuantite,
+  passerCommande,
+  retirerDuPanier,
+} from "@/lib/actions-panier";
+
+export const metadata = { title: "Panier — Envolia" };
+export const dynamic = "force-dynamic";
+
+export default async function Panier({
+  searchParams,
+}: {
+  searchParams: Promise<{ remplace?: string; erreur?: string; annule?: string }>;
+}) {
+  const { remplace, erreur, annule } = await searchParams;
+  const detail = await panierDetaille();
+  const simulation = !stripeConfigure();
+
+  return (
+    <main className="container py-4">
+      <h1 className="h3 fw-bold mb-4">Mon panier</h1>
+
+      {remplace && (
+        <div className="alert alert-info" role="alert">
+          Votre panier précédent a été remplacé : sur Envolia, un panier
+          correspond à une seule boutique (un paiement par vendeur).
+        </div>
+      )}
+      {annule && (
+        <div className="alert alert-warning" role="alert">
+          Paiement annulé. Votre commande en attente expirera automatiquement.
+        </div>
+      )}
+      {erreur && (
+        <div className="alert alert-danger" role="alert">
+          {erreur === "vendeur-non-connecte"
+            ? "Ce vendeur n'a pas encore terminé sa connexion Stripe : la commande est impossible pour l'instant."
+            : erreur}
+        </div>
+      )}
+
+      {!detail || detail.lignes.length === 0 ? (
+        <div className="card border-0 shadow-sm">
+          <div className="card-body p-4 text-center">
+            <p className="text-body-secondary">Votre panier est vide.</p>
+            <Link href="/#decouvrir" className="btn btn-primary">
+              Découvrir les vitrines
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <div className="row g-4">
+          <section className="col-lg-8">
+            <p className="text-body-secondary">
+              Boutique :{" "}
+              <Link href={`/boutique/${detail.shop.slug}`}>{detail.shop.nom}</Link>
+            </p>
+            <div className="card">
+              <div className="table-responsive">
+                <table className="table align-middle mb-0">
+                  <thead className="table-light">
+                    <tr>
+                      <th scope="col">Produit</th>
+                      <th scope="col" className="w-25">Quantité</th>
+                      <th scope="col" className="text-end">Prix</th>
+                      <th scope="col"><span className="visually-hidden">Retirer</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {detail.lignes.map((l) => (
+                      <tr key={l.produit.id}>
+                        <td>
+                          <div className="fw-semibold">{l.produit.nom}</div>
+                          {!l.disponible && (
+                            <span className="badge text-bg-danger">
+                              Indisponible ou stock insuffisant
+                            </span>
+                          )}
+                        </td>
+                        <td>
+                          <form
+                            action={modifierQuantite.bind(null, l.produit.id)}
+                            className="d-flex gap-1"
+                          >
+                            <input
+                              type="number"
+                              name="quantite"
+                              className="form-control"
+                              defaultValue={l.quantite}
+                              min="0"
+                              max={l.produit.stock}
+                              aria-label="Quantité"
+                            />
+                            <button className="btn btn-outline-secondary" type="submit">
+                              OK
+                            </button>
+                          </form>
+                        </td>
+                        <td className="text-end">{formatPrix(l.sousTotalCents)}</td>
+                        <td className="text-end">
+                          <form action={retirerDuPanier.bind(null, l.produit.id)}>
+                            <button className="btn btn-sm btn-outline-danger" type="submit">
+                              Retirer
+                            </button>
+                          </form>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <aside className="col-lg-4">
+            <div className="card shadow-sm border-0">
+              <div className="card-body">
+                <h2 className="h5 mb-3">Récapitulatif</h2>
+                <dl className="row mb-0">
+                  <dt className="col-7 border-top pt-2">Total</dt>
+                  <dd className="col-5 text-end border-top pt-2 fw-bold">
+                    {formatPrix(detail.totalCents)}
+                  </dd>
+                </dl>
+                <p className="small text-body-secondary mt-2">
+                  Total recalculé côté serveur à partir des prix de la boutique.
+                  Livraison selon les conditions du vendeur.
+                </p>
+                {simulation && (
+                  <div className="alert alert-warning small" role="alert">
+                    <strong>Mode simulation</strong> : aucun paiement réel.
+                    La commande sera créée comme « payée (simulation) »
+                    tant que les clés Stripe ne sont pas renseignées.
+                  </div>
+                )}
+                <form action={passerCommande} className="d-grid">
+                  <button className="btn btn-primary btn-lg" type="submit">
+                    {simulation ? "Commander (simulation)" : "Payer avec Stripe"}
+                  </button>
+                </form>
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
+    </main>
+  );
+}
