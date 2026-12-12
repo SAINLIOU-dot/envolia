@@ -3,6 +3,10 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { connecterStripe } from "@/lib/actions-panier";
+import { formatPrix } from "@/lib/catalogue";
+import { LIBELLES_STATUT } from "@/lib/commandes";
+import { conversationsVendeur } from "@/lib/interactions";
+import { statistiquesVendeur } from "@/lib/statistiques";
 import { stripeConfigure } from "@/lib/stripe";
 
 export const metadata = { title: "Tableau de bord — Envolia" };
@@ -26,6 +30,12 @@ export default async function Dashboard() {
     include: { shop: { include: { _count: { select: { products: true, orders: true } } } } },
   });
   if (!user) redirect("/connexion");
+
+  const stats = user.shop ? await statistiquesVendeur(user.shop.id) : null;
+  const conversations = user.shop
+    ? await conversationsVendeur(user.shop.id, user.id)
+    : [];
+  const messagesNonLus = conversations.reduce((n, c) => n + c._count.messages, 0);
 
   return (
     <main className="container py-4">
@@ -57,6 +67,12 @@ export default async function Dashboard() {
                   <Link href="/dashboard/commandes" className="btn btn-outline-primary">
                     Commandes reçues
                   </Link>
+                  <Link href="/dashboard/messages" className="btn btn-outline-primary">
+                    Messages
+                    {messagesNonLus > 0 && (
+                      <span className="badge text-bg-danger ms-2">{messagesNonLus}</span>
+                    )}
+                  </Link>
                 </div>
                 {user.shop.siret && (
                   <p className="card-text text-body-secondary mb-0">
@@ -70,12 +86,67 @@ export default async function Dashboard() {
             <div className="card h-100 shadow-sm">
               <div className="card-body">
                 <h2 className="h5 card-title">Vue d&apos;ensemble</h2>
-                <p className="card-text mb-1">
-                  Produits enregistrés : <strong>{user.shop._count.products}</strong>
-                </p>
-                <p className="card-text mb-0">
-                  Commandes reçues : <strong>{user.shop._count.orders}</strong>
-                </p>
+                {stats && (
+                  <>
+                    <div className="row g-2 text-center mb-2">
+                      <div className="col-6 col-md-3">
+                        <div className="border rounded p-2 h-100">
+                          <div className="fw-bold">{formatPrix(stats.caTotalCents)}</div>
+                          <small className="text-body-secondary">CA total</small>
+                        </div>
+                      </div>
+                      <div className="col-6 col-md-3">
+                        <div className="border rounded p-2 h-100">
+                          <div className="fw-bold">{formatPrix(stats.ca30JoursCents)}</div>
+                          <small className="text-body-secondary">CA 30 jours</small>
+                        </div>
+                      </div>
+                      <div className="col-6 col-md-3">
+                        <div className="border rounded p-2 h-100">
+                          <div className="fw-bold">{stats.nbCommandes}</div>
+                          <small className="text-body-secondary">
+                            Commandes ({stats.nbCommandes30Jours} sur 30 j)
+                          </small>
+                        </div>
+                      </div>
+                      <div className="col-6 col-md-3">
+                        <div className="border rounded p-2 h-100">
+                          <div className="fw-bold">{formatPrix(stats.panierMoyenCents)}</div>
+                          <small className="text-body-secondary">Panier moyen</small>
+                        </div>
+                      </div>
+                    </div>
+                    <p className="card-text mb-1">
+                      Produits publiés : <strong>{stats.produitsPublies}</strong>
+                      {" · "}brouillons : <strong>{stats.produitsBrouillons}</strong>
+                    </p>
+                    {stats.commandesRecentes.length > 0 && (
+                      <>
+                        <h3 className="h6 fw-bold mt-3">Commandes récentes</h3>
+                        <ul className="list-group list-group-flush mb-2">
+                          {stats.commandesRecentes.map((c) => (
+                            <li
+                              key={c.id}
+                              className="list-group-item d-flex flex-wrap justify-content-between gap-2 px-0"
+                            >
+                              <span>
+                                {c.numero} ·{" "}
+                                {[c.client.prenom, c.client.nom].filter(Boolean).join(" ") ||
+                                  c.client.email}
+                              </span>
+                              <span>
+                                {formatPrix(c.totalCents)}{" "}
+                                <span className="badge text-bg-primary">
+                                  {LIBELLES_STATUT[c.statut] ?? c.statut}
+                                </span>
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                  </>
+                )}
                 <hr />
                 <h3 className="h6 fw-bold">Paiement Stripe Connect</h3>
                 {stripeConfigure() ? (
@@ -105,6 +176,29 @@ export default async function Dashboard() {
                     L&apos;onboarding Stripe Connect s&apos;activera avec les clés.
                   </p>
                 )}
+              </div>
+            </div>
+          </div>
+          <div className="col-12">
+            <div className="card shadow-sm">
+              <div className="card-body">
+                <h2 className="h5 card-title">Vos données, jamais enfermées</h2>
+                <p className="card-text text-body-secondary">
+                  Exportez à tout moment l&apos;intégralité de votre boutique :
+                  produits, commandes et thème/blocs de votre vitrine. C&apos;est
+                  la base de vos trois options de sortie.
+                </p>
+                <div className="d-flex flex-wrap gap-2">
+                  <a href="/api/export?format=json" className="btn btn-primary">
+                    Export complet (JSON)
+                  </a>
+                  <a href="/api/export?format=csv-produits" className="btn btn-outline-primary">
+                    Produits (CSV)
+                  </a>
+                  <a href="/api/export?format=csv-commandes" className="btn btn-outline-primary">
+                    Commandes (CSV)
+                  </a>
+                </div>
               </div>
             </div>
           </div>
