@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import BlocVitrine from "@/components/BlocVitrine";
 import CarteProduit from "@/components/CarteProduit";
+import { lireBlocs } from "@/lib/blocs";
 import {
   boutiqueParSlug,
   categoriesBoutique,
@@ -34,6 +36,7 @@ export default async function Vitrine({
     produitsPubliesBoutique(shop.id, { categorie, tri }),
     categoriesBoutique(shop.id),
   ]);
+  const blocs = lireBlocs(shop.theme);
   const lien = (cat?: string, t?: string) => {
     const p = new URLSearchParams();
     if (cat) p.set("categorie", cat);
@@ -73,6 +76,14 @@ export default async function Vitrine({
         </div>
       </header>
 
+      {blocs.map((bloc) =>
+        bloc.type === "produits" ? (
+          <div key={bloc.id} id="produits">
+            {bloc.titre && (
+              <div className="container pt-4">
+                <h2 className="h3 fw-bold mb-0">{bloc.titre}</h2>
+              </div>
+            )}
       <div className={classes.section}>
         <div className="container py-4">
           <div className="row g-4">
@@ -146,6 +157,11 @@ export default async function Vitrine({
           </div>
         </div>
       </div>
+          </div>
+        ) : (
+          <BlocVitrine key={bloc.id} bloc={bloc} couleur={theme.couleur} nomBoutique={shop.nom} />
+        ),
+      )}
     </main>
   );
 }
