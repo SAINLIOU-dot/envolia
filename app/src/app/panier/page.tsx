@@ -7,6 +7,11 @@ import {
   passerCommande,
   retirerDuPanier,
 } from "@/lib/actions-panier";
+import {
+  appliquerCodePromo,
+  retirerCodePromo,
+} from "@/lib/actions-livraison-promo";
+import { libelleLivraison } from "@/lib/tarification";
 
 export const metadata = { title: "Panier — Envolia" };
 export const dynamic = "force-dynamic";
@@ -14,9 +19,9 @@ export const dynamic = "force-dynamic";
 export default async function Panier({
   searchParams,
 }: {
-  searchParams: Promise<{ remplace?: string; erreur?: string; annule?: string }>;
+  searchParams: Promise<{ remplace?: string; erreur?: string; annule?: string; promo?: string }>;
 }) {
-  const { remplace, erreur, annule } = await searchParams;
+  const { remplace, erreur, annule, promo } = await searchParams;
   const detail = await panierDetaille();
   const simulation = !stripeConfigure();
 
@@ -33,6 +38,11 @@ export default async function Panier({
       {annule && (
         <div className="alert alert-warning" role="alert">
           Paiement annulé. Votre commande en attente expirera automatiquement.
+        </div>
+      )}
+      {promo === "vide" && (
+        <div className="alert alert-warning" role="alert">
+          Saisissez un code promo avant de l&apos;appliquer.
         </div>
       )}
       {erreur && (
@@ -120,16 +130,81 @@ export default async function Panier({
             <div className="card shadow-sm border-0">
               <div className="card-body">
                 <h2 className="h5 mb-3">Récapitulatif</h2>
-                <dl className="row mb-0">
+                <dl className="row mb-2">
+                  <dt className="col-7 fw-normal">Sous-total produits</dt>
+                  <dd className="col-5 text-end">{formatPrix(detail.sousTotalCents)}</dd>
+                  {detail.remiseCents > 0 && (
+                    <>
+                      <dt className="col-7 fw-normal text-success">
+                        Remise{detail.codePromo ? ` (${detail.codePromo})` : ""}
+                      </dt>
+                      <dd className="col-5 text-end text-success">
+                        -{formatPrix(detail.remiseCents)}
+                      </dd>
+                    </>
+                  )}
+                  <dt className="col-7 fw-normal">Livraison</dt>
+                  <dd className="col-5 text-end">
+                    {detail.fraisPortCents === 0 ? (
+                      <span className="text-success fw-semibold">Offerte</span>
+                    ) : (
+                      formatPrix(detail.fraisPortCents)
+                    )}
+                  </dd>
                   <dt className="col-7 border-top pt-2">Total</dt>
                   <dd className="col-5 text-end border-top pt-2 fw-bold">
                     {formatPrix(detail.totalCents)}
                   </dd>
                 </dl>
-                <p className="small text-body-secondary mt-2">
-                  Total recalculé côté serveur à partir des prix de la boutique.
-                  Livraison selon les conditions du vendeur.
+                {detail.manquePourFrancoCents !== null && (
+                  <div className="alert alert-info small py-2" role="alert">
+                    Plus que {formatPrix(detail.manquePourFrancoCents)} d&apos;achat
+                    pour la livraison offerte.
+                  </div>
+                )}
+                <p className="small text-body-secondary">
+                  {libelleLivraison(detail.shop, formatPrix)}. Totaux recalculés
+                  côté serveur à partir des prix de la boutique.
                 </p>
+                <hr />
+                {detail.codePromo && !detail.promoErreur ? (
+                  <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <span className="badge text-bg-success">
+                      Code {detail.codePromo} appliqué
+                    </span>
+                    <form action={retirerCodePromo}>
+                      <button type="submit" className="btn btn-sm btn-outline-secondary">
+                        Retirer
+                      </button>
+                    </form>
+                  </div>
+                ) : (
+                  <>
+                    {detail.promoErreur && (
+                      <div className="alert alert-danger small py-2" role="alert">
+                        {detail.promoErreur}{" "}
+                        <form action={retirerCodePromo} className="d-inline">
+                          <button type="submit" className="btn btn-link btn-sm p-0 align-baseline">
+                            Retirer le code
+                          </button>
+                        </form>
+                      </div>
+                    )}
+                    <form action={appliquerCodePromo} className="input-group mb-3">
+                      <input
+                        type="text"
+                        name="codePromo"
+                        className="form-control text-uppercase"
+                        placeholder="Code promo"
+                        aria-label="Code promo"
+                        maxLength={20}
+                      />
+                      <button type="submit" className="btn btn-outline-primary">
+                        Appliquer
+                      </button>
+                    </form>
+                  </>
+                )}
                 {simulation && (
                   <div className="alert alert-warning small" role="alert">
                     <strong>Mode simulation</strong> : aucun paiement réel.
