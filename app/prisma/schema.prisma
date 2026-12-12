@@ -227,13 +227,19 @@ model RbfContract {
 }
 
 model ExitRequest {
-  // Les 3 sorties (Phase 3)
+  // Les 3 sorties : demande du vendeur, traitée manuellement (aucune
+  // suppression automatique de données — voir page « Mes options de sortie »).
   id        String     @id @default(cuid())
   shopId    String
   shop      Shop       @relation(fields: [shopId], references: [id])
   option    ExitOption
   status    ExitStatus @default(DEMANDEE)
+  message   String?
   createdAt DateTime   @default(now())
+  updatedAt DateTime   @default(now()) @updatedAt
+
+  @@index([shopId, createdAt])
+  @@index([status, createdAt])
 }
 
 model StripeEvent {
