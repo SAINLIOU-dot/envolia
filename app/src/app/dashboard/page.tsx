@@ -52,7 +52,7 @@ export default async function Dashboard() {
                     Mes produits
                   </Link>
                   <Link href="/dashboard/personnalisation" className="btn btn-outline-primary">
-                    Personnaliser ma vitrine
+                    Gérer ma vitrine (building)
                   </Link>
                   <Link href="/dashboard/commandes" className="btn btn-outline-primary">
                     Commandes reçues
