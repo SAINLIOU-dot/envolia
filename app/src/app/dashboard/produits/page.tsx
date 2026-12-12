@@ -1,0 +1,91 @@
+import Link from "next/link";
+import { boutiqueDuVendeur, effacerProduit } from "@/lib/actions-produits";
+import { formatPrix, listerProduitsVendeur } from "@/lib/catalogue";
+
+export const metadata = { title: "Mes produits — Envolia" };
+export const dynamic = "force-dynamic";
+
+export default async function MesProduits() {
+  const { shop } = await boutiqueDuVendeur();
+  const produits = await listerProduitsVendeur(shop.id);
+
+  return (
+    <main className="container py-4">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+          <h1 className="h3 fw-bold mb-1">Mes produits</h1>
+          <p className="text-body-secondary mb-0">
+            {shop.nom} ·{" "}
+            <Link href={`/boutique/${shop.slug}`}>voir ma vitrine publique</Link>
+          </p>
+        </div>
+        <Link href="/dashboard/produits/nouveau" className="btn btn-primary">
+          Ajouter un produit
+        </Link>
+      </div>
+
+      {produits.length === 0 ? (
+        <div className="card border-0 shadow-sm">
+          <div className="card-body p-4 text-center">
+            <p className="text-body-secondary">
+              Aucun produit pour l&apos;instant. Enregistrez votre première marchandise.
+            </p>
+            <Link href="/dashboard/produits/nouveau" className="btn btn-primary">
+              Ajouter un produit
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <div className="card shadow-sm">
+          <div className="table-responsive">
+            <table className="table align-middle mb-0">
+              <thead className="table-light">
+                <tr>
+                  <th scope="col">Produit</th>
+                  <th scope="col">Catégorie</th>
+                  <th scope="col">Prix</th>
+                  <th scope="col">Stock</th>
+                  <th scope="col">État</th>
+                  <th scope="col" className="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {produits.map((p) => (
+                  <tr key={p.id}>
+                    <td className="fw-semibold">{p.nom}</td>
+                    <td>{p.categorie ?? "—"}</td>
+                    <td>{formatPrix(p.prixCents)}</td>
+                    <td>{p.stock}</td>
+                    <td>
+                      {p.publie ? (
+                        <span className="badge text-bg-success">Publié</span>
+                      ) : (
+                        <span className="badge text-bg-secondary">Brouillon</span>
+                      )}
+                    </td>
+                    <td className="text-end">
+                      <Link
+                        href={`/dashboard/produits/${p.id}`}
+                        className="btn btn-sm btn-outline-secondary me-2"
+                      >
+                        Modifier
+                      </Link>
+                      <form
+                        className="d-inline"
+                        action={effacerProduit.bind(null, p.id)}
+                      >
+                        <button type="submit" className="btn btn-sm btn-outline-danger">
+                          Supprimer
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}
