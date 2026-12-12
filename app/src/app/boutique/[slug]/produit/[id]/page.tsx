@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import AjouterPanier from "@/components/AjouterPanier";
+import BadgeSiret from "@/components/BadgeSiret";
 import { FormulaireAvis, ListeAvis, ResumeAvis } from "@/components/Avis";
 import BoutonFavori from "@/components/BoutonFavori";
 import { auth } from "@/lib/auth";
@@ -132,9 +133,12 @@ export default async function FicheProduit({
           )}
         </div>
         <div className="col-lg-6">
-          <p className="text-body-secondary mb-1">
-            Vendu par <Link href={`/boutique/${slug}`}>{produit.shop.nom}</Link>
-            {produit.categorie ? ` · ${produit.categorie}` : ""}
+          <p className="text-body-secondary mb-1 d-flex flex-wrap align-items-center gap-2">
+            <span>
+              Vendu par <Link href={`/boutique/${slug}`}>{produit.shop.nom}</Link>
+              {produit.categorie ? ` · ${produit.categorie}` : ""}
+            </span>
+            <BadgeSiret shop={produit.shop} compact />
           </p>
           <h1 className="h2 fw-bold">{produit.nom}</h1>
           <p className="mb-2">
