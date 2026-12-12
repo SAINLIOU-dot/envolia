@@ -172,3 +172,19 @@ export async function enregistrerBlocs(
   revalider(shop.slug);
   return {};
 }
+
+/** Publie / dépublie un produit en un clic (isolation par shopId de session). */
+export async function basculerPublication(produitId: string) {
+  const { shop } = await boutiqueDuVendeur();
+  const produit = await prisma.product.findFirst({
+    where: { id: produitId, shopId: shop.id },
+    select: { publie: true },
+  });
+  if (!produit) notFound();
+  await prisma.product.updateMany({
+    where: { id: produitId, shopId: shop.id },
+    data: { publie: !produit.publie },
+  });
+  revalider(shop.slug);
+  revalidatePath("/dashboard/personnalisation");
+}
