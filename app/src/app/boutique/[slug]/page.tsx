@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ListeAvis, ResumeAvis } from "@/components/Avis";
+import BadgeSiret from "@/components/BadgeSiret";
 import BlocVitrine from "@/components/BlocVitrine";
 import CarteProduit from "@/components/CarteProduit";
 import { actionOuvrirConversation } from "@/lib/actions-client";
@@ -116,7 +117,10 @@ export default async function Vitrine({
               {shop.nom.slice(0, 2).toUpperCase()}
             </div>
             <div>
-              <h1 className="h2 fw-bold mb-1">{shop.nom}</h1>
+              <h1 className="h2 fw-bold mb-1 d-flex flex-wrap align-items-center gap-2">
+                {shop.nom}
+                <BadgeSiret shop={shop} />
+              </h1>
               {shop.description && (
                 <p className="text-body-secondary mb-1">{shop.description}</p>
               )}
@@ -231,7 +235,7 @@ export default async function Vitrine({
                   {produits.map((p) => (
                     <div className="col" key={p.id}>
                       <CarteProduit
-                        produit={{ ...p, shop: { nom: shop.nom, slug: shop.slug } }}
+                        produit={{ ...p, shop: { nom: shop.nom, slug: shop.slug, siret: shop.siret, siretVerifie: shop.siretVerifie } }}
                         couleur={theme.couleur}
                         classeCarte={classes.carte}
                         estFavori={favoris.has(p.id)}
