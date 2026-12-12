@@ -12,6 +12,8 @@ type ProduitCarte = {
   prixCents: number;
   stock: number;
   photos: string[];
+  personnalisable?: boolean;
+  variants?: { id: string }[];
   shop: { nom: string; slug: string; siret?: string | null; siretVerifie?: boolean | null };
 };
 
@@ -95,7 +97,19 @@ export default function CarteProduit({
       </div>
       </Link>
       <div className="card-footer bg-body border-top-0 pt-0 d-flex gap-2 align-items-center">
-        <AjouterPanier produitId={produit.id} stock={produit.stock} compact />
+        <AjouterPanier
+          produitId={produit.id}
+          stock={produit.stock}
+          compact
+          lienFiche={`/boutique/${produit.shop.slug}/produit/${produit.id}`}
+          variantes={(produit.variants ?? []).map((v) => ({
+            id: v.id,
+            nom: "",
+            prixDiffCents: 0,
+            stock: 0,
+          }))}
+          personnalisable={produit.personnalisable ?? false}
+        />
         <span className="ms-auto">
           <BoutonFavori produitId={produit.id} estFavori={estFavori} connecte={connecte} />
         </span>
