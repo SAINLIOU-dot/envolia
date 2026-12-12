@@ -9,7 +9,9 @@ export const authConfig = {
   callbacks: {
     authorized({ auth, request }) {
       const connecte = Boolean(auth?.user);
-      const protege = request.nextUrl.pathname.startsWith("/dashboard");
+      const protege =
+        request.nextUrl.pathname.startsWith("/dashboard") ||
+        request.nextUrl.pathname.startsWith("/admin");
       if (protege) return connecte; // sinon redirection vers /connexion
       return true;
     },

@@ -52,3 +52,76 @@ export async function statistiquesVendeur(shopId: string) {
     commandesRecentes,
   };
 }
+
+/**
+ * Indicateurs du simulateur de financement (lecture seule) : CA net
+ * produits hors port sur 30/90/180 jours, régularité mensuelle,
+ * ancienneté depuis la première vente payée, note moyenne réelle.
+ * Les commandes « payee_simulee » sont incluses comme dans les autres
+ * statistiques tant que Stripe n'est pas branché — l'écran de
+ * financement l'affiche clairement.
+ */
+export async function indicateursFinancement(shopId: string) {
+  const maintenant = Date.now();
+  const jour = 24 * 60 * 60 * 1000;
+  const depuis = (jours: number) => new Date(maintenant - jours * jour);
+  const caDepuis = async (jours: number) => {
+    const agg = await prisma.order.aggregate({
+      where: {
+        shopId,
+        statut: { in: STATUTS_PAYES },
+        createdAt: { gte: depuis(jours) },
+      },
+      _sum: { totalCents: true, fraisPortCents: true },
+    });
+    return (agg._sum.totalCents ?? 0) - (agg._sum.fraisPortCents ?? 0);
+  };
+  const [ca30, ca90, ca180, nbCommandesPayees, premiere, recentes, avis] =
+    await Promise.all([
+      caDepuis(30),
+      caDepuis(90),
+      caDepuis(180),
+      prisma.order.count({
+        where: { shopId, statut: { in: STATUTS_PAYES } },
+      }),
+      prisma.order.findFirst({
+        where: { shopId, statut: { in: STATUTS_PAYES } },
+        orderBy: { createdAt: "asc" },
+        select: { createdAt: true },
+      }),
+      prisma.order.findMany({
+        where: {
+          shopId,
+          statut: { in: STATUTS_PAYES },
+          createdAt: { gte: depuis(183) },
+        },
+        select: { createdAt: true },
+      }),
+      prisma.review.aggregate({
+        where: { shopId },
+        _avg: { note: true },
+        _count: { _all: true },
+      }),
+    ]);
+  const moisAvecVentes = new Set(
+    recentes.map(
+      (c) => `${c.createdAt.getFullYear()}-${c.createdAt.getMonth()}`,
+    ),
+  ).size;
+  const moisActivite = premiere
+    ? Math.max(
+        0,
+        Math.floor((maintenant - premiere.createdAt.getTime()) / (30.44 * jour)),
+      )
+    : 0;
+  return {
+    ca30JoursCents: ca30,
+    ca90JoursCents: ca90,
+    ca180JoursCents: ca180,
+    nbCommandesPayees,
+    moisActivite,
+    moisAvecVentes: Math.min(6, moisAvecVentes),
+    noteMoyenne: avis._avg.note,
+    nbAvis: avis._count._all,
+  };
+}
