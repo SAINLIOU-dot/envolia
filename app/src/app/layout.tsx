@@ -50,7 +50,8 @@ export default function RootLayout({
                   <li><a href="/#decouvrir" className="text-body-secondary text-decoration-none">Découvrir les vitrines</a></li>
                   <li><a href="/#plus-vendues" className="text-body-secondary text-decoration-none">Les plus vendues</a></li>
                   <li><a href="/inscription" className="text-body-secondary text-decoration-none">Devenir vendeur</a></li>
-                  <li><a href="/#sorties" className="text-body-secondary text-decoration-none">Nos trois sorties</a></li>
+                  <li><a href="/tremplin" className="text-body-secondary text-decoration-none">Le tremplin</a></li>
+                  <li><a href="/tremplin#portes" className="text-body-secondary text-decoration-none">Nos trois sorties</a></li>
                   <li><a href="/tarifs" className="text-body-secondary text-decoration-none">Tarifs</a></li>
                 </ul>
               </nav>
