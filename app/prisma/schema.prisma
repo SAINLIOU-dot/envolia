@@ -63,6 +63,10 @@ model Shop {
   nom             String
   slug            String        @unique // /boutique/[slug]
   siret           String? // vendeurs France (14 chiffres)
+  // Badge « SIRET vérifié » : clé de Luhn contrôlée à l'inscription ou à
+  // la bascule vendeur (format officiel, pas de contrôle SIRENE en ligne).
+  siretVerifie    Boolean       @default(false)
+  verifieLe       DateTime?
   description     String?
   theme           Json // { nom, couleur, ordreProduits } — exportable tel quel
   stripeAccountId String?
