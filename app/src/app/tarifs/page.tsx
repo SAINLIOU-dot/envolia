@@ -127,7 +127,7 @@ export default function PageTarifs() {
           <span className="badge text-bg-light text-primary mb-3">
             {taux.enVigueur
               ? "Tarification en vigueur"
-              : "Tarification de lancement envisagée"}
+              : "Tarification décidée"}
           </span>
           <h1 className="display-6 fw-bold">
             Une commission unique, tout compris. C&apos;est tout.
@@ -144,12 +144,11 @@ export default function PageTarifs() {
       <section className="container py-5">
         {!taux.enVigueur && (
           <div className="alert alert-info" role="note">
-            <strong>En toute transparence :</strong> le taux définitif
-            n&apos;est pas encore décidé par le fondateur. La grille ci-dessous
-            est la tarification de lancement envisagée, issue de notre étude de
-            marché de décembre 2026. Le taux définitif sera confirmé avant
-            l&apos;ouverture des paiements, et aucun prélèvement n&apos;a lieu
-            pendant la phase pilote, qui fonctionne en simulation.
+            <strong>En toute transparence :</strong> la grille ci-dessous a
+            été décidée en décembre 2026, à l&apos;issue de notre étude de
+            marché. Pendant la phase pilote, les paiements fonctionnent en
+            simulation : aucun argent réel ne circule et aucun prélèvement
+            n&apos;a lieu pour l&apos;instant.
           </div>
         )}
         {taux.enVigueur && (
@@ -299,9 +298,14 @@ export default function PageTarifs() {
             Ouvrez votre boutique gratuitement pendant la phase pilote, sans
             engagement et sans être enfermé.
           </p>
-          <Link href="/inscription" className="btn btn-primary btn-lg">
-            Devenir vendeur
-          </Link>
+          <div className="d-flex flex-wrap justify-content-center gap-2">
+            <Link href="/inscription" className="btn btn-primary btn-lg">
+              Devenir vendeur
+            </Link>
+            <Link href="/tremplin" className="btn btn-outline-primary btn-lg">
+              Découvrir le tremplin et les trois sorties
+            </Link>
+          </div>
         </div>
       </section>
     </main>
