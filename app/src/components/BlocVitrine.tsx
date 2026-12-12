@@ -1,0 +1,110 @@
+import type { Bloc } from "@/lib/blocs";
+
+/**
+ * Rendu public d'un bloc de vitrine (hors bloc « produits », rendu par la page
+ * boutique car il porte les filtres et la grille). Lecture seule pour le client.
+ */
+export default function BlocVitrine({
+  bloc,
+  couleur,
+  nomBoutique,
+}: {
+  bloc: Bloc;
+  couleur: string;
+  nomBoutique: string;
+}) {
+  switch (bloc.type) {
+    case "banniere":
+      return (
+        <section
+          className="text-white"
+          style={{
+            background: bloc.imageUrl
+              ? `linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)), url(${bloc.imageUrl}) center/cover`
+              : couleur,
+          }}
+        >
+          <div className="container py-5 text-center">
+            <h2 className="display-6 fw-bold">{bloc.titre || nomBoutique}</h2>
+            {bloc.texte && <p className="lead mb-4">{bloc.texte}</p>}
+            {bloc.boutonTexte && (
+              <a href="#produits" className="btn btn-light btn-lg">
+                {bloc.boutonTexte}
+              </a>
+            )}
+          </div>
+        </section>
+      );
+    case "texte":
+      return (
+        <section className="container py-4" style={{ maxWidth: "52rem" }}>
+          {bloc.titre && <h2 className="h3 fw-bold mb-3">{bloc.titre}</h2>}
+          {bloc.texte.split(/\n+/).map((p, i) => (
+            <p key={i} className="text-body-secondary">{p}</p>
+          ))}
+        </section>
+      );
+    case "image":
+      return (
+        <section className="container py-4">
+          {bloc.titre && <h2 className="h3 fw-bold mb-3 text-center">{bloc.titre}</h2>}
+          {bloc.imageUrl ? (
+            // URL fournie par le vendeur : <img> simple.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={bloc.imageUrl} alt={bloc.titre || nomBoutique} className="img-fluid rounded-4 w-100" style={{ maxHeight: "28rem", objectFit: "cover" }} />
+          ) : (
+            <div className="ratio ratio-21x9 bg-body-secondary rounded-4" role="img" aria-label="Image de la boutique" />
+          )}
+          {bloc.texte && <p className="text-body-secondary text-center mt-3">{bloc.texte}</p>}
+        </section>
+      );
+    case "avantages": {
+      const points = bloc.texte.split("|").map((s) => s.trim()).filter(Boolean).slice(0, 3);
+      return (
+        <section className="bg-body-tertiary border-top border-bottom">
+          <div className="container py-4">
+            {bloc.titre && <h2 className="h4 fw-bold text-center mb-4">{bloc.titre}</h2>}
+            <div className="row g-3 text-center">
+              {(points.length ? points : ["Fait main", "Livraison soignée", "Retours faciles"]).map((p) => (
+                <div className="col-md-4" key={p}>
+                  <div className="fs-3" style={{ color: couleur }} aria-hidden="true">✓</div>
+                  <div className="fw-semibold">{p}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+    case "appel":
+      return (
+        <section style={{ backgroundColor: couleur }} className="text-white">
+          <div className="container py-4 d-flex flex-wrap align-items-center gap-3">
+            <div className="me-auto">
+              <h2 className="h4 fw-bold mb-1">{bloc.titre}</h2>
+              {bloc.texte && <p className="mb-0 opacity-75">{bloc.texte}</p>}
+            </div>
+            {bloc.boutonTexte && (
+              <a href="#contact" className="btn btn-light btn-lg">{bloc.boutonTexte}</a>
+            )}
+          </div>
+        </section>
+      );
+    case "contact":
+      return (
+        <section id="contact" className="container py-4" style={{ maxWidth: "52rem" }}>
+          <div className="card shadow-sm">
+            <div className="card-body p-4 text-center">
+              <h2 className="h4 fw-bold">{bloc.titre || "Une question ?"}</h2>
+              {bloc.texte && <p className="text-body-secondary">{bloc.texte}</p>}
+              <p className="mb-0 small text-body-secondary">
+                La messagerie client-vendeur arrive bientôt sur Envolia.
+              </p>
+            </div>
+          </div>
+        </section>
+      );
+    default:
+      return null;
+  }
+}
