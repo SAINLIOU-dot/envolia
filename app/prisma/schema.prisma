@@ -173,8 +173,8 @@ model OrderItem {
   id         String  @id @default(cuid())
   orderId    String
   order      Order   @relation(fields: [orderId], references: [id])
-  productId  String
-  product    Product @relation(fields: [productId], references: [id])
+  productId  String?
+  product    Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
   // Variante choisie : lien conservé si elle existe encore (SetNull à la
   // suppression), nom figé pour l'historique dans tous les cas.
   variantId  String?
@@ -191,7 +191,7 @@ model Favorite {
   userId    String
   productId String
   user      User    @relation(fields: [userId], references: [id])
-  product   Product @relation(fields: [productId], references: [id])
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@id([userId, productId])
 }
@@ -257,7 +257,7 @@ model Review {
   shopId      String
   shop        Shop     @relation(fields: [shopId], references: [id])
   productId   String?
-  product     Product? @relation(fields: [productId], references: [id])
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
   authorId    String
   author      User     @relation(fields: [authorId], references: [id])
   note        Int // 1 à 5, validé côté serveur
