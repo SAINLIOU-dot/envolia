@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef, useState } from "react";
+import { compresserImage } from "@/lib/images";
+import { IconeImage } from "./Icones";
 import type { EtatFormulaire } from "@/lib/actions";
 
 type ProduitInitial = {
@@ -27,6 +29,26 @@ export default function ProduitForm({
     {},
   );
   const err = etat.erreursChamps ?? {};
+  const [photo, setPhoto] = useState(produit?.photos[0] ?? "");
+  const [erreurPhoto, setErreurPhoto] = useState("");
+  const [compression, setCompression] = useState(false);
+  const champFichier = useRef<HTMLInputElement>(null);
+
+  async function choisirPhoto(fichier: File | undefined) {
+    if (!fichier) return;
+    setErreurPhoto("");
+    setCompression(true);
+    try {
+      // Redimensionnée et compressée dans le navigateur, puis envoyée
+      // dans le champ photo (data URL) : aucun stockage externe requis.
+      setPhoto(await compresserImage(fichier));
+    } catch (e) {
+      setErreurPhoto(e instanceof Error ? e.message : "Image illisible.");
+    } finally {
+      setCompression(false);
+      if (champFichier.current) champFichier.current.value = "";
+    }
+  }
   const champ = (nom: string) =>
     err[nom] ? <div className="invalid-feedback d-block">{err[nom]}</div> : null;
 
@@ -67,13 +89,69 @@ export default function ProduitForm({
         </div>
       </div>
       <div className="mb-3 mt-3">
-        <label htmlFor="photoUrl" className="form-label">Photo (URL de l'image)</label>
-        <input id="photoUrl" name="photoUrl" type="url" className="form-control"
-          defaultValue={produit?.photos[0] ?? ""} placeholder="https://…" />
-        <div className="form-text">
-          En attendant l'upload vers le stockage S3 (variables documentées dans le README),
-          collez l'URL d'une image hébergée.
+        <label className="form-label" htmlFor="photoFichier">Photo du produit</label>
+        <div className="d-flex flex-wrap gap-3 align-items-start">
+          {photo ? (
+            // Aperçu de la photo choisie (fichier téléversé ou URL).
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={photo}
+              alt="Aperçu de la photo du produit"
+              className="rounded-3 shadow-sm"
+              style={{ width: "9rem", aspectRatio: "4 / 3", objectFit: "cover" }}
+            />
+          ) : (
+            <div
+              className="rounded-3 placeholder-produit d-flex flex-column align-items-center justify-content-center gap-1"
+              style={{ width: "9rem", aspectRatio: "4 / 3" }}
+              aria-hidden="true"
+            >
+              <IconeImage taille={34} />
+              <small className="fw-medium">Aucune photo</small>
+            </div>
+          )}
+          <div className="flex-grow-1" style={{ minWidth: "16rem" }}>
+            <input
+              id="photoFichier"
+              ref={champFichier}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="form-control"
+              disabled={compression}
+              onChange={(e) => choisirPhoto(e.target.files?.[0])}
+            />
+            <div className="form-text">
+              {compression
+                ? "Compression de l'image en cours…"
+                : "Choisissez une photo depuis votre appareil : elle est redimensionnée et compressée automatiquement. Une belle photo vend beaucoup mieux."}
+            </div>
+            {photo && (
+              <button
+                type="button"
+                className="btn btn-outline-danger btn-sm mt-2"
+                onClick={() => setPhoto("")}
+              >
+                Retirer la photo
+              </button>
+            )}
+          </div>
         </div>
+        {erreurPhoto && <div className="invalid-feedback d-block">{erreurPhoto}</div>}
+        <label htmlFor="photoUrl" className="form-label mt-3">
+          …ou adresse d&apos;une image hébergée (https://…)
+        </label>
+        <input
+          id="photoUrl"
+          name={photo.startsWith("data:") ? undefined : "photoUrl"}
+          type="text"
+          className="form-control"
+          value={photo.startsWith("data:") ? "" : photo}
+          placeholder="https://…"
+          onChange={(e) => setPhoto(e.target.value)}
+        />
+        {photo.startsWith("data:") && (
+          <input type="hidden" name="photoUrl" value={photo} />
+        )}
         {champ("photoUrl")}
       </div>
       <div className="form-check form-switch mb-4">

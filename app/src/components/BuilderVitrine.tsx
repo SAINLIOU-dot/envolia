@@ -9,7 +9,9 @@ import {
   type TypeBloc,
 } from "@/lib/blocs";
 import { enregistrerBlocs } from "@/lib/actions-produits";
-import { IconeAlignCentre, IconeAlignDroite, IconeAlignGauche, IconeAnnuler, IconeBureau, IconeCoche, IconeDescendre, IconeFermer, IconeMobile, IconeMonter, IconePoignee, IconeRefaire, MiniatureBloc } from "@/components/Icones";
+import { DESIGNS, genererDepuisDescription, type Design } from "@/lib/designs";
+import { compresserImage, imageValide } from "@/lib/images";
+import { IconeAlignCentre, IconeAlignDroite, IconeAlignGauche, IconeAnnuler, IconeBureau, IconeCoche, IconeDescendre, IconeFermer, IconeMobile, IconeMonter, IconePoignee, IconeRefaire, MiniatureBloc, MiniatureDesign, IconeImage } from "@/components/Icones";
 
 /**
  * Mode « building » de la vitrine, sur le principe d'Odoo Website :
@@ -22,13 +24,15 @@ export type ProduitApercu = { id: string; nom: string; prixCents: number; publie
 
 export default function BuilderVitrine({
   blocsInitiaux,
-  couleur,
+  couleur: couleurInitiale,
+  themeInitial = "classique",
   slug,
   nomBoutique,
   produits = [],
 }: {
   blocsInitiaux: Bloc[];
   couleur: string;
+  themeInitial?: string;
   slug: string;
   nomBoutique: string;
   produits?: ProduitApercu[];
@@ -41,6 +45,10 @@ export default function BuilderVitrine({
   const [appareil, setAppareil] = useState<"bureau" | "mobile">("bureau");
   const [modifie, setModifie] = useState(false);
   const [historique, setHistorique] = useState<Bloc[][]>([]);
+  const [couleur, setCouleur] = useState(couleurInitiale);
+  const [themeNom, setThemeNom] = useState(themeInitial);
+  const [descriptionAssistant, setDescriptionAssistant] = useState("");
+  const [resumeAssistant, setResumeAssistant] = useState<string[] | null>(null);
   const [futur, setFutur] = useState<Bloc[][]>([]);
 
   function appliquer(nouveaux: Bloc[]) {
@@ -128,6 +136,40 @@ export default function BuilderVitrine({
     inserer({ ...bloc, id: Math.random().toString(36).slice(2, 10) }, blocs.findIndex((b) => b.id === bloc.id) + 1);
   }
 
+  function appliquerDesign(design: Design) {
+    if (modifie && !window.confirm(`Appliquer le design « ${design.nom} » ? Votre composition actuelle sera remplacée (annulable avec le bouton Annuler).`)) return;
+    appliquer(design.blocs(nomBoutique));
+    setCouleur(design.couleur);
+    setThemeNom(design.theme);
+    setSelection(null);
+    setResumeAssistant(null);
+    setMessage({ type: "ok", texte: `Design « ${design.nom} » appliqué à l'aperçu. Personnalisez les textes et photos, puis Enregistrer pour publier.` });
+  }
+
+  function genererAvecAssistant() {
+    if (descriptionAssistant.trim().length < 15) {
+      setMessage({ type: "erreur", texte: "Décrivez votre boutique en quelques phrases (produits, matières, ambiance) pour générer une composition." });
+      return;
+    }
+    if (modifie && !window.confirm("Générer une nouvelle composition ? Votre composition actuelle sera remplacée (annulable avec le bouton Annuler).")) return;
+    const compo = genererDepuisDescription(descriptionAssistant, nomBoutique);
+    appliquer(compo.blocs);
+    setCouleur(compo.couleur);
+    setThemeNom(compo.design.theme);
+    setSelection(null);
+    setResumeAssistant(compo.resume);
+    setMessage({ type: "ok", texte: `Composition générée à partir de votre description (design « ${compo.design.nom} »). Rien n'est publié : relisez, modifiez, puis Enregistrer.` });
+  }
+
+  async function televerserImageBloc(blocId: string, fichier: File | undefined) {
+    if (!fichier) return;
+    try {
+      modifier(blocId, "imageUrl", await compresserImage(fichier));
+    } catch (e) {
+      setMessage({ type: "erreur", texte: e instanceof Error ? e.message : "Image illisible." });
+    }
+  }
+
   function enregistrer() {
     if (blocs.length > MAX_BLOCS) {
       setMessage({
@@ -136,19 +178,17 @@ export default function BuilderVitrine({
       });
       return;
     }
-    const imageInvalide = blocs.find(
-      (b) => b.imageUrl.trim() !== "" && !/^https?:\/\/\S+$/.test(b.imageUrl.trim()),
-    );
+    const imageInvalide = blocs.find((b) => !imageValide(b.imageUrl));
     if (imageInvalide) {
       setSelection(imageInvalide.id);
       setMessage({
         type: "erreur",
-        texte: `Composition non enregistrée : l'URL d'image du bloc « ${nomType(imageInvalide.type)} » doit commencer par https://`,
+        texte: `Composition non enregistrée : l'image du bloc « ${nomType(imageInvalide.type)} » est invalide ou trop lourde (fichier JPEG/PNG/WebP ou URL https://…).`,
       });
       return;
     }
     demarrer(async () => {
-      const r = await enregistrerBlocs(blocs);
+      const r = await enregistrerBlocs(blocs, { nom: themeNom, couleur });
       if (!r.erreur) setModifie(false);
       setMessage(
         r.erreur
@@ -234,6 +274,65 @@ export default function BuilderVitrine({
         </div>
       )}
 
+      {/* Designs préfaits + assistant de composition */}
+      <section className="card shadow-sm rounded-4 mb-3" aria-label="Designs préfaits">
+        <div className="card-body">
+          <h2 className="h5 fw-bold mb-1">Designs préfaits</h2>
+          <p className="text-body-secondary small mb-3">
+            Un clic applique une composition complète (blocs, thème et couleur) à
+            l&apos;aperçu. Rien n&apos;est publié avant votre enregistrement, et
+            tout reste modifiable bloc par bloc.
+          </p>
+          <div className="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3">
+            {DESIGNS.map((d) => (
+              <div className="col" key={d.id}>
+                <button
+                  type="button"
+                  className="card h-100 w-100 text-start p-0 overflow-hidden vignette-design bg-body"
+                  onClick={() => appliquerDesign(d)}
+                  title={`Appliquer le design ${d.nom}`}
+                >
+                  <MiniatureDesign couleur={d.couleur} />
+                  <span className="card-body p-2">
+                    <span className="fw-semibold d-block small">{d.nom}</span>
+                    <small className="text-body-secondary">{d.description}</small>
+                  </span>
+                </button>
+              </div>
+            ))}
+          </div>
+          <hr className="my-4" />
+          <h3 className="h6 fw-bold mb-1">Assistant de composition</h3>
+          <p className="text-body-secondary small mb-2">
+            Décrivez votre boutique : l&apos;assistant choisit un design adapté à
+            votre secteur et prépare vos textes à partir de vos propres phrases.
+            Il ne publie rien tout seul.
+          </p>
+          <label className="form-label" htmlFor="description-assistant">Décrivez votre boutique</label>
+          <textarea
+            id="description-assistant"
+            className="form-control mb-2"
+            rows={3}
+            value={descriptionAssistant}
+            onChange={(e) => setDescriptionAssistant(e.target.value)}
+            placeholder="Ex. : Je fabrique des savons naturels à la lavande, en petites séries, avec des ingrédients bio et un esprit artisanal et familial…"
+          />
+          <button type="button" className="btn btn-primary" onClick={genererAvecAssistant}>
+            Générer ma vitrine
+          </button>
+          {resumeAssistant && (
+            <div className="alert alert-info mt-3 mb-0" role="status">
+              <strong>Ce qui a été généré :</strong>
+              <ul className="mb-0 mt-1">
+                {resumeAssistant.map((ligne) => (
+                  <li key={ligne}>{ligne}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+
       <div className="row g-3 align-items-start">
         {/* Palette de blocs (principe Odoo) */}
         <aside className="col-lg-3">
@@ -301,11 +400,27 @@ export default function BuilderVitrine({
                 )}
                 {(blocSel.type === "banniere" || blocSel.type === "image") && (
                   <>
-                    <label className="form-label" htmlFor="bloc-image">URL de l&apos;image (https://…)</label>
+                    <label className="form-label" htmlFor="bloc-image-fichier">Photo du bloc</label>
+                    <input
+                      id="bloc-image-fichier"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="form-control mb-1"
+                      onChange={(e) => {
+                        televerserImageBloc(blocSel.id, e.target.files?.[0]);
+                        e.target.value = "";
+                      }}
+                    />
+                    <div className="form-text mb-2">Téléversée depuis votre appareil, compressée automatiquement.</div>
+                    {blocSel.imageUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={blocSel.imageUrl} alt="Aperçu de l'image du bloc" className="img-fluid rounded-3 mb-2" style={{ maxHeight: "8rem", width: "100%", objectFit: "cover" }} />
+                    )}
+                    <label className="form-label" htmlFor="bloc-image">…ou URL de l&apos;image (https://…)</label>
                     <input
                       id="bloc-image"
                       className="form-control mb-3"
-                      value={blocSel.imageUrl}
+                      value={blocSel.imageUrl.startsWith("data:") ? "" : blocSel.imageUrl}
                       placeholder="https://…"
                       onChange={(e) => modifier(blocSel.id, "imageUrl", e.target.value)}
                     />
@@ -494,7 +609,7 @@ function ApercuBloc({
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={pr.photo} alt={pr.nom} className="card-img-top" style={{ aspectRatio: "4/3", objectFit: "cover" }} />
                     ) : (
-                      <div className="ratio ratio-4x3 bg-body-secondary rounded-top" />
+                      <div className="ratio ratio-4x3 placeholder-produit rounded-top"><span className="d-flex align-items-center justify-content-center"><IconeImage taille={30} /></span></div>
                     )}
                     <div className="card-body p-2">
                       <div className="small fw-semibold text-truncate">{pr.nom}</div>
@@ -527,7 +642,7 @@ function ApercuBloc({
             <img src={bloc.imageUrl} alt={bloc.titre} className="img-fluid rounded w-100" style={{ maxHeight: bloc.taille === "grand" ? "20rem" : "12rem", objectFit: "cover" }} />
           ) : (
             <div className="ratio ratio-21x9 bg-body-secondary rounded">
-              <span className="d-flex align-items-center justify-content-center text-body-secondary">Collez une URL d'image dans les options du bloc</span>
+              <span className="d-flex align-items-center justify-content-center text-body-secondary">Téléversez une photo ou collez une URL dans les options du bloc</span>
             </div>
           )}
         </div>

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { formatPrix } from "@/lib/catalogue";
 import AjouterPanier from "./AjouterPanier";
 import BoutonFavori from "./BoutonFavori";
+import { IconeImage } from "./Icones";
+import { Etoiles } from "./Avis";
 
 type ProduitCarte = {
   id: string;
@@ -20,6 +22,7 @@ export default function CarteProduit({
   estFavori = false,
   connecte = false,
   quantiteVendue,
+  note,
 }: {
   produit: ProduitCarte;
   couleur?: string;
@@ -27,40 +30,63 @@ export default function CarteProduit({
   estFavori?: boolean;
   connecte?: boolean;
   quantiteVendue?: number;
+  /** Note moyenne réelle du produit, si des avis existent. */
+  note?: { moyenne: number | null; nombre: number };
 }) {
   return (
-    <div className={classeCarte}>
+    <div className={`${classeCarte} carte-produit`}>
       <Link
         href={`/boutique/${produit.shop.slug}/produit/${produit.id}`}
         className="text-decoration-none"
       >
-      {produit.photos[0] ? (
-        // URL fournie par le vendeur (upload S3 plus tard) : <img> simple.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={produit.photos[0]}
-          alt={produit.nom}
-          className="card-img-top"
-          style={{ aspectRatio: "4 / 3", objectFit: "cover" }}
-        />
-      ) : (
-        <div
-          className="ratio ratio-4x3 bg-body-secondary rounded-top"
-          role="img"
-          aria-label="Image du produit"
-        />
-      )}
+      <div className="position-relative overflow-hidden">
+        {produit.photos[0] ? (
+          // Photo du vendeur (URL ou image téléversée compressée) : <img> simple.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={produit.photos[0]}
+            alt={produit.nom}
+            className="card-img-top carte-produit-img"
+            style={{ aspectRatio: "4 / 3", objectFit: "cover" }}
+            loading="lazy"
+          />
+        ) : (
+          <div
+            className="ratio ratio-4x3 placeholder-produit"
+            role="img"
+            aria-label={`Photo de ${produit.nom} à venir`}
+          >
+            <span className="d-flex flex-column align-items-center justify-content-center gap-1">
+              <IconeImage taille={40} />
+              <small className="fw-medium">Photo à venir</small>
+            </span>
+          </div>
+        )}
+        {quantiteVendue !== undefined && quantiteVendue > 0 && (
+          <span className="badge text-bg-primary position-absolute top-0 start-0 m-2 shadow-sm">
+            {quantiteVendue} vendu{quantiteVendue > 1 ? "s" : ""}
+          </span>
+        )}
+        {produit.stock === 0 && (
+          <span className="badge text-bg-dark position-absolute top-0 end-0 m-2">Épuisé</span>
+        )}
+      </div>
       <div className="card-body">
-        <h3 className="h6 card-title text-body">{produit.nom}</h3>
-        <p className="card-text small text-body-secondary mb-2">{produit.shop.nom}</p>
-        <span className="fw-bold" style={{ color: couleur ?? "var(--bs-primary)" }}>
+        <h3 className="h6 card-title text-body mb-1">{produit.nom}</h3>
+        <p className="card-text small text-body-secondary mb-1">{produit.shop.nom}</p>
+        {note && note.moyenne !== null && note.nombre > 0 && (
+          <p className="small mb-1">
+            <Etoiles note={note.moyenne} />{" "}
+            <span className="text-body-secondary">
+              {note.moyenne.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} ({note.nombre} avis)
+            </span>
+          </p>
+        )}
+        <span className="fs-5 fw-bold" style={{ color: couleur ?? "var(--bs-primary)" }}>
           {formatPrix(produit.prixCents)}
         </span>
-        {produit.stock === 0 && (
-          <span className="badge text-bg-secondary ms-2">Épuisé</span>
-        )}
         {produit.stock > 0 && produit.stock <= 10 && (
-          <span className="badge text-bg-warning ms-2">Stock faible</span>
+          <span className="badge text-bg-warning ms-2">Plus que {produit.stock} en stock</span>
         )}
       </div>
       </Link>

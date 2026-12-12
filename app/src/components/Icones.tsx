@@ -130,3 +130,38 @@ export function MiniatureBloc({ type }: { type: TypeBloc }) {
       return (<svg {...commun}><rect width="72" height="48" rx="6" fill="#fff" stroke={gris} /><rect x="14" y="11" width="44" height="26" rx="4" fill={fond} stroke={trait} strokeWidth="1.6" /><path d="m16 14 20 13 20-13" fill="none" stroke={trait} strokeWidth="1.8" strokeLinecap="round" /></svg>);
   }
 }
+
+export const IconePanier = (p: Props) => (
+  <Base {...p}><circle cx="9.5" cy="20" r="1.4" /><circle cx="17.5" cy="20" r="1.4" /><path d="M3 3.5h2.2l2.3 11.2a1.8 1.8 0 0 0 1.8 1.4h7.9a1.8 1.8 0 0 0 1.8-1.4L20.6 7H6" /></Base>
+);
+export const IconeBoutique = (p: Props) => (
+  <Base {...p}><path d="M4 9.5 5.4 4h13.2L20 9.5a3.2 3.2 0 0 1-6.4 0 3.4 3.4 0 0 1-6.8 0A3.2 3.2 0 0 1 4 9.5Z" /><path d="M5.5 12.5V20h13v-7.5" /><path d="M9.5 20v-4.5h5V20" /></Base>
+);
+export const IconeGraphique = (p: Props) => (
+  <Base {...p}><path d="M4 4v15a1 1 0 0 0 1 1h15" /><path d="m7.5 15 3.5-4 3 2.5L18.5 8" /><path d="M15 8h3.5v3.5" /></Base>
+);
+export const IconeEnvol = (p: Props) => (
+  <Base {...p}><path d="M3 18c5 0 13-4.5 18-13-2 8-6.5 14-13 15l-5-2Z" /><path d="M3 18c3.5-.5 7-2.5 10-6" /></Base>
+);
+
+/**
+ * Vignette d'un design préfait : mini page filaire aux couleurs du design
+ * (bannière, grille produits, texte), comme les aperçus de thèmes Shopify.
+ */
+export function MiniatureDesign({ couleur }: { couleur: string }) {
+  return (
+    <svg width="100%" height="84" viewBox="0 0 160 84" preserveAspectRatio="none" aria-hidden="true" focusable="false" className="d-block w-100">
+      <rect width="160" height="84" fill="#f4f7fd" />
+      <rect width="160" height="30" fill={couleur} />
+      <rect x="42" y="9" width="76" height="6" rx="3" fill="#ffffff" />
+      <rect x="56" y="19" width="48" height="4" rx="2" fill="#ffffffb3" />
+      {[10, 58, 106].map((x) => (
+        <g key={x}>
+          <rect x={x} y="38" width="44" height="26" rx="4" fill="#ffffff" stroke="#d7e0ef" />
+          <rect x={x + 5} y="68" width="26" height="4" rx="2" fill="#c3cede" />
+          <rect x={x + 5} y="75" width="16" height="4" rx="2" fill={couleur} />
+        </g>
+      ))}
+    </svg>
+  );
+}

@@ -8,9 +8,12 @@ export default async function Navbar() {
   const articles = await nombreArticlesPanier();
 
   return (
-    <nav className="navbar navbar-expand-lg bg-body border-bottom sticky-top">
+    <nav className="navbar navbar-expand-lg bg-body border-bottom sticky-top shadow-sm">
       <div className="container">
-        <Link className="navbar-brand fw-bold text-primary fs-4" href="/">
+        <Link className="navbar-brand fw-bold text-primary fs-4 d-flex align-items-center gap-2" href="/">
+          {/* Icône de marque arrondie, servie depuis src/app/icon.png */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icon.png" alt="" width={34} height={34} className="rounded-3 shadow-sm" />
           Envolia
         </Link>
         <button
@@ -27,17 +30,17 @@ export default async function Navbar() {
         <div className="collapse navbar-collapse" id="menu">
           <ul className="navbar-nav me-auto mb-2 mb-lg-0">
             <li className="nav-item">
-              <Link className="nav-link text-nowrap" href="/#decouvrir">
+              <Link className="nav-link text-nowrap fw-medium" href="/#decouvrir">
                 Découvrir
               </Link>
             </li>
             <li className="nav-item">
-              <Link className="nav-link text-nowrap" href="/#vendeur">
+              <Link className="nav-link text-nowrap fw-medium" href="/#vendeur">
                 Devenir vendeur
               </Link>
             </li>
             <li className="nav-item">
-              <Link className="nav-link text-nowrap" href="/#sorties">
+              <Link className="nav-link text-nowrap fw-medium" href="/#sorties">
                 Sorties
               </Link>
             </li>
