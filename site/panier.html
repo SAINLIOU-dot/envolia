@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panier — Envolia</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="envolia.css" rel="stylesheet">
+</head>
+<body class="bg-body-tertiary">
+
+  <nav class="navbar bg-body border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-primary fs-4" href="index.html">Envolia</a>
+      <a href="vitrine.html" class="btn btn-outline-primary">Continuer mes achats</a>
+    </div>
+  </nav>
+
+  <main class="container py-4" id="contenu-panier">
+    <h1 class="h3 fw-bold mb-4">Mon panier</h1>
+
+    <div class="row g-4">
+      <!-- Lignes du panier (exemples) -->
+      <section class="col-lg-8">
+        <div class="card">
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th scope="col">Produit</th>
+                  <th scope="col" class="w-25">Quantité</th>
+                  <th scope="col" class="text-end">Prix</th>
+                  <th scope="col"><span class="visually-hidden">Retirer</span></th>
+                </tr>
+              </thead>
+              <tbody id="lignes-panier"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Récapitulatif -->
+      <aside class="col-lg-4">
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+            <h2 class="h5 mb-3">Récapitulatif</h2>
+            <dl class="row mb-0">
+              <dt class="col-7 fw-normal">Sous-total</dt>
+              <dd class="col-5 text-end" id="sous-total">0,00 €</dd>
+              <dt class="col-7 fw-normal">Remise</dt>
+              <dd class="col-5 text-end" id="remise">0,00 €</dd>
+              <dt class="col-7 fw-normal">Livraison</dt>
+              <dd class="col-5 text-end" id="livraison">0,00 €</dd>
+              <dt class="col-7 border-top pt-2">Total</dt>
+              <dd class="col-5 text-end border-top pt-2 fw-bold" id="total">0,00 €</dd>
+            </dl>
+
+            <div class="input-group my-3">
+              <input type="text" class="form-control" id="code-promo" placeholder="Code promo (ENVOLIA10)" aria-label="Code promo">
+              <button class="btn btn-outline-secondary" type="button" id="btn-promo">Appliquer</button>
+            </div>
+
+            <div class="d-grid">
+              <button class="btn btn-primary btn-lg" type="button" id="btn-payer">Payer</button>
+            </div>
+            <p class="small text-body-secondary mt-3 mb-0">Paiement simulé dans ce prototype : aucune transaction réelle.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <main class="container py-5 d-none" id="commande-ok">
+    <div class="card shadow-sm border-0 mx-auto" style="max-width: 36rem;"><div class="card-body p-4 text-center">
+      <h1 class="h3 fw-bold">Commande confirmée</h1>
+      <p class="text-body-secondary">Merci ! Votre commande <strong data-numero></strong> est enregistrée (simulation).</p>
+      <a href="commandes.html" class="btn btn-primary">Voir mes commandes</a> <a href="index.html" class="btn btn-outline-secondary">Retour à l'accueil</a>
+    </div></div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="envolia.js"></script>
+</body>
+</html>

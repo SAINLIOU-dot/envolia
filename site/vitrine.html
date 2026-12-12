@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atelier Exemple — Vitrine Envolia</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="envolia.css" rel="stylesheet">
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg bg-body border-bottom sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-primary fs-4" href="index.html">Envolia</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html#decouvrir">Autres vitrines</a></li>
+        </ul>
+        <div class="d-flex gap-2">
+          <a href="connexion.html" class="btn btn-outline-primary">Se connecter</a>
+          <a href="panier.html" class="btn btn-primary">Panier <span class="badge text-bg-light ms-1" data-badge-panier>0</span></a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Bandeau du vendeur -->
+    <header class="bg-body-tertiary border-bottom">
+      <div class="container py-4">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="index.html">Accueil</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Atelier Exemple</li>
+          </ol>
+        </nav>
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <div class="rounded-circle bg-primary-subtle d-flex align-items-center justify-content-center fw-bold text-primary fs-3 px-4 py-3" aria-hidden="true">AE</div>
+          <div>
+            <h1 class="h3 fw-bold mb-1">Atelier Exemple</h1>
+            <p class="text-body-secondary mb-0">Savons, bougies et papeterie fabriqués à la main. (Texte d'exemple, à remplacer par la présentation du vendeur.)</p>
+          </div>
+          <span class="badge text-bg-light border ms-lg-auto">Vitrine hébergée sur Envolia</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="container py-4">
+      <div class="row g-4">
+
+        <!-- Filtres -->
+        <aside class="col-lg-3">
+          <div class="card">
+            <div class="card-header fw-semibold">Catégories</div>
+            <div class="list-group list-group-flush">
+              <a href="#" class="list-group-item list-group-item-action active" data-categorie="tout" aria-current="true">Tout</a>
+              <a href="#" class="list-group-item list-group-item-action" data-categorie="savons">Savons</a>
+              <a href="#" class="list-group-item list-group-item-action" data-categorie="bougies">Bougies</a>
+              <a href="#" class="list-group-item list-group-item-action" data-categorie="papeterie">Papeterie</a>
+            </div>
+          </div>
+          <div class="card mt-3">
+            <div class="card-body">
+              <label for="tri" class="form-label fw-semibold">Trier par</label>
+              <select class="form-select" id="tri">
+                <option selected>Nouveautés</option>
+                <option>Prix croissant</option>
+                <option>Prix décroissant</option>
+              </select>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Produits d'exemple -->
+        <section class="col-lg-9">
+          <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-4" id="grille-produits">
+
+            <div class="col" data-cat="savons" data-prix="8.50">
+              <div class="card h-100 shadow-sm">
+                <div class="ratio ratio-4x3 bg-body-secondary rounded-top" role="img" aria-label="Image du produit"></div>
+                <div class="card-body d-flex flex-column">
+                  <h2 class="h6 card-title"><a href="produit.html?id=savon" class="text-body text-decoration-none">Savon artisanal à la lavande</a></h2>
+                  <p class="card-text small text-body-secondary">Fabriqué à la main, 100 g.</p>
+                  <div class="mt-auto d-flex justify-content-between align-items-center">
+                    <span class="fw-bold text-primary">8,50 €</span>
+                    <button class="btn btn-sm btn-primary" data-ajouter="savon" data-nom="Savon artisanal à la lavande" data-prix="8.50">Ajouter</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col" data-cat="bougies" data-prix="15.00">
+              <div class="card h-100 shadow-sm">
+                <div class="ratio ratio-4x3 bg-body-secondary rounded-top" role="img" aria-label="Image du produit"></div>
+                <div class="card-body d-flex flex-column">
+                  <h2 class="h6 card-title"><a href="produit.html?id=bougie" class="text-body text-decoration-none">Bougie parfumée</a></h2>
+                  <p class="card-text small text-body-secondary">Cire végétale, 180 g.</p>
+                  <div class="mt-auto d-flex justify-content-between align-items-center">
+                    <span class="fw-bold text-primary">15,00 €</span>
+                    <button class="btn btn-sm btn-primary" data-ajouter="bougie" data-nom="Bougie parfumée" data-prix="15.00">Ajouter</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col" data-cat="papeterie" data-prix="6.90">
+              <div class="card h-100 shadow-sm">
+                <div class="ratio ratio-4x3 bg-body-secondary rounded-top" role="img" aria-label="Image du produit"></div>
+                <div class="card-body d-flex flex-column">
+                  <h2 class="h6 card-title"><a href="produit.html?id=carnet" class="text-body text-decoration-none">Carnet en papier recyclé</a></h2>
+                  <p class="card-text small text-body-secondary">A5, 96 pages.</p>
+                  <div class="mt-auto d-flex justify-content-between align-items-center">
+                    <span class="fw-bold text-primary">6,90 €</span>
+                    <button class="btn btn-sm btn-primary" data-ajouter="carnet" data-nom="Carnet en papier recyclé" data-prix="6.90">Ajouter</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col" data-cat="savons" data-prix="29.00">
+              <div class="card h-100 shadow-sm">
+                <div class="ratio ratio-4x3 bg-body-secondary rounded-top" role="img" aria-label="Image du produit"></div>
+                <div class="card-body d-flex flex-column">
+                  <h2 class="h6 card-title"><a href="produit.html?id=coffret" class="text-body text-decoration-none">Coffret découverte</a> <span class="badge text-bg-warning ms-1">Stock faible</span></h2>
+                  <p class="card-text small text-body-secondary">3 savons et 1 bougie.</p>
+                  <div class="mt-auto d-flex justify-content-between align-items-center">
+                    <span class="fw-bold text-primary">29,00 €</span>
+                    <button class="btn btn-sm btn-primary" data-ajouter="coffret" data-nom="Coffret découverte" data-prix="29.00">Ajouter</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col" data-cat="papeterie" data-prix="24.00">
+              <div class="card h-100 shadow-sm">
+                <div class="ratio ratio-4x3 bg-body-secondary rounded-top" role="img" aria-label="Image du produit"></div>
+                <div class="card-body d-flex flex-column">
+                  <h2 class="h6 card-title"><a href="produit.html?id=sac" class="text-body text-decoration-none">Sac en toile recyclée</a></h2>
+                  <p class="card-text small text-body-secondary">Anses renforcées.</p>
+                  <div class="mt-auto d-flex justify-content-between align-items-center">
+                    <span class="fw-bold text-primary">24,00 €</span>
+                    <button class="btn btn-sm btn-primary" data-ajouter="sac" data-nom="Sac en toile recyclée" data-prix="24.00">Ajouter</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col" data-cat="papeterie" data-prix="4.00">
+              <div class="card h-100 shadow-sm">
+                <div class="ratio ratio-4x3 bg-body-secondary rounded-top" role="img" aria-label="Image du produit"></div>
+                <div class="card-body d-flex flex-column">
+                  <h2 class="h6 card-title"><a href="produit.html?id=pochette" class="text-body text-decoration-none">Pochette cadeau</a> <span class="badge text-bg-secondary ms-1">Épuisé</span></h2>
+                  <p class="card-text small text-body-secondary">Tissu et ruban.</p>
+                  <div class="mt-auto d-flex justify-content-between align-items-center">
+                    <span class="fw-bold text-primary">4,00 €</span>
+                    <button class="btn btn-sm btn-primary" disabled>Ajouter</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <nav class="mt-4" aria-label="Pagination">
+            <ul class="pagination justify-content-center mb-0">
+              <li class="page-item disabled"><a class="page-link" href="#">Précédent</a></li>
+              <li class="page-item active" aria-current="page"><a class="page-link" href="#">1</a></li>
+              <li class="page-item"><a class="page-link" href="#">2</a></li>
+              <li class="page-item"><a class="page-link" href="#">Suivant</a></li>
+            </ul>
+          </nav>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="py-4 border-top">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <small class="text-body-secondary">Boutique tenue par Atelier Exemple, propulsée par <a href="index.html">Envolia</a>.</small>
+      <ul class="nav">
+        <li class="nav-item"><a class="nav-link px-2 text-body-secondary" href="#">Livraison et retours</a></li>
+        <li class="nav-item"><a class="nav-link px-2 text-body-secondary" href="#">Contacter le vendeur</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="envolia.js"></script>
+</body>
+</html>

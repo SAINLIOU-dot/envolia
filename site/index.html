@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Envolia — Lancez-vous, puis envolez-vous</title>
+  <meta name="description" content="Envolia : ouvrez votre vitrine, développez votre activité, et gardez la liberté de partir avec trois options de sortie.">
+
+  <!-- Bootstrap 5.3 : toute la mise en forme vient de ses classes -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Couleur de marque, branchée sur les variables de Bootstrap (partagée par toutes les pages) -->
+  <link href="envolia.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg bg-body border-bottom sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-primary fs-4" href="#">Envolia</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+              aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="#decouvrir">Découvrir</a></li>
+          <li class="nav-item"><a class="nav-link" href="#vendeur">Devenir vendeur</a></li>
+          <li class="nav-item"><a class="nav-link" href="#sorties">Sorties</a></li>
+        </ul>
+        <div class="d-flex gap-2">
+          <a href="connexion.html" class="btn btn-outline-primary">Se connecter</a>
+          <a href="inscription.html" class="btn btn-primary">Devenir vendeur</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- Hero -->
+    <header class="bg-body-tertiary">
+      <div class="container py-5">
+        <div class="row align-items-center py-lg-5 g-5">
+          <div class="col-lg-7">
+            <span class="badge text-bg-primary mb-3">SaaS tremplin pour entrepreneurs</span>
+            <h1 class="display-4 fw-bold lh-sm">Lancez votre vitrine, puis envolez-vous.</h1>
+            <p class="lead text-body-secondary mt-3">
+              Enregistrez vos marchandises, ouvrez votre boutique et développez votre activité avec
+              des outils, des conseils et, si votre projet le mérite, un financement.
+              Et quand vous voulez partir, vous partez : trois portes de sortie vous sont garanties.
+            </p>
+            <div class="d-grid gap-2 d-sm-flex mt-4">
+              <a href="#vendeur" class="btn btn-primary btn-lg px-4">Devenir vendeur</a>
+              <a href="#decouvrir" class="btn btn-outline-secondary btn-lg px-4">Découvrir les vitrines</a>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="card shadow border-0">
+              <div class="card-body p-4">
+                <h2 class="h5 card-title">Votre parcours</h2>
+                <ol class="list-group list-group-flush list-group-numbered">
+                  <li class="list-group-item">Découverte : vous parcourez les vitrines</li>
+                  <li class="list-group-item">Activation : vous devenez vendeur</li>
+                  <li class="list-group-item">Accélération : conseils et financement</li>
+                  <li class="list-group-item">Émancipation : vous choisissez votre sortie</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Découvrir : flux de cartes -->
+    <section id="decouvrir" class="py-5">
+      <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+          <div>
+            <h2 class="fw-bold mb-1">Découvrir les vitrines</h2>
+            <p class="text-body-secondary mb-0">Un clic sur une carte ouvre la boutique du vendeur.</p>
+          </div>
+          <form class="d-flex col-12 col-md-5 col-lg-4" role="search" id="form-recherche">
+            <input class="form-control me-2" type="search" id="champ-recherche" placeholder="Rechercher une boutique" aria-label="Rechercher une boutique">
+            <button class="btn btn-outline-primary" type="submit">Chercher</button>
+          </form>
+        </div>
+
+        <!-- Cartes d'exemple : à remplacer par les vraies données -->
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+
+          <div class="col">
+            <a href="vitrine.html" class="card h-100 text-decoration-none shadow-sm">
+              <div class="ratio ratio-4x3 bg-body-secondary rounded-top" role="img" aria-label="Image du produit"></div>
+              <div class="card-body">
+                <h3 class="h6 card-title text-body">Savon artisanal à la lavande</h3>
+                <p class="card-text small text-body-secondary mb-2">Atelier Exemple</p>
+                <span class="fw-bold text-primary">8,50 €</span>
+              </div>
+            </a>
+          </div>
+
+          <div class="col">
+            <a href="vitrine.html" class="card h-100 text-decoration-none shadow-sm">
+              <div class="ratio ratio-4x3 bg-body-secondary rounded-top" role="img" aria-label="Image du produit"></div>
+              <div class="card-body">
+                <h3 class="h6 card-title text-body">Sac en toile recyclée</h3>
+                <p class="card-text small text-body-secondary mb-2">Maison Exemple</p>
+                <span class="fw-bold text-primary">24,00 €</span>
+              </div>
+            </a>
+          </div>
+
+          <div class="col">
+            <a href="vitrine.html" class="card h-100 text-decoration-none shadow-sm">
+              <div class="ratio ratio-4x3 bg-body-secondary rounded-top" role="img" aria-label="Image du produit"></div>
+              <div class="card-body">
+                <h3 class="h6 card-title text-body">Bougie parfumée</h3>
+                <p class="card-text small text-body-secondary mb-2">Cire &amp; Co (exemple)</p>
+                <span class="fw-bold text-primary">15,00 €</span>
+              </div>
+            </a>
+          </div>
+
+          <div class="col">
+            <a href="vitrine.html" class="card h-100 text-decoration-none shadow-sm">
+              <div class="ratio ratio-4x3 bg-body-secondary rounded-top" role="img" aria-label="Image du produit"></div>
+              <div class="card-body">
+                <h3 class="h6 card-title text-body">Carnet en papier recyclé</h3>
+                <p class="card-text small text-body-secondary mb-2">Papeterie Exemple</p>
+                <span class="fw-bold text-primary">6,90 €</span>
+              </div>
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Devenir vendeur -->
+    <section id="vendeur" class="py-5 bg-body-tertiary">
+      <div class="container">
+        <div class="col-lg-8 mx-auto text-center mb-5">
+          <h2 class="fw-bold">Devenez vendeur en un clic</h2>
+          <p class="text-body-secondary">Votre compte client évolue : vous gardez tout, et vous débloquez les outils d'un vrai commerçant.</p>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+              <div class="card-body p-4">
+                <span class="badge rounded-pill text-bg-primary mb-3">1</span>
+                <h3 class="h5">Enregistrez vos marchandises</h3>
+                <p class="text-body-secondary mb-0">Catalogue, variantes et stocks, au même endroit.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+              <div class="card-body p-4">
+                <span class="badge rounded-pill text-bg-primary mb-3">2</span>
+                <h3 class="h5">Personnalisez votre vitrine</h3>
+                <p class="text-body-secondary mb-0">Choisissez un design prêt à l'emploi et adaptez-le à votre image.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+              <div class="card-body p-4">
+                <span class="badge rounded-pill text-bg-primary mb-3">3</span>
+                <h3 class="h5">Pilotez votre croissance</h3>
+                <p class="text-body-secondary mb-0">Statistiques de ventes, conseils et gestion de votre site web.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="text-center mt-5">
+          <a href="inscription.html" class="btn btn-primary btn-lg px-5">Créer ma vitrine</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Les trois sorties -->
+    <section id="sorties" class="py-5">
+      <div class="container">
+        <div class="col-lg-8 mx-auto text-center mb-5">
+          <h2 class="fw-bold">Jamais enfermé : trois portes de sortie</h2>
+          <p class="text-body-secondary">Quand votre activité est prête, vous choisissez comment prendre votre envol.</p>
+        </div>
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <div class="card h-100 border-primary">
+              <div class="card-header bg-primary text-white fw-semibold">1. Indépendance totale</div>
+              <div class="card-body">
+                <p class="card-text">Votre boutique devient une page web autonome, sur votre propre nom de domaine. Vous gardez le contrôle de votre image, de vos données et de votre trafic.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card h-100">
+              <div class="card-header fw-semibold">2. Double présence</div>
+              <div class="card-body">
+                <p class="card-text">Vous gardez votre vitrine sur Envolia et déployez un clone sur votre propre domaine. Vous bénéficiez de notre audience pendant que vous construisez votre marque.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card h-100">
+              <div class="card-header fw-semibold">3. Migration externe</div>
+              <div class="card-body">
+                <p class="card-text">Vos données (catalogue, clients) sont transférées vers un serveur ou un site partenaire, sans repartir de zéro, puis votre compte est fermé.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="py-5 bg-body-tertiary">
+      <div class="container col-lg-8">
+        <h2 class="fw-bold text-center mb-4">Questions fréquentes</h2>
+        <div class="accordion" id="faq">
+          <div class="accordion-item">
+            <h3 class="accordion-header">
+              <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#q1" aria-expanded="true" aria-controls="q1">
+                Dois-je être vendeur pour utiliser Envolia ?
+              </button>
+            </h3>
+            <div id="q1" class="accordion-collapse collapse show" data-bs-parent="#faq">
+              <div class="accordion-body">Non. Tout le monde commence avec un compte simple de client. Le statut de vendeur s'active quand vous le décidez.</div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q2" aria-expanded="false" aria-controls="q2">
+                Envolia peut-elle investir dans mon activité ?
+              </button>
+            </h3>
+            <div id="q2" class="accordion-collapse collapse" data-bs-parent="#faq">
+              <div class="accordion-body">Pour les vendeurs au fort potentiel, oui : financement et accompagnement, avec la possibilité de racheter la part d'Envolia plus tard. Les conditions seront précisées au lancement de cette fonction.</div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q3" aria-expanded="false" aria-controls="q3">
+                Puis-je récupérer mes données si je pars ?
+              </button>
+            </h3>
+            <div id="q3" class="accordion-collapse collapse" data-bs-parent="#faq">
+              <div class="accordion-body">Oui. Votre catalogue, vos clients et votre design restent exportables, quelle que soit l'option de sortie choisie.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pied de page -->
+  <footer class="py-4 border-top">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span class="fw-bold text-primary">Envolia</span>
+      <ul class="nav">
+        <li class="nav-item"><a class="nav-link px-2 text-body-secondary" href="#">Mentions légales</a></li>
+        <li class="nav-item"><a class="nav-link px-2 text-body-secondary" href="#">Confidentialité</a></li>
+        <li class="nav-item"><a class="nav-link px-2 text-body-secondary" href="#">Contact</a></li>
+      </ul>
+      <small class="text-body-secondary">© 2026 Envolia</small>
+    </div>
+  </footer>
+
+  <!-- JavaScript de Bootstrap : menu mobile et accordéon -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="envolia.js"></script>
+</body>
+</html>
