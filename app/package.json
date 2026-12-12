@@ -32,7 +32,8 @@
     "db:seed": "node prisma/seed.mjs",
     "test:isolation": "tsx --test tests/isolation.test.mts",
     "test:commandes": "tsx --test tests/commandes.test.mts",
-    "test": "tsx --test tests/isolation.test.mts tests/commandes.test.mts"
+    "test": "tsx --test tests/isolation.test.mts tests/commandes.test.mts tests/sprint4.test.mts",
+    "test:sprint4": "tsx --test tests/sprint4.test.mts"
   },
   "version": "0.1.0"
 }
