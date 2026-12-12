@@ -67,6 +67,9 @@ export default async function Dashboard() {
                   <Link href="/dashboard/commandes" className="btn btn-outline-primary">
                     Commandes reçues
                   </Link>
+                  <Link href="/dashboard/codes-promo" className="btn btn-outline-primary">
+                    Codes promo
+                  </Link>
                   <Link href="/dashboard/messages" className="btn btn-outline-primary">
                     Messages
                     {messagesNonLus > 0 && (
