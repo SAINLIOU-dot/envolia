@@ -23,6 +23,9 @@ enum Role {
 enum OrderSource {
   MARKETPLACE
   DOMAINE
+  // Client amené par le vendeur lui-même (lien de partage, QR code) :
+  // commission directe éventuellement réduite, comme Faire Direct.
+  DIRECT
 }
 
 enum ExitOption {
@@ -101,6 +104,13 @@ model Product {
   categorie   String?
   photos      String[]
   publie      Boolean          @default(false)
+  // Variantes (taille, couleur…) : typeVariante libelle le choix proposé
+  // (« Taille ») ; sans variante, le produit se vend tel quel.
+  typeVariante String?
+  // Personnalisation à la commande (gravure, prénom…) : texte du client
+  // porté du panier à la commande, libellé défini par le vendeur.
+  personnalisable        Boolean @default(false)
+  libellePersonnalisation String?
   variants    ProductVariant[]
   orderItems  OrderItem[]
   favorites   Favorite[]
@@ -114,10 +124,17 @@ model Product {
 model ProductVariant {
   id        String  @id @default(cuid())
   productId String
-  product   Product @relation(fields: [productId], references: [id])
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   nom       String
+  // Prix de la variante = prix du produit + prixDiffCents (peut être
+  // négatif, jamais sous 1 centime au total). prixCents est un miroir
+  // historique du prix absolu, tenu à jour à l'enregistrement.
+  prixDiffCents Int @default(0)
   prixCents Int
+  // Stock par variante : dès qu'un produit a des variantes, c'est ce
+  // stock qui fait foi ; Product.stock en est la somme (miroir).
   stock     Int     @default(0)
+  orderItems OrderItem[]
 }
 
 model Order {
@@ -138,6 +155,9 @@ model Order {
   commissionCents Int         @default(0)
   statut          String      @default("en_attente")
   source          OrderSource @default(MARKETPLACE)
+  // Détail de la source : « partage » (lien/QR du vendeur) ou le nom
+  // d'hôte du domaine propre ayant servi la commande.
+  sourceDetail    String?
   stripePaymentId String?
   stripeSessionId String?     @unique
   // simulation (sans clés Stripe) | stripe
@@ -155,8 +175,15 @@ model OrderItem {
   order      Order   @relation(fields: [orderId], references: [id])
   productId  String
   product    Product @relation(fields: [productId], references: [id])
+  // Variante choisie : lien conservé si elle existe encore (SetNull à la
+  // suppression), nom figé pour l'historique dans tous les cas.
+  variantId  String?
+  variant    ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  varianteNom String?
+  // Texte de personnalisation saisi par le client (gravure, prénom…).
+  personnalisation String?
   nom        String // copie figée au moment de l'achat
-  prixCents  Int
+  prixCents  Int // prix unitaire figé, différentiel de variante inclus
   quantite   Int
 }
 
@@ -170,12 +197,21 @@ model Favorite {
 }
 
 model Domain {
-  // Sorties 1 et 2 (Phase 3)
+  // Domaine propre du vendeur (duplicata, préparation code) : le vendeur
+  // enregistre son domaine et reçoit les instructions DNS ; l'activation
+  // (statut « actif » + verifie) reste une étape manuelle côté Vercel
+  // tant que les domaines ne sont pas branchés pour de vrai.
   id       String  @id @default(cuid())
   shopId   String
   shop     Shop    @relation(fields: [shopId], references: [id])
   hostname String  @unique // www.mon-atelier.fr
   verifie  Boolean @default(false)
+  // en_attente (DNS à brancher) | actif (sert la vitrine) 
+  statut   String  @default("en_attente")
+  // Jeton à publier en TXT _envolia.<domaine> pour prouver la propriété.
+  tokenVerification String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 }
 
 model RbfContract {
