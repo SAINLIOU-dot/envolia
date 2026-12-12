@@ -10,7 +10,7 @@ import {
   type DonneesProduit,
 } from "./catalogue";
 import { prisma } from "./prisma";
-import { blocsSchema, produitSchema, themeSchema } from "./validation";
+import { blocsSchema, produitSchema, themeSchema, variantesSchema } from "./validation";
 import type { EtatFormulaire } from "./actions";
 
 /**
@@ -38,8 +38,12 @@ function erreursZod(error: import("zod").ZodError): EtatFormulaire {
   return { erreur: "Vérifiez les champs du formulaire.", erreursChamps };
 }
 
-function lireProduit(formData: FormData) {
-  return produitSchema.safeParse({
+type ProduitLu =
+  | { succes: true; donnees: DonneesProduit }
+  | { succes: false; etat: EtatFormulaire };
+
+function lireProduit(formData: FormData): ProduitLu {
+  const parsed = produitSchema.safeParse({
     nom: formData.get("nom"),
     description: formData.get("description") ?? "",
     prix: formData.get("prix"),
@@ -47,26 +51,80 @@ function lireProduit(formData: FormData) {
     categorie: formData.get("categorie") ?? "",
     photoUrl: formData.get("photoUrl") ?? "",
     publie: formData.get("publie") === "on",
+    typeVariante: formData.get("typeVariante") ?? "",
+    personnalisable: formData.get("personnalisable") === "on",
+    libellePersonnalisation: formData.get("libellePersonnalisation") ?? "",
   });
-}
+  if (!parsed.success) return { succes: false, etat: erreursZod(parsed.error) };
+  const d = parsed.data;
 
-function versDonnees(d: {
-  nom: string;
-  description: string;
-  prix: number;
-  stock: number;
-  categorie: string;
-  photoUrl: string;
-  publie: boolean;
-}): DonneesProduit {
+  // Variantes : lignes du formulaire envoyées en JSON, revalidées ici.
+  let variantesBrutes: unknown = [];
+  try {
+    variantesBrutes = JSON.parse(String(formData.get("variantes") ?? "[]"));
+  } catch {
+    return { succes: false, etat: { erreur: "Variantes illisibles, réessayez." } };
+  }
+  const variantes = variantesSchema.safeParse(variantesBrutes);
+  if (!variantes.success) {
+    return {
+      succes: false,
+      etat: {
+        erreur: variantes.error.issues[0]?.message ?? "Vérifiez les variantes.",
+        erreursChamps: { variantes: variantes.error.issues[0]?.message ?? "" },
+      },
+    };
+  }
+  for (const v of variantes.data) {
+    if (d.prix + v.prixDiff < 1) {
+      return {
+        succes: false,
+        etat: {
+          erreur: `La variante « ${v.nom} » arriverait à un prix nul ou négatif : réduisez le différentiel.`,
+          erreursChamps: { variantes: "Prix de variante invalide." },
+        },
+      };
+    }
+  }
+  if (variantes.data.length > 0 && !d.typeVariante) {
+    return {
+      succes: false,
+      etat: {
+        erreur: "Indiquez ce que le client choisit (ex. Taille, Couleur).",
+        erreursChamps: { typeVariante: "Type de variante requis." },
+      },
+    };
+  }
+  if (d.personnalisable && !d.libellePersonnalisation) {
+    return {
+      succes: false,
+      etat: {
+        erreur: "Indiquez ce que le client doit saisir (ex. Prénom à graver).",
+        erreursChamps: { libellePersonnalisation: "Libellé requis." },
+      },
+    };
+  }
+
   return {
-    nom: d.nom,
-    description: d.description || null,
-    prixCents: d.prix,
-    stock: d.stock,
-    categorie: d.categorie || null,
-    photos: d.photoUrl ? [d.photoUrl] : [],
-    publie: d.publie,
+    succes: true,
+    donnees: {
+      nom: d.nom,
+      description: d.description || null,
+      prixCents: d.prix,
+      stock: d.stock,
+      categorie: d.categorie || null,
+      photos: d.photoUrl ? [d.photoUrl] : [],
+      publie: d.publie,
+      typeVariante: variantes.data.length > 0 ? d.typeVariante : null,
+      personnalisable: d.personnalisable,
+      libellePersonnalisation: d.personnalisable ? d.libellePersonnalisation : null,
+      variantes: variantes.data.map((v) => ({
+        id: v.id,
+        nom: v.nom,
+        prixDiffCents: v.prixDiff,
+        stock: v.stock,
+      })),
+    },
   };
 }
 
@@ -81,9 +139,9 @@ export async function ajouterProduit(
   formData: FormData,
 ): Promise<EtatFormulaire> {
   const { shop } = await boutiqueDuVendeur();
-  const parsed = lireProduit(formData);
-  if (!parsed.success) return erreursZod(parsed.error);
-  await creerProduit(shop.id, versDonnees(parsed.data));
+  const lu = lireProduit(formData);
+  if (!lu.succes) return lu.etat;
+  await creerProduit(shop.id, lu.donnees);
   revalider(shop.slug);
   redirect("/dashboard/produits");
 }
@@ -94,10 +152,10 @@ export async function editerProduit(
   formData: FormData,
 ): Promise<EtatFormulaire> {
   const { shop } = await boutiqueDuVendeur();
-  const parsed = lireProduit(formData);
-  if (!parsed.success) return erreursZod(parsed.error);
+  const lu = lireProduit(formData);
+  if (!lu.succes) return lu.etat;
   // Filtré par shopId : produit d'un autre vendeur -> introuvable (404).
-  const modifie = await modifierProduit(shop.id, produitId, versDonnees(parsed.data));
+  const modifie = await modifierProduit(shop.id, produitId, lu.donnees);
   if (!modifie) notFound();
   revalider(shop.slug);
   redirect("/dashboard/produits");

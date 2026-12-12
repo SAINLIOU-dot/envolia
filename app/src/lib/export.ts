@@ -26,7 +26,7 @@ export async function donneesExport(shopId: string) {
     },
   });
   if (!shop) return null;
-  const [produits, commandes, codesPromo] = await Promise.all([
+  const [produits, commandes, codesPromo, domaines] = await Promise.all([
     prisma.product.findMany({
       where: { shopId },
       include: { variants: true },
@@ -44,6 +44,11 @@ export async function donneesExport(shopId: string) {
       where: { shopId },
       orderBy: { createdAt: "asc" },
     }),
+    prisma.domain.findMany({
+      where: { shopId },
+      select: { hostname: true, statut: true, verifie: true, createdAt: true },
+      orderBy: { createdAt: "asc" },
+    }),
   ]);
   return {
     exporteLe: new Date().toISOString(),
@@ -51,6 +56,7 @@ export async function donneesExport(shopId: string) {
     produits,
     commandes,
     codesPromo,
+    domaines,
   };
 }
 
@@ -73,7 +79,7 @@ type Export = NonNullable<Awaited<ReturnType<typeof donneesExport>>>;
 
 export function produitsCsv(donnees: Export): string {
   return lignesCsv(
-    ["id", "nom", "description", "prix_euros", "stock", "categorie", "photos", "publie", "cree_le", "modifie_le"],
+    ["id", "nom", "description", "prix_euros", "stock", "categorie", "photos", "publie", "type_variante", "variantes", "personnalisable", "libelle_personnalisation", "cree_le", "modifie_le"],
     donnees.produits.map((p) => [
       p.id,
       p.nom,
@@ -83,6 +89,15 @@ export function produitsCsv(donnees: Export): string {
       p.categorie ?? "",
       p.photos.join(" "),
       p.publie ? "oui" : "non",
+      p.typeVariante ?? "",
+      p.variants
+        .map(
+          (v) =>
+            `${v.nom} (${v.prixDiffCents >= 0 ? "+" : ""}${(v.prixDiffCents / 100).toFixed(2).replace(".", ",")} €, stock ${v.stock})`,
+        )
+        .join(" | "),
+      p.personnalisable ? "oui" : "non",
+      p.libellePersonnalisation ?? "",
       p.createdAt.toISOString(),
       p.updatedAt.toISOString(),
     ]),
@@ -98,10 +113,13 @@ export function commandesCsv(donnees: Export): string {
         c.createdAt.toISOString(),
         c.statut,
         c.source,
+        c.sourceDetail ?? "",
         c.modePaiement,
         [c.client.prenom, c.client.nom].filter(Boolean).join(" "),
         c.client.email,
         i.nom,
+        i.varianteNom ?? "",
+        i.personnalisation ?? "",
         i.quantite,
         (i.prixCents / 100).toFixed(2).replace(".", ","),
         ((i.prixCents * i.quantite) / 100).toFixed(2).replace(".", ","),
@@ -117,8 +135,8 @@ export function commandesCsv(donnees: Export): string {
   }
   return lignesCsv(
     [
-      "numero", "date", "statut", "source", "mode_paiement", "client", "email_client",
-      "produit", "quantite", "prix_unitaire_euros", "total_ligne_euros",
+      "numero", "date", "statut", "source", "source_detail", "mode_paiement", "client", "email_client",
+      "produit", "variante", "personnalisation", "quantite", "prix_unitaire_euros", "total_ligne_euros",
       "remise_euros", "code_promo", "frais_port_euros",
       "total_commande_euros", "commission_envolia_euros",
       "transporteur", "numero_suivi",

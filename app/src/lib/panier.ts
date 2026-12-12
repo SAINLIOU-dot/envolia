@@ -53,17 +53,36 @@ export async function panierDetaille() {
   if (!shop) return null;
   const produits = await prisma.product.findMany({
     where: { id: { in: panier.lignes.map((l) => l.produitId) }, shopId: shop.id },
+    include: { variants: true },
   });
   const parId = new Map(produits.map((p) => [p.id, p]));
+  // Demande agrégée par variante/produit pour la disponibilité affichée.
+  const demande = new Map<string, number>();
+  for (const l of panier.lignes) {
+    const cle = l.varianteId ?? l.produitId;
+    demande.set(cle, (demande.get(cle) ?? 0) + l.quantite);
+  }
   const lignes = panier.lignes
     .filter((l) => parId.has(l.produitId))
     .map((l) => {
       const produit = parId.get(l.produitId)!;
+      const variante =
+        produit.variants.find((v) => v.id === l.varianteId) ?? null;
+      const prixUnitaireCents = produit.prixCents + (variante?.prixDiffCents ?? 0);
+      const stockDispo = variante ? variante.stock : produit.stock;
+      const cle = l.varianteId ?? l.produitId;
       return {
         produit,
+        variante,
+        personnalisation: l.personnalisation ?? null,
         quantite: l.quantite,
-        sousTotalCents: produit.prixCents * l.quantite,
-        disponible: produit.publie && produit.stock >= l.quantite,
+        prixUnitaireCents,
+        stockDispo,
+        sousTotalCents: prixUnitaireCents * l.quantite,
+        disponible:
+          produit.publie &&
+          (produit.variants.length === 0 || variante !== null) &&
+          stockDispo >= (demande.get(cle) ?? l.quantite),
       };
     });
   const sousTotalCents = lignes.reduce((s, l) => s + l.sousTotalCents, 0);

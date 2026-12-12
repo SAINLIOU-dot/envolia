@@ -8,6 +8,14 @@ import { prisma } from "./prisma";
  * donc ni lisible en édition, ni modifiable, ni supprimable.
  */
 
+export type DonneesVariante = {
+  id?: string;
+  nom: string;
+  /** Différentiel par rapport au prix du produit, en centimes (signé). */
+  prixDiffCents: number;
+  stock: number;
+};
+
 export type DonneesProduit = {
   nom: string;
   description: string | null;
@@ -16,36 +24,116 @@ export type DonneesProduit = {
   categorie: string | null;
   photos: string[];
   publie: boolean;
+  typeVariante?: string | null;
+  personnalisable?: boolean;
+  libellePersonnalisation?: string | null;
+  variantes?: DonneesVariante[];
 };
+
+/**
+ * Stock produit cohérent : dès qu'il y a des variantes, Product.stock est
+ * la somme des stocks de variantes (miroir d'affichage) ; le stock qui
+ * fait foi à la commande est celui de la variante.
+ */
+function stockCoherent(data: DonneesProduit): number {
+  const variantes = data.variantes ?? [];
+  return variantes.length > 0
+    ? variantes.reduce((somme, v) => somme + v.stock, 0)
+    : data.stock;
+}
+
+function champsProduit(data: DonneesProduit) {
+  const { variantes: _variantes, ...champs } = data;
+  return {
+    ...champs,
+    typeVariante: data.typeVariante ?? null,
+    personnalisable: data.personnalisable ?? false,
+    libellePersonnalisation: data.libellePersonnalisation ?? null,
+    stock: stockCoherent(data),
+  };
+}
 
 export function listerProduitsVendeur(shopId: string) {
   return prisma.product.findMany({
     where: { shopId },
+    include: { variants: true },
     orderBy: { createdAt: "desc" },
   });
 }
 
 /** Produit du vendeur uniquement ; null si autre boutique ou inexistant. */
 export function obtenirProduitVendeur(shopId: string, produitId: string) {
-  return prisma.product.findFirst({ where: { id: produitId, shopId } });
+  return prisma.product.findFirst({
+    where: { id: produitId, shopId },
+    include: { variants: true },
+  });
 }
 
 export function creerProduit(shopId: string, data: DonneesProduit) {
-  return prisma.product.create({ data: { ...data, shopId } });
+  return prisma.product.create({
+    data: {
+      ...champsProduit(data),
+      shopId,
+      variants: {
+        create: (data.variantes ?? []).map((v) => ({
+          nom: v.nom,
+          prixDiffCents: v.prixDiffCents,
+          prixCents: data.prixCents + v.prixDiffCents,
+          stock: v.stock,
+        })),
+      },
+    },
+    include: { variants: true },
+  });
 }
 
-/** Retourne le produit modifié, ou null si ce n'est pas le sien. */
+/**
+ * Retourne le produit modifié, ou null si ce n'est pas le sien.
+ * Variantes synchronisées par id : existantes mises à jour (les paniers
+ * en cours restent valides), nouvelles créées, retirées supprimées
+ * (l'historique de commande garde le nom figé, variantId passe à null).
+ */
 export async function modifierProduit(
   shopId: string,
   produitId: string,
   data: DonneesProduit,
 ) {
-  const { count } = await prisma.product.updateMany({
-    where: { id: produitId, shopId },
-    data,
+  return prisma.$transaction(async (tx) => {
+    const { count } = await tx.product.updateMany({
+      where: { id: produitId, shopId },
+      data: champsProduit(data),
+    });
+    if (count === 0) return null;
+    const existantes = await tx.productVariant.findMany({
+      where: { productId: produitId },
+      select: { id: true },
+    });
+    const idsGardes = new Set<string>();
+    for (const v of data.variantes ?? []) {
+      const champs = {
+        nom: v.nom,
+        prixDiffCents: v.prixDiffCents,
+        prixCents: data.prixCents + v.prixDiffCents,
+        stock: v.stock,
+      };
+      if (v.id && existantes.some((e) => e.id === v.id)) {
+        await tx.productVariant.update({ where: { id: v.id }, data: champs });
+        idsGardes.add(v.id);
+      } else {
+        const creee = await tx.productVariant.create({
+          data: { ...champs, productId: produitId },
+        });
+        idsGardes.add(creee.id);
+      }
+    }
+    await tx.productVariant.deleteMany({
+      where: { productId: produitId, id: { notIn: [...idsGardes] } },
+    });
+    return tx.product.findFirst({
+      where: { id: produitId, shopId },
+      include: { variants: true },
+    });
   });
-  if (count === 0) return null;
-  return obtenirProduitVendeur(shopId, produitId);
 }
 
 /** Retourne true si supprimé, false si ce n'est pas le sien. */
@@ -72,6 +160,7 @@ export function produitsPubliesBoutique(
       publie: true,
       ...(options.categorie ? { categorie: options.categorie } : {}),
     },
+    include: { variants: { select: { id: true } } },
     orderBy:
       options.tri === "prix-croissant"
         ? { prixCents: "asc" }
@@ -95,7 +184,7 @@ export async function categoriesBoutique(shopId: string): Promise<string[]> {
 export function produitPublic(slug: string, produitId: string) {
   return prisma.product.findFirst({
     where: { id: produitId, publie: true, shop: { slug } },
-    include: { shop: true },
+    include: { shop: true, variants: true },
   });
 }
 
@@ -115,7 +204,10 @@ export function produitsMarketplace(recherche?: string) {
           }
         : {}),
     },
-    include: { shop: { select: { nom: true, slug: true, siret: true, siretVerifie: true } } },
+    include: {
+      shop: { select: { nom: true, slug: true, siret: true, siretVerifie: true } },
+      variants: { select: { id: true } },
+    },
     orderBy: { createdAt: "desc" },
     take: 48,
   });

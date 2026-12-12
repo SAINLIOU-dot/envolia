@@ -15,19 +15,57 @@ import {
  * un transfert par vendeur). La source (marketplace/domaine) est tracée.
  */
 
-export type LignePanier = { produitId: string; quantite: number };
+/**
+ * Une ligne de panier : produit, variante choisie (obligatoire si le
+ * produit a des variantes) et texte de personnalisation éventuel.
+ * Deux lignes du même produit avec variante ou personnalisation
+ * différentes sont deux lignes distinctes.
+ */
+export type LignePanier = {
+  produitId: string;
+  varianteId?: string | null;
+  personnalisation?: string | null;
+  quantite: number;
+};
+
+export type SourceCommande = "MARKETPLACE" | "DOMAINE" | "DIRECT";
 
 /**
  * Taux de commission Envolia, en pourcentage (ex. 10 = 10 %).
  * NON DÉCIDÉ par le porteur : lu depuis COMMISSION_PCT, 0 par défaut.
  * Aucun taux n'est codé en dur.
  */
-export function tauxCommissionPct(env: NodeJS.ProcessEnv = process.env): number {
-  const brut = env.COMMISSION_PCT?.trim();
-  if (!brut) return 0;
-  const pct = Number(brut.replace(",", "."));
-  if (!Number.isFinite(pct) || pct < 0 || pct > 100) return 0;
+function lirePct(brut: string | undefined): number | null {
+  if (!brut?.trim()) return null;
+  const pct = Number(brut.trim().replace(",", "."));
+  if (!Number.isFinite(pct) || pct < 0 || pct > 100) return null;
   return pct;
+}
+
+export function tauxCommissionPct(env: NodeJS.ProcessEnv = process.env): number {
+  return lirePct(env.COMMISSION_PCT) ?? 0;
+}
+
+/**
+ * Taux de commission « direct » (domaine propre du vendeur ou client amené
+ * par son lien de partage/QR) : COMMISSION_DIRECT_PCT si renseignée,
+ * sinon repli sur le taux marketplace. Modèle Faire Direct : la
+ * plateforme ne prend pas (ou prend moins) quand elle n'a pas amené le
+ * client. Aucune valeur codée en dur : 0 par défaut tant que le porteur
+ * n'a pas décidé des taux.
+ */
+export function tauxCommissionDirectPct(env: NodeJS.ProcessEnv = process.env): number {
+  return lirePct(env.COMMISSION_DIRECT_PCT) ?? tauxCommissionPct(env);
+}
+
+/** Taux applicable selon la source tracée de la commande. */
+export function tauxCommissionPourSource(
+  source: SourceCommande,
+  env: NodeJS.ProcessEnv = process.env,
+): number {
+  return source === "MARKETPLACE"
+    ? tauxCommissionPct(env)
+    : tauxCommissionDirectPct(env);
 }
 
 export function calculerCommission(totalCents: number, pct: number): number {
@@ -39,7 +77,15 @@ export class ErreurCommande extends Error {}
 
 type ClientDb = Pick<typeof prisma, "product" | "shop" | "promoCode" | "order">;
 
-/** Produits du panier relus en base : publiés, de cette boutique, stock OK. */
+/**
+ * Produits du panier relus en base : publiés, de cette boutique, variante
+ * valide et stock suffisant. Modèle de stock : dès qu'un produit a des
+ * variantes, le stock de la variante fait foi (Product.stock en est la
+ * somme miroir) ; sans variante, c'est le stock du produit. Les quantités
+ * sont agrégées par variante/produit avant contrôle (plusieurs lignes de
+ * personnalisation différentes peuvent viser la même variante).
+ * Prix unitaire = prix du produit + différentiel de la variante.
+ */
 export async function verifierPanier(
   shopId: string,
   lignes: LignePanier[],
@@ -48,19 +94,62 @@ export async function verifierPanier(
   if (lignes.length === 0) throw new ErreurCommande("Votre panier est vide.");
   const produits = await db.product.findMany({
     where: { id: { in: lignes.map((l) => l.produitId) }, shopId, publie: true },
+    include: { variants: true },
   });
   const parId = new Map(produits.map((p) => [p.id, p]));
+  const demandeParVariante = new Map<string, number>();
+  const demandeParProduit = new Map<string, number>();
   let totalCents = 0;
   const details = lignes.map((l) => {
     const p = parId.get(l.produitId);
     if (!p) throw new ErreurCommande("Un produit du panier n'est plus disponible.");
     if (!Number.isInteger(l.quantite) || l.quantite < 1)
       throw new ErreurCommande("Quantité invalide.");
-    if (p.stock < l.quantite)
-      throw new ErreurCommande(`Stock insuffisant pour « ${p.nom} » (${p.stock} restant(s)).`);
-    totalCents += p.prixCents * l.quantite;
-    return { produit: p, quantite: l.quantite };
+    let variante = null;
+    if (p.variants.length > 0) {
+      variante = p.variants.find((v) => v.id === l.varianteId) ?? null;
+      if (!variante)
+        throw new ErreurCommande(
+          `Choisissez ${p.typeVariante ? `une option (${p.typeVariante.toLowerCase()})` : "une variante"} pour « ${p.nom} ».`,
+        );
+      demandeParVariante.set(
+        variante.id,
+        (demandeParVariante.get(variante.id) ?? 0) + l.quantite,
+      );
+    } else {
+      demandeParProduit.set(p.id, (demandeParProduit.get(p.id) ?? 0) + l.quantite);
+    }
+    let personnalisation: string | null = null;
+    if (p.personnalisable) {
+      personnalisation = (l.personnalisation ?? "").trim();
+      if (!personnalisation)
+        throw new ErreurCommande(
+          `Indiquez ${p.libellePersonnalisation ? `« ${p.libellePersonnalisation} »` : "la personnalisation"} pour « ${p.nom} ».`,
+        );
+      if (personnalisation.length > 100)
+        throw new ErreurCommande("Personnalisation : 100 caractères maximum.");
+    }
+    const prixUnitaireCents = p.prixCents + (variante?.prixDiffCents ?? 0);
+    if (prixUnitaireCents < 1)
+      throw new ErreurCommande(`Prix invalide pour « ${p.nom} ».`);
+    totalCents += prixUnitaireCents * l.quantite;
+    return { produit: p, variante, personnalisation, prixUnitaireCents, quantite: l.quantite };
   });
+  for (const d of details) {
+    if (d.variante) {
+      const demande = demandeParVariante.get(d.variante.id) ?? 0;
+      if (d.variante.stock < demande)
+        throw new ErreurCommande(
+          `Stock insuffisant pour « ${d.produit.nom} » (${d.variante.nom}) : ${d.variante.stock} restant(s).`,
+        );
+    } else {
+      const demande = demandeParProduit.get(d.produit.id) ?? 0;
+      if (d.produit.stock < demande)
+        throw new ErreurCommande(
+          `Stock insuffisant pour « ${d.produit.nom} » (${d.produit.stock} restant(s)).`,
+        );
+    }
+  }
   return { details, totalCents };
 }
 
@@ -88,12 +177,16 @@ export async function creerCommande(params: {
   clientId: string;
   shopId: string;
   lignes: LignePanier[];
-  source?: "MARKETPLACE" | "DOMAINE";
+  source?: SourceCommande;
+  sourceDetail?: string | null;
   modePaiement: "simulation" | "stripe";
   commissionPct?: number;
   codePromo?: string | null;
 }) {
-  const pct = params.commissionPct ?? tauxCommissionPct();
+  // Commission différenciée par source : marketplace vs direct
+  // (domaine propre / partage vendeur), taux lus dans l'environnement.
+  const pct =
+    params.commissionPct ?? tauxCommissionPourSource(params.source ?? "MARKETPLACE");
   const code = params.codePromo ? normaliserCodePromo(params.codePromo) : null;
   return prisma.$transaction(
     async (tx) => {
@@ -131,12 +224,20 @@ export async function creerCommande(params: {
           commissionCents: calculerCommission(totaux.produitsNetsCents, pct),
           statut: "en_attente",
           source: params.source ?? "MARKETPLACE",
+          sourceDetail: params.sourceDetail ?? null,
           modePaiement: params.modePaiement,
           items: {
             create: details.map((d) => ({
               productId: d.produit.id,
+              variantId: d.variante?.id ?? null,
+              varianteNom: d.variante
+                ? d.produit.typeVariante
+                  ? `${d.produit.typeVariante} : ${d.variante.nom}`
+                  : d.variante.nom
+                : null,
+              personnalisation: d.personnalisation,
               nom: d.produit.nom,
-              prixCents: d.produit.prixCents,
+              prixCents: d.prixUnitaireCents,
               quantite: d.quantite,
             })),
           },
@@ -170,6 +271,19 @@ export async function confirmerCommande(
       throw new ErreurCommande(`Commande ${order.statut} : confirmation impossible.`);
     }
     for (const item of order.items) {
+      // Variante : son stock fait foi ; le stock produit (somme miroir)
+      // est décrémenté aussi pour rester cohérent partout.
+      if (item.variantId) {
+        const { count } = await tx.productVariant.updateMany({
+          where: { id: item.variantId, stock: { gte: item.quantite } },
+          data: { stock: { decrement: item.quantite } },
+        });
+        if (count === 0) {
+          throw new ErreurCommande(
+            `Stock insuffisant pour « ${item.nom} »${item.varianteNom ? ` (${item.varianteNom})` : ""}.`,
+          );
+        }
+      }
       const { count } = await tx.product.updateMany({
         where: { id: item.productId, stock: { gte: item.quantite } },
         data: { stock: { decrement: item.quantite } },
@@ -220,7 +334,8 @@ export async function commandeSimulee(params: {
   clientId: string;
   shopId: string;
   lignes: LignePanier[];
-  source?: "MARKETPLACE" | "DOMAINE";
+  source?: SourceCommande;
+  sourceDetail?: string | null;
   commissionPct?: number;
   codePromo?: string | null;
 }) {

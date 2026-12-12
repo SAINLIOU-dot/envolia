@@ -105,6 +105,61 @@ export const produitSchema = z.object({
     .default("")
     .refine(imageValide, MESSAGE_IMAGE_INVALIDE),
   publie: z.boolean().default(false),
+  typeVariante: z.string().trim().max(40).optional().default(""),
+  personnalisable: z.boolean().default(false),
+  libellePersonnalisation: z.string().trim().max(80).optional().default(""),
+});
+
+/**
+ * Variantes du produit, envoyées en JSON par le formulaire :
+ * [{ id?, nom, prixDiff (euros signés, ex. "2,00" ou "-1,50"), stock }].
+ * Le prix final (produit + différentiel) est contrôlé dans l'action,
+ * qui connaît le prix de base.
+ */
+export const variantesSchema = z
+  .array(
+    z.object({
+      id: z.string().max(40).optional(),
+      nom: z.string().trim().min(1, "Nom de variante requis.").max(60),
+      prixDiff: z
+        .string()
+        .trim()
+        .optional()
+        .default("")
+        .transform((v) => v.replace(/\s/g, "").replace(",", "."))
+        .pipe(
+          z
+            .string()
+            .regex(/^-?\d+(\.\d{1,2})?$/, "Différentiel invalide, ex. 2,00 ou -1,50.")
+            .or(z.literal(""))
+            .transform((v) => (v === "" ? 0 : Math.round(parseFloat(v) * 100))),
+        )
+        .pipe(z.number().int().min(-10_000_000).max(10_000_000)),
+      stock: z.coerce
+        .number({ invalid_type_error: "Stock de variante invalide." })
+        .int("Stock de variante : nombre entier.")
+        .min(0, "Stock de variante négatif impossible.")
+        .max(1_000_000),
+    }),
+  )
+  .max(50, "50 variantes maximum.")
+  .superRefine((variantes, ctx) => {
+    const noms = new Set<string>();
+    for (const v of variantes) {
+      const cle = v.nom.toLowerCase();
+      if (noms.has(cle)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Variante « ${v.nom} » en double.`,
+        });
+      }
+      noms.add(cle);
+    }
+  });
+
+/** Domaine propre du vendeur (validation fine dans lib/domaine.ts). */
+export const domaineSchema = z.object({
+  hostname: z.string().trim().min(4, "Domaine requis, ex. www.mon-atelier.fr.").max(253),
 });
 
 export const themeSchema = z.object({

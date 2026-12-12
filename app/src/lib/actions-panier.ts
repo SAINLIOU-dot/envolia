@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "./auth";
 import { boutiqueDuVendeur } from "./actions-produits";
@@ -8,33 +9,76 @@ import {
   ErreurCommande,
   commandeSimulee,
   creerCommande,
-  tauxCommissionPct,
+  tauxCommissionPourSource,
   changerStatutVendeur,
+  type SourceCommande,
 } from "./commandes";
+import { COOKIE_SOURCE, estPartageDeLaBoutique } from "./partage";
 import { ecrirePanier, lirePanier, panierDetaille } from "./panier";
 import { prisma } from "./prisma";
 import { getStripe, stripeConfigure, urlBase } from "./stripe";
 
+/** Deux lignes sont identiques si produit, variante et personnalisation égaux. */
+function memeLigne(
+  a: { produitId: string; varianteId?: string | null; personnalisation?: string | null },
+  b: { produitId: string; varianteId?: string | null; personnalisation?: string | null },
+) {
+  return (
+    a.produitId === b.produitId &&
+    (a.varianteId ?? null) === (b.varianteId ?? null) &&
+    (a.personnalisation ?? null) === (b.personnalisation ?? null)
+  );
+}
+
 /**
  * Ajout au panier (par boutique). Si le panier contient déjà une autre
  * boutique, il est remplacé et l'utilisateur est prévenu via ?panier=remplace.
+ * Variante obligatoire si le produit en a ; personnalisation obligatoire
+ * (100 caractères max) si le produit est personnalisable. Tout est
+ * revalidé côté serveur, les prix sont relus en base.
  */
 export async function ajouterAuPanier(produitId: string, formData: FormData) {
   const quantite = Math.max(1, Math.min(99, Number(formData.get("quantite")) || 1));
   const produit = await prisma.product.findFirst({
     where: { id: produitId, publie: true },
-    include: { shop: { select: { id: true, slug: true } } },
+    include: {
+      shop: { select: { id: true, slug: true } },
+      variants: true,
+    },
   });
   if (!produit) redirect("/?panier=introuvable");
-  if (produit.stock === 0) redirect(`/boutique/${produit.shop.slug}/produit/${produit.id}?panier=epuise`);
+  const fiche = `/boutique/${produit.shop.slug}/produit/${produit.id}`;
+
+  let variante = null;
+  if (produit.variants.length > 0) {
+    const varianteId = String(formData.get("varianteId") ?? "");
+    variante = produit.variants.find((v) => v.id === varianteId) ?? null;
+    if (!variante) redirect(`${fiche}?panier=variante-requise`);
+  }
+  const stockDispo = variante ? variante.stock : produit.stock;
+  if (stockDispo === 0) redirect(`${fiche}?panier=epuise`);
+
+  let personnalisation: string | null = null;
+  if (produit.personnalisable) {
+    personnalisation = String(formData.get("personnalisation") ?? "").trim();
+    if (!personnalisation) redirect(`${fiche}?panier=personnalisation-requise`);
+    if (personnalisation.length > 100)
+      redirect(`${fiche}?panier=personnalisation-trop-longue`);
+  }
 
   const actuel = await lirePanier();
   let remplace = false;
   let lignes = actuel?.shopId === produit.shopId ? [...actuel.lignes] : [];
   if (actuel && actuel.shopId !== produit.shopId) remplace = true;
-  const ligne = lignes.find((l) => l.produitId === produitId);
-  if (ligne) ligne.quantite = Math.min(produit.stock, ligne.quantite + quantite);
-  else lignes.push({ produitId, quantite: Math.min(produit.stock, quantite) });
+  const nouvelle = {
+    produitId,
+    varianteId: variante?.id ?? null,
+    personnalisation,
+    quantite: 0,
+  };
+  const ligne = lignes.find((l) => memeLigne(l, nouvelle));
+  if (ligne) ligne.quantite = Math.min(stockDispo, ligne.quantite + quantite);
+  else lignes.push({ ...nouvelle, quantite: Math.min(stockDispo, quantite) });
 
   // Changement de boutique : l'ancien code promo ne s'applique plus.
   await ecrirePanier({
@@ -46,31 +90,71 @@ export async function ajouterAuPanier(produitId: string, formData: FormData) {
   redirect(remplace ? "/panier?remplace=1" : "/panier");
 }
 
-export async function modifierQuantite(produitId: string, formData: FormData) {
+export async function modifierQuantite(
+  produitId: string,
+  varianteId: string | null,
+  personnalisation: string | null,
+  formData: FormData,
+) {
   const panier = await lirePanier();
   if (!panier) redirect("/panier");
   const quantite = Number(formData.get("quantite"));
+  const cible = { produitId, varianteId, personnalisation };
   const lignes =
     !Number.isFinite(quantite) || quantite < 1
-      ? panier.lignes.filter((l) => l.produitId !== produitId)
+      ? panier.lignes.filter((l) => !memeLigne(l, cible))
       : panier.lignes.map((l) =>
-          l.produitId === produitId ? { ...l, quantite: Math.min(99, Math.floor(quantite)) } : l,
+          memeLigne(l, cible)
+            ? { ...l, quantite: Math.min(99, Math.floor(quantite)) }
+            : l,
         );
   await ecrirePanier({ ...panier, lignes });
   revalidatePath("/panier");
   redirect("/panier");
 }
 
-export async function retirerDuPanier(produitId: string) {
+export async function retirerDuPanier(
+  produitId: string,
+  varianteId: string | null = null,
+  personnalisation: string | null = null,
+) {
   const panier = await lirePanier();
   if (panier) {
+    const cible = { produitId, varianteId, personnalisation };
     await ecrirePanier({
       ...panier,
-      lignes: panier.lignes.filter((l) => l.produitId !== produitId),
+      lignes: panier.lignes.filter((l) => !memeLigne(l, cible)),
     });
   }
   revalidatePath("/panier");
   redirect("/panier");
+}
+
+/**
+ * Source de la commande, résolue côté serveur :
+ * 1. domaine propre actif de la boutique servant la requête -> DOMAINE ;
+ * 2. sinon cookie de partage de cette boutique -> DIRECT ;
+ * 3. sinon MARKETPLACE.
+ * C'est elle qui décide du taux de commission (direct éventuellement
+ * réduit, voir commandes.ts).
+ */
+async function resoudreSource(shop: {
+  id: string;
+  slug: string;
+}): Promise<{ source: SourceCommande; sourceDetail: string | null }> {
+  const hote = (await headers()).get("host")?.toLowerCase().split(":")[0];
+  if (hote) {
+    const domaine = await prisma.domain.findFirst({
+      where: { hostname: hote, shopId: shop.id, statut: "actif", verifie: true },
+      select: { hostname: true },
+    });
+    if (domaine) return { source: "DOMAINE", sourceDetail: domaine.hostname };
+  }
+  const cookie = (await cookies()).get(COOKIE_SOURCE)?.value;
+  if (estPartageDeLaBoutique(cookie, shop.slug)) {
+    return { source: "DIRECT", sourceDetail: "partage" };
+  }
+  return { source: "MARKETPLACE", sourceDetail: null };
 }
 
 /**
@@ -84,8 +168,11 @@ export async function passerCommande() {
   if (!detail || detail.lignes.length === 0) redirect("/panier");
   const lignes = detail.lignes.map((l) => ({
     produitId: l.produit.id,
+    varianteId: l.variante?.id ?? null,
+    personnalisation: l.personnalisation,
     quantite: l.quantite,
   }));
+  const { source, sourceDetail } = await resoudreSource(detail.shop);
 
   try {
     if (!stripeConfigure()) {
@@ -93,7 +180,8 @@ export async function passerCommande() {
         clientId: session.user.id,
         shopId: detail.shop.id,
         lignes,
-        source: "MARKETPLACE",
+        source,
+        sourceDetail,
         codePromo: detail.codePromo,
       });
       await ecrirePanier(null);
@@ -109,11 +197,12 @@ export async function passerCommande() {
       clientId: session.user.id,
       shopId: detail.shop.id,
       lignes,
-      source: "MARKETPLACE",
+      source,
+      sourceDetail,
       modePaiement: "stripe",
       codePromo: detail.codePromo,
     });
-    const pct = tauxCommissionPct();
+    const pct = tauxCommissionPourSource(source);
     const coupon =
       order.remiseCents > 0
         ? await stripe.coupons.create({
@@ -144,7 +233,12 @@ export async function passerCommande() {
         price_data: {
           currency: "eur",
           unit_amount: i.prixCents,
-          product_data: { name: i.nom },
+          product_data: {
+            name:
+              i.nom +
+              (i.varianteNom ? ` — ${i.varianteNom}` : "") +
+              (i.personnalisation ? ` (« ${i.personnalisation} »)` : ""),
+          },
         },
       })),
       payment_intent_data: {
