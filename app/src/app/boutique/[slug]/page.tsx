@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ListeAvis, ResumeAvis } from "@/components/Avis";
 import BlocVitrine from "@/components/BlocVitrine";
 import CarteProduit from "@/components/CarteProduit";
+import { actionOuvrirConversation } from "@/lib/actions-client";
+import { auth } from "@/lib/auth";
 import { lireBlocs } from "@/lib/blocs";
+import { avisBoutique, favorisIds, noteMoyenneBoutique } from "@/lib/interactions";
 import {
   boutiqueParSlug,
   categoriesBoutique,
@@ -32,9 +36,15 @@ export default async function Vitrine({
 
   const theme = lireTheme(shop.theme);
   const classes = CLASSES_THEME[theme.nom] ?? CLASSES_THEME.classique;
-  const [produits, categories] = await Promise.all([
+  const session = await auth();
+  const connecte = Boolean(session?.user?.id);
+  const estProprietaire = session?.user?.id === shop.ownerId;
+  const [produits, categories, avis, note, favoris] = await Promise.all([
     produitsPubliesBoutique(shop.id, { categorie, tri }),
     categoriesBoutique(shop.id),
+    avisBoutique(shop.id),
+    noteMoyenneBoutique(shop.id),
+    favorisIds(session?.user?.id),
   ]);
   const blocs = lireBlocs(shop.theme);
   const lien = (cat?: string, t?: string) => {
@@ -66,12 +76,29 @@ export default async function Vitrine({
             <div>
               <h1 className="h2 fw-bold mb-1">{shop.nom}</h1>
               {shop.description && (
-                <p className="text-body-secondary mb-0">{shop.description}</p>
+                <p className="text-body-secondary mb-1">{shop.description}</p>
               )}
+              <p className="mb-0">
+                <ResumeAvis moyenne={note.moyenne} nombre={note.nombre} />
+              </p>
             </div>
-            <span className="badge text-bg-light border ms-lg-auto">
-              Vitrine hébergée sur Envolia
-            </span>
+            <div className="ms-lg-auto d-flex flex-wrap align-items-center gap-2" id="contact-vendeur">
+              <span className="badge text-bg-light border">
+                Vitrine hébergée sur Envolia
+              </span>
+              {!estProprietaire &&
+                (connecte ? (
+                  <form action={actionOuvrirConversation.bind(null, slug)}>
+                    <button type="submit" className="btn btn-primary">
+                      Envoyer un message
+                    </button>
+                  </form>
+                ) : (
+                  <Link href="/connexion" className="btn btn-primary">
+                    Envoyer un message
+                  </Link>
+                ))}
+            </div>
           </div>
         </div>
       </header>
@@ -148,6 +175,8 @@ export default async function Vitrine({
                         produit={{ ...p, shop: { nom: shop.nom, slug: shop.slug } }}
                         couleur={theme.couleur}
                         classeCarte={classes.carte}
+                        estFavori={favoris.has(p.id)}
+                        connecte={connecte}
                       />
                     </div>
                   ))}
@@ -159,9 +188,17 @@ export default async function Vitrine({
       </div>
           </div>
         ) : (
-          <BlocVitrine key={bloc.id} bloc={bloc} couleur={theme.couleur} nomBoutique={shop.nom} />
+          <BlocVitrine key={bloc.id} bloc={bloc} couleur={theme.couleur} nomBoutique={shop.nom} slug={slug} />
         ),
       )}
+
+      <section className="container py-4" style={{ maxWidth: "52rem" }}>
+        <h2 className="h3 fw-bold mb-1">Appréciations des clients</h2>
+        <p className="mb-3">
+          <ResumeAvis moyenne={note.moyenne} nombre={note.nombre} />
+        </p>
+        <ListeAvis avis={avis} />
+      </section>
     </main>
   );
 }
