@@ -24,6 +24,10 @@ export type Bloc = {
   texte: string;
   imageUrl: string;
   boutonTexte: string;
+  /** Options de style (panneau d'options façon Odoo) */
+  alignement: "gauche" | "centre" | "droite";
+  fond: "clair" | "couleur" | "sombre";
+  taille: "normal" | "grand";
 };
 
 export const CATALOGUE_BLOCS: {
@@ -42,10 +46,10 @@ export const CATALOGUE_BLOCS: {
 ];
 
 export function blocParDefaut(type: TypeBloc): Bloc {
-  const base = { id: Math.random().toString(36).slice(2, 10), type, titre: "", texte: "", imageUrl: "", boutonTexte: "" };
+  const base = { id: Math.random().toString(36).slice(2, 10), type, titre: "", texte: "", imageUrl: "", boutonTexte: "", alignement: "centre" as const, fond: "clair" as const, taille: "normal" as const };
   switch (type) {
     case "banniere":
-      return { ...base, titre: "Bienvenue dans ma boutique", texte: "Des créations artisanales, faites à la main en France.", boutonTexte: "Découvrir mes produits" };
+      return { ...base, fond: "couleur" as const, taille: "grand" as const, titre: "Bienvenue dans ma boutique", texte: "Des créations artisanales, faites à la main en France.", boutonTexte: "Découvrir mes produits" };
     case "produits":
       return { ...base, titre: "Nos produits" };
     case "texte":
@@ -55,7 +59,7 @@ export function blocParDefaut(type: TypeBloc): Bloc {
     case "avantages":
       return { ...base, titre: "Pourquoi nous choisir", texte: "Fait main en France | Livraison soignée | Retours sous 14 jours" };
     case "appel":
-      return { ...base, titre: "Une envie particulière ?", texte: "Commandes personnalisées sur demande.", boutonTexte: "Nous contacter" };
+      return { ...base, fond: "couleur" as const, alignement: "gauche" as const, titre: "Une envie particulière ?", texte: "Commandes personnalisées sur demande.", boutonTexte: "Nous contacter" };
     case "contact":
       return { ...base, titre: "Une question ?", texte: "Écrivez-nous, nous répondons vite." };
   }
@@ -80,6 +84,9 @@ export function lireBlocs(theme: unknown): Bloc[] {
       texte: String(b.texte ?? "").slice(0, 2000),
       imageUrl: /^https?:\/\//.test(String(b.imageUrl ?? "")) ? String(b.imageUrl).slice(0, 500) : "",
       boutonTexte: String(b.boutonTexte ?? "").slice(0, 60),
+      alignement: ["gauche", "centre", "droite"].includes(b.alignement ?? "") ? b.alignement! : "centre",
+      fond: ["clair", "couleur", "sombre"].includes(b.fond ?? "") ? b.fond! : "clair",
+      taille: b.taille === "grand" ? "grand" : "normal",
     });
   }
   if (!blocs.some((b) => b.type === "produits")) blocs.push(blocParDefaut("produits"));

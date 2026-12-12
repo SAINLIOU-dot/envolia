@@ -116,6 +116,9 @@ export const blocsSchema = z
         .default("")
         .refine((v) => v === "" || /^https?:\/\/\S+$/.test(v), "URL d'image invalide (https://…)."),
       boutonTexte: z.string().trim().max(60).default(""),
+      alignement: z.enum(["gauche", "centre", "droite"]).default("centre"),
+      fond: z.enum(["clair", "couleur", "sombre"]).default("clair"),
+      taille: z.enum(["normal", "grand"]).default("normal"),
     }),
   )
   .min(1)

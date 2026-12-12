@@ -145,7 +145,7 @@ export async function enregistrerBlocs(
   const blocs = [...parsed.data];
   // La grille produits est le cœur de la vitrine : toujours présente.
   if (!blocs.some((b) => b.type === "produits")) {
-    blocs.push({ id: "produits-auto", type: "produits", titre: "Nos produits", texte: "", imageUrl: "", boutonTexte: "" });
+    blocs.push({ id: "produits-auto", type: "produits", titre: "Nos produits", texte: "", imageUrl: "", boutonTexte: "", alignement: "centre", fond: "clair", taille: "normal" });
   }
   const actuel = (shop.theme ?? {}) as Record<string, unknown>;
   await prisma.shop.update({
