@@ -3,6 +3,7 @@ import CarteProduit from "@/components/CarteProduit";
 import { auth } from "@/lib/auth";
 import { produitsMarketplace } from "@/lib/catalogue";
 import { favorisIds, produitsPlusVendus } from "@/lib/interactions";
+import { IconeBoutique, IconeCoche, IconeEnvol, IconeGraphique, IconeProduits } from "@/components/Icones";
 
 // Cartes réelles depuis la base : jamais rendues au build.
 export const dynamic = "force-dynamic";
@@ -30,41 +31,51 @@ export default async function Accueil({
   }
   return (
     <main>
-      <header className="bg-body-tertiary">
+      <header className="hero-envolia">
         <div className="container py-5">
           <div className="row align-items-center py-lg-5 g-5">
             <div className="col-lg-7">
-              <span className="badge text-bg-primary mb-3">
+              <span className="badge bg-white text-primary mb-3 shadow-sm">
                 SaaS tremplin pour artisans et créateurs
               </span>
               <h1 className="display-4 fw-bold lh-sm">
                 Lancez votre vitrine, puis envolez-vous.
               </h1>
-              <p className="lead text-body-secondary mt-3">
+              <p className="lead mt-3">
                 Enregistrez vos marchandises, ouvrez votre boutique et développez
                 votre activité avec des outils, des conseils et, si votre projet le
                 mérite, un financement. Et quand vous voulez partir, vous partez :
                 trois portes de sortie vous sont garanties.
               </p>
               <div className="d-grid gap-2 d-sm-flex mt-4">
-                <Link href="/inscription" className="btn btn-primary btn-lg px-4">
+                <Link href="/inscription" className="btn btn-light btn-lg px-4 text-primary">
                   Devenir vendeur
                 </Link>
-                <a href="#decouvrir" className="btn btn-outline-secondary btn-lg px-4">
+                <a href="#decouvrir" className="btn btn-outline-light btn-lg px-4">
                   Découvrir les vitrines
                 </a>
               </div>
             </div>
             <div className="col-lg-5">
-              <div className="card shadow border-0">
+              <div className="card shadow-lg border-0 rounded-4">
                 <div className="card-body p-4">
-                  <h2 className="h5 card-title">Votre parcours</h2>
-                  <ol className="list-group list-group-flush list-group-numbered">
-                    <li className="list-group-item">Découverte : vous parcourez les vitrines</li>
-                    <li className="list-group-item">Activation : vous devenez vendeur</li>
-                    <li className="list-group-item">Accélération : conseils et financement</li>
-                    <li className="list-group-item">Émancipation : vous choisissez votre sortie</li>
-                  </ol>
+                  <h2 className="h5 card-title fw-bold mb-3">Votre parcours sur Envolia</h2>
+                  <div className="d-grid gap-3">
+                    {[
+                      { icone: <IconeProduits taille={22} />, titre: "Découverte", texte: "Vous parcourez les vitrines et achetez en toute simplicité." },
+                      { icone: <IconeBoutique taille={22} />, titre: "Activation", texte: "Un clic et votre compte devient boutique : marchandises, thème, building." },
+                      { icone: <IconeGraphique taille={22} />, titre: "Accélération", texte: "Statistiques, conseils et, si le projet le mérite, financement." },
+                      { icone: <IconeEnvol taille={22} />, titre: "Émancipation", texte: "Vous choisissez votre sortie, avec vos données. Jamais enfermé." },
+                    ].map((e) => (
+                      <div className="d-flex gap-3 align-items-start" key={e.titre}>
+                        <span className="badge rounded-circle bg-primary-subtle text-primary p-2 d-inline-flex">{e.icone}</span>
+                        <span>
+                          <strong className="d-block">{e.titre}</strong>
+                          <small className="text-body-secondary">{e.texte}</small>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
@@ -164,16 +175,16 @@ export default async function Accueil({
           </div>
           <div className="row g-4">
             {[
-              ["1", "Enregistrez vos marchandises", "Catalogue, variantes et stocks, au même endroit."],
-              ["2", "Personnalisez votre vitrine", "Choisissez un design prêt à l'emploi et adaptez-le à votre image."],
-              ["3", "Pilotez votre croissance", "Statistiques de ventes, conseils et gestion de votre site web."],
-            ].map(([n, titre, texte]) => (
-              <div className="col-md-4" key={n}>
-                <div className="card h-100 border-0 shadow-sm">
+              { icone: <IconeProduits taille={26} />, titre: "Enregistrez vos marchandises", texte: "Catalogue, photos, prix et stocks, au même endroit." },
+              { icone: <IconeBoutique taille={26} />, titre: "Personnalisez votre vitrine", texte: "Designs préfaits, building en glisser-déposer et assistant de composition." },
+              { icone: <IconeGraphique taille={26} />, titre: "Pilotez votre croissance", texte: "Statistiques de ventes, messages clients et export de vos données." },
+            ].map((e) => (
+              <div className="col-md-4" key={e.titre}>
+                <div className="card h-100 border-0 shadow-sm rounded-4">
                   <div className="card-body p-4">
-                    <span className="badge rounded-pill text-bg-primary mb-3">{n}</span>
-                    <h3 className="h5">{titre}</h3>
-                    <p className="text-body-secondary mb-0">{texte}</p>
+                    <span className="badge rounded-circle bg-primary-subtle text-primary p-3 d-inline-flex mb-3">{e.icone}</span>
+                    <h3 className="h5 fw-bold">{e.titre}</h3>
+                    <p className="text-body-secondary mb-0">{e.texte}</p>
                   </div>
                 </div>
               </div>
@@ -187,7 +198,7 @@ export default async function Accueil({
         </div>
       </section>
 
-      <section id="sorties" className="py-5">
+      <section id="sorties" className="py-5 bandeau-confiance">
         <div className="container">
           <div className="text-center mx-auto mb-5" style={{ maxWidth: "40rem" }}>
             <h2 className="fw-bold">Jamais enfermé : trois portes de sortie</h2>
@@ -197,7 +208,7 @@ export default async function Accueil({
           </div>
           <div className="row g-4">
             <div className="col-lg-4">
-              <div className="card h-100 border-primary">
+              <div className="card h-100 border-primary shadow-sm rounded-4 overflow-hidden">
                 <div className="card-header bg-primary text-white fw-semibold">1. Indépendance totale</div>
                 <div className="card-body">
                   <p className="card-text mb-0">
@@ -209,7 +220,7 @@ export default async function Accueil({
               </div>
             </div>
             <div className="col-lg-4">
-              <div className="card h-100">
+              <div className="card h-100 shadow-sm rounded-4 overflow-hidden">
                 <div className="card-header fw-semibold">2. Double présence</div>
                 <div className="card-body">
                   <p className="card-text mb-0">
@@ -220,7 +231,7 @@ export default async function Accueil({
               </div>
             </div>
             <div className="col-lg-4">
-              <div className="card h-100">
+              <div className="card h-100 shadow-sm rounded-4 overflow-hidden">
                 <div className="card-header fw-semibold">3. Migration externe</div>
                 <div className="card-body">
                   <p className="card-text mb-0">
@@ -230,6 +241,14 @@ export default async function Accueil({
                 </div>
               </div>
             </div>
+          </div>
+          <div className="row g-3 mt-4 text-center">
+            {["Vos données vous appartiennent (export JSON/CSV)", "Aucun enfermement : trois sorties garanties", "Vitrines d'artisans et créateurs en France"].map((t) => (
+              <div className="col-md-4" key={t}>
+                <span className="text-primary d-inline-flex align-middle me-2"><IconeCoche taille={20} /></span>
+                <span className="fw-medium">{t}</span>
+              </div>
+            ))}
           </div>
         </div>
       </section>

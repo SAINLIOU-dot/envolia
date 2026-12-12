@@ -1,5 +1,6 @@
-/* Envolia : uniquement la couleur de marque, branchée sur les variables de Bootstrap 5.3.
-   Toute la mise en forme vient des classes Bootstrap. */
+/* Envolia — identité visuelle branchée sur les variables de Bootstrap 5.3.
+   Marque #2f6fed ; raffinement des composants Bootstrap (rayons, ombres
+   douces, cartes, boutons) dans l'esprit Shopify/Etsy/Odoo. */
 :root {
   --bs-primary: #2f6fed;
   --bs-primary-rgb: 47, 111, 237;
@@ -7,7 +8,24 @@
   --bs-link-color-rgb: 47, 111, 237;
   --bs-link-hover-color: #1f55c2;
   --bs-link-hover-color-rgb: 31, 85, 194;
+  --bs-body-bg: #fbfcfe;
+  --bs-body-color: #1c2733;
+  --bs-secondary-color: rgba(28, 39, 51, 0.68);
+  --bs-border-color: #e3e9f2;
+  --bs-border-radius: 0.75rem;
+  --bs-border-radius-sm: 0.5rem;
+  --bs-border-radius-lg: 1rem;
+  --bs-border-radius-xl: 1.25rem;
+  --bs-box-shadow-sm: 0 1px 2px rgba(16, 42, 84, 0.05), 0 4px 14px rgba(16, 42, 84, 0.05);
+  --bs-box-shadow: 0 2px 6px rgba(16, 42, 84, 0.06), 0 12px 32px rgba(16, 42, 84, 0.09);
+  --bs-box-shadow-lg: 0 8px 24px rgba(16, 42, 84, 0.1), 0 24px 56px rgba(16, 42, 84, 0.12);
+  --envolia-degrade: linear-gradient(120deg, #1f55c2 0%, #2f6fed 55%, #5b93ff 100%);
 }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.01em;
+}
+h1, h2, h3, .display-4, .display-5, .display-6 { letter-spacing: -0.025em; }
 .btn-primary {
   --bs-btn-bg: #2f6fed;
   --bs-btn-border-color: #2f6fed;
@@ -15,6 +33,7 @@
   --bs-btn-hover-border-color: #1f55c2;
   --bs-btn-active-bg: #1a47a3;
   --bs-btn-active-border-color: #1a47a3;
+  box-shadow: 0 4px 14px rgba(47, 111, 237, 0.28);
 }
 .btn-outline-primary {
   --bs-btn-color: #2f6fed;
@@ -24,13 +43,43 @@
   --bs-btn-active-bg: #1f55c2;
   --bs-btn-active-border-color: #1f55c2;
 }
-.nav-pills {
-  --bs-nav-pills-link-active-bg: #2f6fed;
-}
-.form-check-input:checked {
-  background-color: #2f6fed;
+.btn { --bs-btn-border-radius: 0.65rem; font-weight: 600; }
+.nav-pills { --bs-nav-pills-link-active-bg: #2f6fed; }
+.form-check-input:checked { background-color: #2f6fed; border-color: #2f6fed; }
+.btn-check:checked + .btn-outline-primary { color: #fff; }
+.form-control, .form-select { border-radius: 0.65rem; }
+.form-control:focus, .form-select:focus {
   border-color: #2f6fed;
+  box-shadow: 0 0 0 0.22rem rgba(47, 111, 237, 0.16);
 }
-.btn-check:checked + .btn-outline-primary {
+.card {
+  --bs-card-border-color: #e3e9f2;
+  --bs-card-border-radius: 1rem;
+  --bs-card-cap-bg: transparent;
+}
+.badge { font-weight: 600; letter-spacing: 0.01em; }
+.carte-produit { transition: transform 0.18s ease, box-shadow 0.18s ease; overflow: hidden; }
+.carte-produit:hover { transform: translateY(-4px); box-shadow: var(--bs-box-shadow); }
+.carte-produit .carte-produit-img { transition: transform 0.35s ease; }
+.carte-produit:hover .carte-produit-img { transform: scale(1.04); }
+.hero-envolia {
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.14) 1.2px, transparent 1.3px) 0 0 / 22px 22px,
+    var(--envolia-degrade);
   color: #fff;
+}
+.hero-envolia .lead { color: rgba(255, 255, 255, 0.88); }
+.bandeau-confiance { background: linear-gradient(180deg, #eef3fe 0%, #fbfcfe 100%); }
+.placeholder-produit {
+  background: linear-gradient(140deg, #eef3fe 0%, #dde8fd 60%, #cfdefc 100%);
+  color: #2f6fed;
+}
+.vignette-design {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+}
+.vignette-design:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--bs-box-shadow);
+  border-color: #2f6fed;
 }
