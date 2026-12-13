@@ -26,6 +26,20 @@ body {
   letter-spacing: -0.01em;
 }
 h1, h2, h3, .display-4, .display-5, .display-6 { letter-spacing: -0.025em; }
+/* Liens : rendu professionnel, jamais le soulignement brut du navigateur.
+   Soulignement seulement au survol, décalé du texte ; dans les alertes,
+   le lien hérite de la couleur du bandeau. */
+a { text-decoration: none; }
+a:not(.btn):not(.nav-link):not(.navbar-brand):not(.dropdown-item):not(.page-link) {
+  font-weight: 600;
+}
+a:not(.btn):not(.nav-link):not(.navbar-brand):not(.dropdown-item):not(.page-link):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 0.08em;
+}
+.alert a { color: inherit; }
+.alert a:hover { color: inherit; }
 .btn-primary {
   --bs-btn-bg: #2f6fed;
   --bs-btn-border-color: #2f6fed;
