@@ -40,6 +40,8 @@ a:not(.btn):not(.nav-link):not(.navbar-brand):not(.dropdown-item):not(.page-link
 }
 .alert a { color: inherit; }
 .alert a:hover { color: inherit; }
+.btn-link { text-decoration: none; font-weight: 600; }
+.btn-link:hover { text-decoration: underline; text-underline-offset: 0.18em; }
 .btn-primary {
   --bs-btn-bg: #2f6fed;
   --bs-btn-border-color: #2f6fed;
