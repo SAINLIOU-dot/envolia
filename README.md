@@ -84,3 +84,6 @@ Je suis pour l'instant le seul développeur du projet et je cherche des partenai
 ## Licence
 
 Projet en développement actif, pas encore placé sous licence open source. Tous droits réservés pour l'instant.
+
+<!-- Redéploiement Vercel : 2026-12-13 -->
+
