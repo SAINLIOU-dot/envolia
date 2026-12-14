@@ -59,8 +59,28 @@ model User {
   reviews      Review[]
   conversations Conversation[] @relation("ConversationsClient")
   messages     Message[]
+  adminLogs    AdminLog[] @relation("AdminLogAdmin")
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
+}
+
+model AdminLog {
+  // Journal d'audit de la console d'administration : chaque action
+  // sensible (changement de rôle, activation de domaine, statut de
+  // sortie, révélation d'e-mail) y laisse une trace en lecture seule.
+  // Aucune donnée sensible dans detail (jamais de mot de passe ni de
+  // clé ; l'e-mail révélé n'y est pas recopié).
+  id        String   @id @default(cuid())
+  adminId   String
+  admin     User     @relation("AdminLogAdmin", fields: [adminId], references: [id])
+  action    String // role.change | domaine.activer | domaine.desactiver | sortie.statut | email.reveler
+  cibleType String // user | shop | domain | exitRequest
+  cibleId   String
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([adminId, createdAt])
 }
 
 model Shop {
