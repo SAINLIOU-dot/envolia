@@ -313,3 +313,46 @@ export const suiviSchema = z.object({
   numeroSuivi: z.string().trim().max(80).optional().default(""),
   transporteur: z.string().trim().max(60).optional().default(""),
 });
+
+/** Modification du profil (onglet Profil) : bio et photos bornées. */
+export const profilSchema = z.object({
+  prenom: z.string().trim().min(1, "Prénom requis.").max(60),
+  nom: z.string().trim().min(1, "Nom requis.").max(60),
+  bio: z.string().trim().max(280, "Bio : 280 caractères maximum.").optional().default(""),
+  avatar: z
+    .string()
+    .trim()
+    .optional()
+    .default("")
+    .refine(imageValide, MESSAGE_IMAGE_INVALIDE),
+  couverture: z
+    .string()
+    .trim()
+    .optional()
+    .default("")
+    .refine(imageValide, MESSAGE_IMAGE_INVALIDE),
+});
+
+/** Changement de mot de passe : actuel vérifié dans l'action (bcrypt). */
+export const motDePasseSchema = z
+  .object({
+    actuel: z.string().min(1, "Mot de passe actuel requis."),
+    nouveau: z.string().min(8, "Nouveau mot de passe : 8 caractères minimum."),
+    confirmation: z.string(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.nouveau !== data.confirmation) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["confirmation"],
+        message: "Les mots de passe diffèrent.",
+      });
+    }
+    if (data.nouveau === data.actuel) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["nouveau"],
+        message: "Choisissez un mot de passe différent de l'actuel.",
+      });
+    }
+  });
