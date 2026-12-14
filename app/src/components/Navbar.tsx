@@ -1,11 +1,20 @@
 import Link from "next/link";
 import { auth, signOut } from "@/lib/auth";
 import { nombreArticlesPanier } from "@/lib/panier";
+import { prisma } from "@/lib/prisma";
+import { initiales, nomAffiche } from "@/lib/profil";
 
 export default async function Navbar() {
   const session = await auth();
   const connecte = Boolean(session?.user);
   const articles = await nombreArticlesPanier();
+  // Avatar du profil (photo ou initiales) pour l'entrée Profil.
+  const profil = session?.user?.id
+    ? await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { prenom: true, nom: true, email: true, avatar: true },
+      })
+    : null;
 
   return (
     <nav className="navbar navbar-expand-lg bg-body border-bottom sticky-top shadow-sm">
@@ -71,7 +80,39 @@ export default async function Navbar() {
           </div>
           {connecte ? (
             <div className="d-flex gap-2 align-items-center flex-nowrap">
-              <span className="badge text-bg-light border d-none d-xl-inline">{session?.user.role}</span>
+              <Link
+                href="/profil"
+                className="btn btn-outline-primary btn-sm text-nowrap d-inline-flex align-items-center gap-2"
+                aria-label="Mon profil"
+              >
+                {profil?.avatar ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={profil.avatar}
+                    alt=""
+                    width={22}
+                    height={22}
+                    className="rounded-circle"
+                    style={{ objectFit: "cover" }}
+                  />
+                ) : (
+                  <span
+                    className="rounded-circle text-white d-inline-flex align-items-center justify-content-center fw-bold"
+                    style={{
+                      width: 22,
+                      height: 22,
+                      fontSize: "0.65rem",
+                      background: "linear-gradient(120deg, #1f55c2, #5b93ff)",
+                    }}
+                    aria-hidden="true"
+                  >
+                    {initiales(
+                      nomAffiche(profil?.prenom, profil?.nom, profil?.email ?? session?.user.email ?? ""),
+                    )}
+                  </span>
+                )}
+                Profil
+              </Link>
               <Link href="/dashboard" className="btn btn-outline-primary btn-sm text-nowrap">
                 Mon tableau de bord
               </Link>
