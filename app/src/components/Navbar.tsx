@@ -12,7 +12,7 @@ export default async function Navbar() {
   const profil = session?.user?.id
     ? await prisma.user.findUnique({
         where: { id: session.user.id },
-        select: { prenom: true, nom: true, email: true, avatar: true },
+        select: { prenom: true, nom: true, email: true, avatar: true, role: true },
       })
     : null;
 
@@ -113,6 +113,11 @@ export default async function Navbar() {
                 )}
                 Profil
               </Link>
+              {profil?.role === "ADMIN" && (
+                <Link href="/admin" className="btn btn-dark btn-sm text-nowrap">
+                  Administration
+                </Link>
+              )}
               <Link href="/dashboard" className="btn btn-outline-primary btn-sm text-nowrap">
                 Mon tableau de bord
               </Link>
