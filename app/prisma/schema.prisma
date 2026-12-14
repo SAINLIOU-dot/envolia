@@ -47,6 +47,11 @@ model User {
   passwordHash String
   prenom       String?
   nom          String?
+  // Profil façon réseau social : bio courte, photo de profil et
+  // couverture (data URL compressée ou URL https, comme les produits).
+  bio          String?
+  avatar       String?
+  couverture   String?
   role         Role       @default(CLIENT)
   shop         Shop?
   orders       Order[]
