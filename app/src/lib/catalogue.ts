@@ -204,12 +204,26 @@ export function produitPublic(slug: string, produitId: string) {
   });
 }
 
+/** Catégories réellement présentes dans le flux marketplace (pastilles). */
+export async function categoriesMarketplace(): Promise<string[]> {
+  const lignes = await prisma.product.findMany({
+    where: { publie: true, categorie: { not: null } },
+    select: { categorie: true },
+    distinct: ["categorie"],
+    orderBy: { categorie: "asc" },
+    take: 24,
+  });
+  return lignes.map((l) => l.categorie!).filter(Boolean);
+}
+
 /** Cartes marketplace : produits publiés de toutes les boutiques. */
-export function produitsMarketplace(recherche?: string) {
+export function produitsMarketplace(recherche?: string, categorie?: string) {
   const q = recherche?.trim();
+  const cat = categorie?.trim();
   return prisma.product.findMany({
     where: {
       publie: true,
+      ...(cat ? { categorie: cat } : {}),
       ...(q
         ? {
             OR: [
