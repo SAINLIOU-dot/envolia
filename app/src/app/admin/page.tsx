@@ -88,7 +88,7 @@ function GraphiqueBarres({
               className="flex-fill rounded-top"
               style={{
                 height: `${Math.max(3, (s.total / max) * 100)}%`,
-                backgroundColor: s.total > 0 ? "#2f6fed" : "#e3e9f2",
+                backgroundColor: s.total > 0 ? "#2f6fed" : "var(--bs-border-color)",
                 minWidth: 3,
               }}
             />
