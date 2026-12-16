@@ -16,7 +16,7 @@ import {
 /**
  * Navigation client épurée, façon apps marketplace : logo, icônes
  * favoris / messages / panier / profil, entrée vendeur discrète,
- * documentation dans /aide. Barre inférieure sur mobile.
+ * aide client dans /aide, documentation vendeur dans la vitrine officielle. Barre inférieure sur mobile.
  */
 export default async function Navbar() {
   const session = await auth();
@@ -67,7 +67,7 @@ export default async function Navbar() {
           </Link>
 
           <Link href="/aide" className="btn btn-link btn-sm text-body-secondary text-nowrap d-inline-flex align-items-center gap-1">
-            <IconeAide taille={18} /> Découvrir
+            <IconeAide taille={18} /> Aide
           </Link>
           <Link
             href={connecte ? "/dashboard" : "/inscription"}
