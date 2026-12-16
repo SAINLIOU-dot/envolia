@@ -47,11 +47,10 @@ export default function RootLayout({
               <nav className="col-6 col-md-2" aria-label="Plateforme">
                 <h2 className="h6 fw-bold">Plateforme</h2>
                 <ul className="list-unstyled mb-0 d-grid gap-1">
-                  <li><a href="/#decouvrir" className="text-body-secondary text-decoration-none">Découvrir les vitrines</a></li>
-                  <li><a href="/#plus-vendues" className="text-body-secondary text-decoration-none">Les plus vendues</a></li>
+                  <li><a href="/" className="text-body-secondary text-decoration-none">Le marché</a></li>
+                  <li><a href="/aide" className="text-body-secondary text-decoration-none">Découvrir et aide</a></li>
                   <li><a href="/inscription" className="text-body-secondary text-decoration-none">Devenir vendeur</a></li>
                   <li><a href="/tremplin" className="text-body-secondary text-decoration-none">Le tremplin</a></li>
-                  <li><a href="/tremplin#portes" className="text-body-secondary text-decoration-none">Nos trois sorties</a></li>
                   <li><a href="/tarifs" className="text-body-secondary text-decoration-none">Tarifs</a></li>
                 </ul>
               </nav>
