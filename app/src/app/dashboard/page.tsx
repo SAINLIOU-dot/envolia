@@ -281,8 +281,12 @@ export default async function Dashboard() {
                   </div>
                 </div>
                 <p className="small text-body-secondary mt-3 mb-0">
-                  Le parcours complet, à partager à un partenaire :{" "}
-                  <Link href="/tremplin">la page du tremplin</Link>.
+                  Toute la documentation vendeur, à partager à un
+                  partenaire :{" "}
+                  <Link href="/vitrine-envolia">
+                    la vitrine officielle Envolia
+                  </Link>
+                  .
                 </p>
               </div>
             </div>
