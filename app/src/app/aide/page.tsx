@@ -1,108 +1,76 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  IconeBoutique,
-  IconeEnvol,
-  IconeGraphique,
-  IconeProduits,
+  IconeCoeur,
+  IconeMessage,
+  IconePanier,
+  IconeProfil,
 } from "@/components/Icones";
-import { tauxAffiches } from "@/lib/tarifs";
-import { ETAPES_PARCOURS, PORTES_SORTIE, formatPct } from "@/lib/tremplin";
+import { HREF_VITRINE_OFFICIELLE } from "@/lib/vitrine-officielle";
 
 export const metadata: Metadata = {
-  title: "Découvrir et aide — Envolia",
+  title: "Aide — Envolia",
   description:
-    "Comment fonctionne Envolia : le tremplin, les tarifs, les trois portes de sortie, l'incubation et les réponses aux questions fréquentes.",
+    "Aide pour les clients Envolia : acheter en 3 clics, favoris, messages aux vendeurs, commandes, livraison et retours.",
   alternates: { canonical: "/aide" },
 };
 
-const ICONES_ETAPES = [IconeProduits, IconeBoutique, IconeGraphique, IconeEnvol];
-
 /**
- * Espace documentation, séparé du parcours d'achat : le flux client
- * reste épuré, tout l'explicatif vit ici (et dans /tremplin, /tarifs).
+ * Aide client uniquement : acheter, favoris, messages, commandes,
+ * livraison, retours. Aucun pourcentage, aucune documentation vendeur
+ * ici — elle vit dans la vitrine officielle Envolia, première du flux.
  */
 export default function Aide() {
-  const taux = tauxAffiches();
   const faq = [
     {
-      q: "Combien coûte Envolia ?",
-      r: `Aucun abonnement, aucun frais de fiche. Une commission seule : ${formatPct(taux.marketplacePct)} quand le client vient de la marketplace, ${formatPct(taux.directPct)} quand il vient de votre lien, QR code ou domaine propre. Jamais sur les frais de port, calculée après remise.`,
-    },
-    {
-      q: "Puis-je partir avec mes données ?",
-      r: "Oui, c'est la promesse « jamais enfermé » : boutique autonome sur votre domaine, duplicata (vitrine Envolia + clone chez vous), ou export vers Shopify/WooCommerce. Les exports JSON et CSV sont disponibles dans votre tableau de bord.",
-    },
-    {
-      q: "Comment passer de client à vendeur ?",
-      r: "Avec le même compte, en un clic : nom de boutique et SIRET suffisent. Vos favoris, commandes et messages sont conservés.",
+      q: "Comment acheter en 3 clics ?",
+      r: "Cliquez sur un produit du marché, ajoutez-le au panier, puis confirmez la commande. La vitrine du vendeur est à un clic depuis chaque carte, pour voir tout son marché, ses prix et ses avis.",
     },
     {
       q: "Les paiements sont-ils réels ?",
-      r: "Pas encore : la phase pilote fonctionne en simulation, aucun argent réel ne circule. C'est indiqué sur les pages concernées.",
+      r: "Pas encore : la phase pilote fonctionne en simulation, aucun argent réel ne circule. C'est indiqué au moment de commander.",
     },
     {
-      q: "Qu'est-ce que l'incubation ?",
-      r: "À terme, un financement pour les vendeurs qui ont fait leurs preuves, remboursé en pourcentage du chiffre d'affaires. Aujourd'hui, seul un simulateur en lecture seule existe dans le tableau de bord vendeur : ni offre de crédit, ni promesse.",
+      q: "Comment suivre ma commande ?",
+      r: "Dans « Mes commandes », accessible depuis la barre de navigation. Quand le vendeur expédie, le transporteur et le numéro de suivi y apparaissent.",
+    },
+    {
+      q: "Livraison et retours, comment ça marche ?",
+      r: "Chaque vendeur fixe ses frais de port, son délai d'expédition et sa politique de retours : ils sont affichés sur sa vitrine et sur la fiche produit avant l'achat. En cas de question, écrivez-lui directement.",
+    },
+    {
+      q: "Comment contacter un vendeur ?",
+      r: "Depuis la fiche produit ou sa vitrine, le bouton message ouvre une conversation directe. Vos échanges sont regroupés dans « Messages ».",
+    },
+    {
+      q: "À quoi servent les favoris ?",
+      r: "Le cœur sur chaque carte enregistre le produit dans vos favoris, pour le retrouver en un clic depuis la barre de navigation.",
     },
   ];
   return (
     <main className="container py-4 py-md-5" style={{ maxWidth: "56rem" }}>
-      <h1 className="fw-bold mb-1">Découvrir Envolia</h1>
+      <h1 className="fw-bold mb-1">Aide</h1>
       <p className="text-body-secondary mb-4">
-        Tout l&apos;explicatif est ici, pour garder le marché épuré.
+        Tout pour acheter sereinement sur le marché Envolia.
       </p>
 
       <div className="row g-3 mb-5">
         {[
-          { href: "/tremplin", titre: "Le tremplin", texte: "Le parcours complet : découvrir, vendre, grandir, partir libre." },
-          { href: "/tarifs", titre: "Tarifs", texte: `${formatPct(taux.marketplacePct)} marketplace, ${formatPct(taux.directPct)} en direct, 0 € d'abonnement. Simulateur inclus.` },
-          { href: "/tremplin#portes", titre: "Les trois portes", texte: "Gestion décentralisée, duplicata, ou export : jamais enfermé." },
-          { href: "/tremplin#incubation", titre: "L'incubation", texte: "Le simulateur de financement et ses garde-fous, en toute honnêteté." },
+          { href: "/", icone: IconePanier, titre: "Acheter", texte: "Produit, panier, commande : trois clics depuis le marché." },
+          { href: "/favoris", icone: IconeCoeur, titre: "Mes favoris", texte: "Vos produits enregistrés avec le cœur, retrouvés en un clic." },
+          { href: "/messages", icone: IconeMessage, titre: "Mes messages", texte: "Vos conversations directes avec les vendeurs." },
+          { href: "/commandes", icone: IconeProfil, titre: "Mes commandes", texte: "Suivi, transporteur et numéro d'expédition quand c'est parti." },
         ].map((carte) => (
-          <div className="col-md-6" key={carte.href + carte.titre}>
+          <div className="col-md-6" key={carte.href}>
             <Link href={carte.href} className="card h-100 border-0 shadow-sm rounded-4 text-decoration-none text-body">
               <div className="card-body p-4">
+                <span className="badge rounded-circle bg-primary-subtle text-primary p-2 d-inline-flex mb-2">
+                  <carte.icone taille={24} />
+                </span>
                 <h2 className="h5 fw-bold">{carte.titre}</h2>
                 <p className="text-body-secondary mb-0">{carte.texte}</p>
               </div>
             </Link>
-          </div>
-        ))}
-      </div>
-
-      <h2 className="h4 fw-bold mb-3">Comment ça marche</h2>
-      <div className="d-grid gap-2 mb-5">
-        {ETAPES_PARCOURS.map((etape, index) => {
-          const Icone = ICONES_ETAPES[index];
-          return (
-            <Link
-              key={etape.id}
-              href={etape.href}
-              className="d-flex gap-3 align-items-start text-decoration-none text-body border rounded-4 p-3 bg-body"
-            >
-              <span className="badge rounded-circle bg-primary-subtle text-primary p-2 d-inline-flex flex-shrink-0">
-                <Icone taille={22} />
-              </span>
-              <span>
-                <strong className="d-block">{index + 1}. {etape.titre}</strong>
-                <small className="text-body-secondary">{etape.texte}</small>
-              </span>
-            </Link>
-          );
-        })}
-      </div>
-
-      <h2 className="h4 fw-bold mb-3">Les trois portes de sortie</h2>
-      <div className="row g-3 mb-5">
-        {PORTES_SORTIE.map((porte, index) => (
-          <div className="col-md-4" key={porte.id}>
-            <div className="card h-100 border-0 shadow-sm rounded-4">
-              <div className="card-body p-3">
-                <h3 className="h6 fw-bold">{index + 1}. {porte.titre}</h3>
-                <p className="small text-body-secondary mb-0">{porte.accroche}</p>
-              </div>
-            </div>
           </div>
         ))}
       </div>
@@ -134,9 +102,13 @@ export default function Aide() {
         ))}
       </div>
 
-      <div className="d-flex flex-wrap gap-2">
+      <div className="d-flex flex-wrap align-items-center gap-2">
         <Link href="/" className="btn btn-primary rounded-pill">Retour au marché</Link>
-        <Link href="/inscription" className="btn btn-outline-primary rounded-pill">Devenir vendeur</Link>
+        <span className="small text-body-secondary">
+          Vous voulez vendre ? La documentation vendeur est dans{" "}
+          <Link href={HREF_VITRINE_OFFICIELLE}>la vitrine officielle Envolia</Link>,
+          première vitrine du marché.
+        </span>
       </div>
     </main>
   );
