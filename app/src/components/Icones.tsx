@@ -180,3 +180,24 @@ export const IconeAmpoule = (p: Props) => (
 export const IconeImport = (p: Props) => (
   <Base {...p}><path d="M12 3v10" /><path d="m7.5 9 4.5 4.5L16.5 9" /><path d="M4 16.5V19a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-2.5" /></Base>
 );
+
+/** Loupe : recherche marketplace. */
+export const IconeRecherche = (p: Props) => (
+  <Base {...p}><circle cx="11" cy="11" r="7" /><path d="m20.5 20.5-4.6-4.6" /></Base>
+);
+/** Maison : accueil / flux. */
+export const IconeAccueil = (p: Props) => (
+  <Base {...p}><path d="m4 11 8-7 8 7" /><path d="M6 9.5V20h12V9.5" /><path d="M10 20v-5h4v5" /></Base>
+);
+/** Bulle : messages. */
+export const IconeMessage = (p: Props) => (
+  <Base {...p}><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9A1.5 1.5 0 0 1 18.5 16H9l-5 4v-14.5Z" /></Base>
+);
+/** Personne : profil. */
+export const IconeProfil = (p: Props) => (
+  <Base {...p}><circle cx="12" cy="8" r="4" /><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" /></Base>
+);
+/** Livre ouvert : aide / documentation. */
+export const IconeAide = (p: Props) => (
+  <Base {...p}><path d="M12 6c-1.8-1.6-4.2-2-8-2v14c3.8 0 6.2.4 8 2 1.8-1.6 4.2-2 8-2V4c-3.8 0-6.2.4-8 2Z" /><path d="M12 6v14" /></Base>
+);
