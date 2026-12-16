@@ -10,6 +10,7 @@ import { urlPartageProduit } from "@/lib/partage";
 import { auth } from "@/lib/auth";
 import { formatPrix, lireTheme, produitPublic } from "@/lib/catalogue";
 import { avisProduit, favorisIds, noteMoyenneProduit } from "@/lib/interactions";
+import { actionOuvrirConversation } from "@/lib/actions-client";
 import { libelleLivraison } from "@/lib/tarification";
 import { descriptionMeta, imageOg, urlSite } from "@/lib/seo";
 
@@ -136,11 +137,11 @@ export default async function FicheProduit({
               src={produit.photos[0]}
               alt={produit.nom}
               className="img-fluid rounded w-100"
-              style={{ aspectRatio: "4 / 3", objectFit: "cover" }}
+              style={{ aspectRatio: "1 / 1", objectFit: "cover" }}
             />
           ) : (
             <div
-              className="ratio ratio-4x3 bg-body-secondary rounded"
+              className="ratio ratio-1x1 bg-body-secondary rounded"
               role="img"
               aria-label="Image du produit"
             />
@@ -200,6 +201,18 @@ export default async function FicheProduit({
               connecte={connecte}
               libelle
             />
+            {!estProprietaire &&
+              (connecte ? (
+                <form action={actionOuvrirConversation.bind(null, slug)}>
+                  <button type="submit" className="btn btn-outline-primary">
+                    Envoyer un message
+                  </button>
+                </form>
+              ) : (
+                <Link href="/connexion" className="btn btn-outline-primary">
+                  Envoyer un message
+                </Link>
+              ))}
           </div>
           <div className="mt-4" style={{ maxWidth: "28rem" }}>
             <h2 className="h6 fw-bold">Partager ce produit</h2>
