@@ -25,8 +25,19 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr">
+    <html lang="fr" suppressHydrationWarning>
       <body>
+        {/* Thème avant le premier affichage : choix mémorisé, sinon système.
+            Évite tout flash clair/sombre au chargement. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){try{var t=localStorage.getItem('envolia-theme');" +
+              "if(t!=='dark'&&t!=='light'){var m=document.cookie.match(/(?:^|; )envolia-theme=(dark|light)/);t=m?m[1]:null;}" +
+              "if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}" +
+              "document.documentElement.setAttribute('data-bs-theme',t);}catch(e){}})();",
+          }}
+        />
         <Navbar />
         {children}
         <footer className="border-top bg-body-tertiary mt-0">
