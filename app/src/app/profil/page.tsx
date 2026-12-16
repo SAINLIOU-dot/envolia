@@ -68,7 +68,7 @@ export default async function Profil() {
                 src={user.avatar}
                 alt={`Photo de profil de ${nom}`}
                 className="rounded-circle border border-4 border-white shadow"
-                style={{ width: 112, height: 112, objectFit: "cover", background: "#fff" }}
+                style={{ width: 112, height: 112, objectFit: "cover", background: "var(--bs-body-bg)" }}
               />
             ) : (
               <span
