@@ -201,3 +201,11 @@ export const IconeProfil = (p: Props) => (
 export const IconeAide = (p: Props) => (
   <Base {...p}><path d="M12 6c-1.8-1.6-4.2-2-8-2v14c3.8 0 6.2.4 8 2 1.8-1.6 4.2-2 8-2V4c-3.8 0-6.2.4-8 2Z" /><path d="M12 6v14" /></Base>
 );
+/** Lune : passer en mode sombre. */
+export const IconeLune = (p: Props) => (
+  <Base {...p}><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" /></Base>
+);
+/** Soleil : repasser en mode clair. */
+export const IconeSoleil = (p: Props) => (
+  <Base {...p}><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19" /></Base>
+);

@@ -3,6 +3,7 @@ import { auth, signOut } from "@/lib/auth";
 import { nombreArticlesPanier } from "@/lib/panier";
 import { prisma } from "@/lib/prisma";
 import { initiales, nomAffiche } from "@/lib/profil";
+import BoutonTheme from "@/components/BoutonTheme";
 import {
   IconeAccueil,
   IconeAide,
@@ -77,6 +78,7 @@ export default async function Navbar() {
           </Link>
 
           <div className="ms-auto d-flex align-items-center gap-1 gap-md-2 flex-nowrap">
+            <BoutonTheme />
             {connecte && (
               <>
                 <Link href="/favoris" className="btn btn-light rounded-circle p-2 lh-1" aria-label="Mes favoris" title="Mes favoris">
