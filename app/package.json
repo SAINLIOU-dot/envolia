@@ -34,7 +34,7 @@
     "db:seed": "node prisma/seed.mjs",
     "test:isolation": "tsx --test tests/isolation.test.mts",
     "test:commandes": "tsx --test tests/commandes.test.mts",
-    "test": "tsx --test --test-concurrency=1 tests/blocs.test.mts tests/designs.test.mts tests/isolation.test.mts tests/commandes.test.mts tests/sprint4.test.mts tests/livraison-promo.test.mts tests/badge-import-conseils.test.mts tests/marketing-variantes-domaine.test.mts tests/sorties-financement-admin.test.mts tests/tarifs.test.mts tests/tremplin.test.mts tests/profil.test.mts tests/admin-console.test.mts tests/vitrine-officielle.test.mts",
+    "test": "tsx --test --test-concurrency=1 tests/blocs.test.mts tests/designs.test.mts tests/isolation.test.mts tests/commandes.test.mts tests/sprint4.test.mts tests/livraison-promo.test.mts tests/badge-import-conseils.test.mts tests/marketing-variantes-domaine.test.mts tests/sorties-financement-admin.test.mts tests/tarifs.test.mts tests/tremplin.test.mts tests/profil.test.mts tests/admin-console.test.mts tests/vitrine-officielle.test.mts tests/theme.test.mts",
     "test:sprint4": "tsx --test tests/sprint4.test.mts",
     "test:blocs": "tsx --test tests/blocs.test.mts",
     "test:designs": "tsx --test tests/designs.test.mts",
@@ -44,7 +44,8 @@
     "test:sorties-financement-admin": "tsx --test tests/sorties-financement-admin.test.mts",
     "test:tarifs": "tsx --test tests/tarifs.test.mts",
     "admin:creer": "node scripts/creer-admin.mjs",
-    "test:admin-console": "tsx --test tests/admin-console.test.mts"
+    "test:admin-console": "tsx --test tests/admin-console.test.mts",
+    "test:theme": "tsx --test tests/theme.test.mts"
   },
   "version": "0.1.0"
 }
