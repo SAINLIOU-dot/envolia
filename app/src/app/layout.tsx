@@ -48,10 +48,9 @@ export default function RootLayout({
                 <h2 className="h6 fw-bold">Plateforme</h2>
                 <ul className="list-unstyled mb-0 d-grid gap-1">
                   <li><a href="/" className="text-body-secondary text-decoration-none">Le marché</a></li>
-                  <li><a href="/aide" className="text-body-secondary text-decoration-none">Découvrir et aide</a></li>
+                  <li><a href="/aide" className="text-body-secondary text-decoration-none">Aide</a></li>
+                  <li><a href="/vitrine-envolia" className="text-body-secondary text-decoration-none">Vitrine officielle Envolia</a></li>
                   <li><a href="/inscription" className="text-body-secondary text-decoration-none">Devenir vendeur</a></li>
-                  <li><a href="/tremplin" className="text-body-secondary text-decoration-none">Le tremplin</a></li>
-                  <li><a href="/tarifs" className="text-body-secondary text-decoration-none">Tarifs</a></li>
                 </ul>
               </nav>
               <nav className="col-6 col-md-2" aria-label="Mon compte">

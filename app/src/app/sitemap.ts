@@ -15,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/`, changeFrequency: "daily", priority: 1 },
     { url: `${base}/inscription`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${base}/aide`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${base}/vitrine-envolia`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${base}/tarifs`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/tremplin`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${base}/mentions-legales`, changeFrequency: "yearly", priority: 0.3 },

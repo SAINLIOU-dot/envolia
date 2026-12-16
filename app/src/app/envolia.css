@@ -143,3 +143,14 @@ a:not(.btn):not(.nav-link):not(.navbar-brand):not(.dropdown-item):not(.page-link
 }
 .barre-mobile a small { font-size: 0.68rem; }
 @media (max-width: 991.98px) { body { padding-bottom: 4.2rem; } }
+
+/* Vitrine officielle épinglée, première du flux */
+.carte-vitrine-officielle {
+  background: linear-gradient(120deg, #2f6fed 0%, #1d4fc4 70%, #173f9e 100%);
+  box-shadow: var(--bs-box-shadow-sm);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.carte-vitrine-officielle:hover { transform: translateY(-2px); box-shadow: var(--bs-box-shadow); }
+.vitrine-officielle-entete {
+  background: linear-gradient(120deg, #2f6fed 0%, #1d4fc4 70%, #173f9e 100%);
+}

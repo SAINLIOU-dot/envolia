@@ -1,5 +1,7 @@
 import Link from "next/link";
 import CarteProduit from "@/components/CarteProduit";
+import CarteVitrineOfficielle from "@/components/CarteVitrineOfficielle";
+import { vitrineOfficielleVisible } from "@/lib/vitrine-officielle";
 import { IconeRecherche } from "@/components/Icones";
 import { auth } from "@/lib/auth";
 import { categoriesMarketplace, produitsMarketplace } from "@/lib/catalogue";
@@ -11,9 +13,11 @@ export const dynamic = "force-dynamic";
 
 /**
  * Accueil client épuré, inspiré Facebook Marketplace / Instagram Shop :
- * recherche, catégories en pastilles, flux de cartes. Toute la
- * documentation (tremplin, tarifs, portes, incubation) vit dans
- * l'espace /aide, hors du parcours d'achat.
+ * recherche, catégories en pastilles, flux de cartes produits, sans
+ * pourcentage ni documentation vendeur. La première vitrine du flux
+ * est toujours la vitrine officielle Envolia (/vitrine-envolia), qui
+ * porte la documentation vendeur ; elle est masquée dès qu'une
+ * recherche ou une catégorie précise est active.
  */
 export default async function Accueil({
   searchParams,
@@ -113,6 +117,13 @@ export default async function Accueil({
         )}
       </section>
 
+      {/* Première vitrine du flux, toujours épinglée : documentation vendeur */}
+      {vitrineOfficielleVisible(q, categorie) && (
+        <section className="container pt-4" aria-label="Vitrine officielle Envolia">
+          <CarteVitrineOfficielle />
+        </section>
+      )}
+
       {/* Les plus vendues, intégrées au flux en rangée défilante */}
       {plusVendues.length > 0 && (
         <section id="plus-vendues" className="container pt-4">
@@ -175,22 +186,8 @@ export default async function Accueil({
         )}
       </section>
 
-      {/* Bande fine vendeur : la documentation est dans /aide */}
       <section className="container pb-5">
-        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 border rounded-pill px-4 py-2 bg-body">
-          <span className="small fw-medium">
-            Vous créez ou fabriquez ? Vendez sur Envolia, sans abonnement.
-          </span>
-          <span className="d-flex gap-2">
-            <Link href={connecte ? "/dashboard/devenir-vendeur" : "/inscription"} className="btn btn-primary btn-sm rounded-pill">
-              Devenir vendeur
-            </Link>
-            <Link href="/aide" className="btn btn-outline-secondary btn-sm rounded-pill">
-              Comment ça marche
-            </Link>
-          </span>
-        </div>
-        <p className="small text-body-secondary text-center mt-3 mb-0">
+        <p className="small text-body-secondary text-center mb-0">
           Phase pilote : les paiements fonctionnent en simulation, aucun argent
           réel ne circule pour l&apos;instant.
         </p>
