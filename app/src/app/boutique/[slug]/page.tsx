@@ -94,7 +94,7 @@ export default async function Vitrine({
       <header
         className="border-bottom"
         style={{
-          background: `linear-gradient(120deg, ${theme.couleur}14 0%, #ffffff 55%, ${theme.couleur}0d 100%)`,
+          background: `linear-gradient(120deg, ${theme.couleur}14 0%, var(--bs-body-bg) 55%, ${theme.couleur}0d 100%)`,
         }}
       >
         <div className="container py-4">
