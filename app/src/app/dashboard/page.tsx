@@ -83,6 +83,9 @@ export default async function Dashboard() {
                   <Link href="/dashboard/commandes" className="btn btn-outline-primary">
                     Commandes reçues
                   </Link>
+                  <Link href="/dashboard/shorts" className="btn btn-outline-primary">
+                    Mes Shorts
+                  </Link>
                   <Link href="/dashboard/codes-promo" className="btn btn-outline-primary">
                     Codes promo
                   </Link>
