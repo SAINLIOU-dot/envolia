@@ -209,3 +209,20 @@ export const IconeLune = (p: Props) => (
 export const IconeSoleil = (p: Props) => (
   <Base {...p}><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19" /></Base>
 );
+
+/** Short : lecture vidéo verticale, façon Reels/Shorts. */
+export const IconeShort = (p: Props) => (
+  <Base {...p}><rect x="6" y="2.5" width="12" height="19" rx="3" /><path d="m10.5 9 4.5 3-4.5 3Z" fill="currentColor" stroke="none" /></Base>
+);
+/** Haut-parleur avec ondes : son activé. */
+export const IconeSon = (p: Props) => (
+  <Base {...p}><path d="M4 10v4h3l5 4V6l-5 4H4Z" /><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10" /></Base>
+);
+/** Haut-parleur barré : son coupé. */
+export const IconeSonCoupe = (p: Props) => (
+  <Base {...p}><path d="M4 10v4h3l5 4V6l-5 4H4Z" /><path d="m16 10 5 5M21 10l-5 5" /></Base>
+);
+/** Œil : compteur de vues. */
+export const IconeOeil = (p: Props) => (
+  <Base {...p}><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="3" /></Base>
+);

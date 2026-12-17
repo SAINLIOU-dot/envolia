@@ -12,6 +12,7 @@ import {
   IconePanier,
   IconeProduits,
   IconeProfil,
+  IconeShort,
 } from "@/components/Icones";
 
 /**
@@ -67,6 +68,9 @@ export default async function Navbar() {
             <span className="d-none d-sm-inline">Envolia</span>
           </Link>
 
+          <Link href="/shorts" className="btn btn-link btn-sm text-body-secondary text-nowrap d-inline-flex align-items-center gap-1">
+            <IconeShort taille={18} /> Shorts
+          </Link>
           <Link href="/aide" className="btn btn-link btn-sm text-body-secondary text-nowrap d-inline-flex align-items-center gap-1">
             <IconeAide taille={18} /> Aide
           </Link>
@@ -142,6 +146,10 @@ export default async function Navbar() {
         <Link href="/" aria-label="Accueil">
           <IconeAccueil taille={22} />
           <small>Accueil</small>
+        </Link>
+        <Link href="/shorts" aria-label="Shorts">
+          <IconeShort taille={22} />
+          <small>Shorts</small>
         </Link>
         <Link href={connecte ? "/favoris" : "/connexion"} aria-label="Favoris">
           <IconeCoeur taille={22} />
