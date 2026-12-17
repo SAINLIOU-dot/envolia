@@ -60,6 +60,7 @@ model User {
   conversations Conversation[] @relation("ConversationsClient")
   messages     Message[]
   adminLogs    AdminLog[] @relation("AdminLogAdmin")
+  shortLikes   ShortLike[]
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 }
@@ -107,6 +108,7 @@ model Shop {
   delaiExpeditionJours Int     @default(3)
   politiqueRetours     String?
   products        Product[]
+  shorts          Short[]
   promoCodes      PromoCode[]
   orders          Order[]
   domains         Domain[]
@@ -140,6 +142,7 @@ model Product {
   orderItems  OrderItem[]
   favorites   Favorite[]
   reviews     Review[]
+  shorts      Short[]
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
 
@@ -344,4 +347,36 @@ model PromoCode {
 
   @@unique([shopId, code])
   @@index([shopId, actif])
+}
+
+model Short {
+  // Short vendeur : courte vidéo verticale publicitaire (façon Reels/Shorts).
+  // MVP gratuit : videoUrl = URL https mp4/webm OU data URL bornée en base
+  // (comme les images) ; migration future vers stockage objet quand budget.
+  id          String      @id @default(cuid())
+  shopId      String
+  shop        Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  titre       String
+  description String?
+  videoUrl    String
+  produitId   String?
+  produit     Product?    @relation(fields: [produitId], references: [id], onDelete: SetNull)
+  vues        Int         @default(0)
+  likes       ShortLike[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([createdAt])
+  @@index([shopId, createdAt])
+}
+
+model ShortLike {
+  userId    String
+  shortId   String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  short     Short    @relation(fields: [shortId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, shortId])
+  @@index([shortId])
 }
