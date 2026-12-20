@@ -75,3 +75,17 @@ export const SECTIONS_DOCUMENTATION: SectionDocumentation[] = [
     libelleLien: "Lire les réponses",
   },
 ];
+
+/** Validation pure d'une section modifiée depuis l'admin. */
+export function validerSectionVitrine(brut: {
+  titre: string; accroche: string; href: string; libelleLien: string; ordre: string;
+}): { succes: true; donnees: { titre: string; accroche: string; href: string; libelleLien: string; ordre: number } } | { succes: false; erreur: string } {
+  const titre = brut.titre.trim(), accroche = brut.accroche.trim(), href = brut.href.trim(), libelleLien = brut.libelleLien.trim();
+  if (titre.length < 3 || titre.length > 80) return { succes: false, erreur: "Titre : 3 à 80 caractères." };
+  if (accroche.length < 10 || accroche.length > 280) return { succes: false, erreur: "Accroche : 10 à 280 caractères." };
+  if (!/^(\/|#|https:\/\/)/.test(href) || href.length > 300) return { succes: false, erreur: "Lien : doit commencer par /, # ou https://." };
+  if (libelleLien.length < 3 || libelleLien.length > 60) return { succes: false, erreur: "Libellé du lien : 3 à 60 caractères." };
+  const ordre = Number(brut.ordre);
+  if (!Number.isInteger(ordre) || ordre < 0 || ordre > 99) return { succes: false, erreur: "Ordre : entier entre 0 et 99." };
+  return { succes: true, donnees: { titre, accroche, href, libelleLien, ordre } };
+}

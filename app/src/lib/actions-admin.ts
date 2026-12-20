@@ -12,6 +12,7 @@ import {
 } from "./admin";
 import { auth } from "./auth";
 import { prisma } from "./prisma";
+import { validerSectionVitrine } from "./vitrine-officielle";
 
 /**
  * Actions admin : rôle relu en base à chaque appel (jamais le seul JWT),
@@ -91,4 +92,31 @@ export async function revelerEmail(
   } catch {
     return { erreur: "Révélation impossible." };
   }
+}
+
+
+/** Modification d'une section de la vitrine officielle (admin, journalisée). */
+export async function modifierSectionVitrine(sectionId: string, formData: FormData) {
+  const admin = await adminConnecte();
+  const lu = validerSectionVitrine({
+    titre: String(formData.get("titre") ?? ""),
+    accroche: String(formData.get("accroche") ?? ""),
+    href: String(formData.get("href") ?? ""),
+    libelleLien: String(formData.get("libelleLien") ?? ""),
+    ordre: String(formData.get("ordre") ?? ""),
+  });
+  if (!lu.succes) redirect(`/admin?section=vitrine&erreur=${encodeURIComponent(lu.erreur)}`);
+  const visible = formData.get("visible") === "on";
+  await prisma.sectionVitrineOfficielle.upsert({
+    where: { id: sectionId },
+    update: { ...lu.donnees, visible },
+    create: { id: sectionId, ...lu.donnees, visible },
+  });
+  await prisma.adminLog.create({
+    data: { adminId: admin.id, action: "vitrine.modifier", cibleType: "SectionVitrineOfficielle", cibleId: sectionId, detail: lu.donnees.titre },
+  });
+  revalidatePath("/vitrine-envolia");
+  revalidatePath("/");
+  revalidatePath("/admin");
+  redirect("/admin?section=vitrine&vitrine=1");
 }
