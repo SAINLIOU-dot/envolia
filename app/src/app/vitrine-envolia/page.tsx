@@ -15,7 +15,7 @@ import {
   formatEuros,
   formatPct,
 } from "@/lib/tremplin";
-import { SECTIONS_DOCUMENTATION } from "@/lib/vitrine-officielle";
+import { sectionsVitrineOfficielle } from "@/lib/vitrine-officielle-db";
 
 export const metadata: Metadata = {
   title: "Vitrine officielle Envolia — documentation vendeurs",
@@ -39,7 +39,8 @@ const ICONES_SECTIONS = [
  * boutique : rien n'est à vendre ici, chaque section ouvre la page
  * de documentation correspondante (/tremplin, /tarifs).
  */
-export default function VitrineOfficielle() {
+export default async function VitrineOfficielle() {
+  const sections = await sectionsVitrineOfficielle();
   const taux = tauxAffiches();
   const exemple = exempleCommission(taux);
   const faq = [
@@ -127,8 +128,8 @@ export default function VitrineOfficielle() {
         {/* Les sections de documentation, comme les produits d'une vitrine */}
         <h2 className="h4 fw-bold mb-3">La documentation, section par section</h2>
         <div className="row g-3 mb-5">
-          {SECTIONS_DOCUMENTATION.map((section, index) => {
-            const Icone = ICONES_SECTIONS[index];
+          {sections.map((section, index) => {
+            const Icone = ICONES_SECTIONS[index % ICONES_SECTIONS.length];
             return (
               <div className="col-md-6" key={section.id}>
                 <Link
