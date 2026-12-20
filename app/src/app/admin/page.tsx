@@ -17,7 +17,9 @@ import {
   changerRole,
   changerStatutSortie,
   desactiverDomaine,
+  modifierSectionVitrine,
 } from "@/lib/actions-admin";
+import { sectionsVitrineAdmin } from "@/lib/vitrine-officielle-db";
 import { formatPrix } from "@/lib/catalogue";
 import { LIBELLES_STATUT } from "@/lib/commandes";
 import {
@@ -36,6 +38,7 @@ const SECTIONS = [
   ["commandes", "Commandes"],
   ["services", "Services"],
   ["sorties", "Demandes de sortie"],
+  ["vitrine", "Vitrine officielle"],
   ["journal", "Journal d'audit"],
 ] as const;
 
@@ -58,6 +61,7 @@ const LIBELLES_ACTION: Record<string, string> = {
   "domaine.desactiver": "Désactivation de domaine",
   "sortie.statut": "Statut de demande de sortie",
   "email.reveler": "Révélation d'e-mail",
+  "vitrine.modifier": "Vitrine officielle modifiée",
 };
 
 function GraphiqueBarres({
@@ -180,6 +184,11 @@ export default async function Admin({
           Statut de la demande de sortie mis à jour.
         </div>
       )}
+      {sp.vitrine && (
+        <div className="alert alert-success" role="alert">
+          Section de la vitrine officielle mise à jour (action journalisée).
+        </div>
+      )}
       {sp.domaine && (
         <div className="alert alert-success" role="alert">
           Domaine {sp.domaine === "actif" ? "activé : il sert maintenant la vitrine du vendeur." : "remis en attente."}
@@ -222,6 +231,7 @@ export default async function Admin({
           )}
           {section === "services" && <SectionServices role={admin.role} />}
           {section === "sorties" && <SectionSorties role={admin.role} />}
+          {section === "vitrine" && <SectionVitrine />}
           {section === "journal" && (
             <SectionJournal role={admin.role} page={page} />
           )}
@@ -971,5 +981,65 @@ async function SectionJournal({ role, page }: { role: string; page: number }) {
         </p>
       </div>
     </div>
+  );
+}
+
+
+async function SectionVitrine() {
+  const sections = await sectionsVitrineAdmin();
+  return (
+    <>
+      <h2 className="h5 fw-bold">Vitrine officielle</h2>
+      <p className="text-body-secondary">
+        Les sections affichées sur <Link href="/vitrine-envolia">/vitrine-envolia</Link>,
+        toujours première du flux. Modifiez titre, accroche, lien, ordre et
+        visibilité ; chaque enregistrement est journalisé.
+      </p>
+      <div className="d-grid gap-3">
+        {sections.map((section) => (
+          <form
+            key={section.id}
+            action={modifierSectionVitrine.bind(null, section.id)}
+            className="card shadow-sm"
+          >
+            <div className="card-body">
+              <div className="d-flex justify-content-between align-items-center mb-2">
+                <strong>{section.titre}</strong>
+                <span className="badge text-bg-secondary">{section.id}</span>
+              </div>
+              <div className="row g-2">
+                <div className="col-md-6">
+                  <label className="form-label" htmlFor={`titre-${section.id}`}>Titre</label>
+                  <input id={`titre-${section.id}`} name="titre" className="form-control" required minLength={3} maxLength={80} defaultValue={section.titre} />
+                </div>
+                <div className="col-md-6">
+                  <label className="form-label" htmlFor={`lien-${section.id}`}>Libellé du lien</label>
+                  <input id={`lien-${section.id}`} name="libelleLien" className="form-control" required minLength={3} maxLength={60} defaultValue={section.libelleLien} />
+                </div>
+                <div className="col-12">
+                  <label className="form-label" htmlFor={`accroche-${section.id}`}>Accroche</label>
+                  <textarea id={`accroche-${section.id}`} name="accroche" className="form-control" rows={2} required minLength={10} maxLength={280} defaultValue={section.accroche} />
+                </div>
+                <div className="col-md-6">
+                  <label className="form-label" htmlFor={`href-${section.id}`}>Lien (/, # ou https://)</label>
+                  <input id={`href-${section.id}`} name="href" className="form-control" required maxLength={300} defaultValue={section.href} />
+                </div>
+                <div className="col-md-3">
+                  <label className="form-label" htmlFor={`ordre-${section.id}`}>Ordre</label>
+                  <input id={`ordre-${section.id}`} name="ordre" type="number" min={0} max={99} className="form-control" required defaultValue={section.ordre} />
+                </div>
+                <div className="col-md-3 d-flex align-items-end">
+                  <div className="form-check form-switch">
+                    <input id={`visible-${section.id}`} name="visible" type="checkbox" className="form-check-input" defaultChecked={section.visible} />
+                    <label className="form-check-label" htmlFor={`visible-${section.id}`}>Visible</label>
+                  </div>
+                </div>
+              </div>
+              <button type="submit" className="btn btn-primary mt-3">Enregistrer</button>
+            </div>
+          </form>
+        ))}
+      </div>
+    </>
   );
 }
