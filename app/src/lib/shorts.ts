@@ -8,9 +8,9 @@ import { prisma } from "./prisma";
  * Migration future vers un stockage objet quand le budget le permettra.
  */
 
-export const MAX_VIDEO_OCTETS = 8 * 1024 * 1024; // 8 Mo
+export const MAX_VIDEO_OCTETS = 3 * 1024 * 1024; // 8 Mo
 // 8 Mo en base64 ≈ 10,7 millions de caractères + préfixe data URL.
-export const MAX_VIDEO_CHARS = 11_000_000;
+export const MAX_VIDEO_CHARS = 4_200_000;
 
 const DATA_VIDEO_RE = /^data:video\/(mp4|webm);base64,[A-Za-z0-9+/=]+$/;
 
@@ -28,7 +28,7 @@ export function videoValide(valeur: string): boolean {
 }
 
 export const MESSAGE_VIDEO_INVALIDE =
-  "Vidéo invalide : collez une URL https://… se terminant en .mp4 ou .webm, ou téléversez un fichier MP4/WebM de 8 Mo maximum.";
+  "Vidéo invalide : collez une URL https://… se terminant en .mp4 ou .webm, ou téléversez un fichier MP4/WebM de 3 Mo maximum.";
 
 export type DonneesShort = {
   titre: string;
