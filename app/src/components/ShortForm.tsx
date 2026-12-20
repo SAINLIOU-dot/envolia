@@ -7,7 +7,7 @@ import type { EtatFormulaire } from "@/lib/actions";
 
 /**
  * Formulaire de publication d'un short : URL https mp4/webm OU upload
- * fichier (8 Mo max, mp4/webm) converti en data URL, comme les images.
+ * fichier (3 Mo max, mp4/webm) converti en data URL, comme les images.
  * Limite honnête affichée : stockage en base au MVP, pas de transcodage —
  * filmez en vertical 9:16, court (30 à 60 secondes).
  */
@@ -34,7 +34,7 @@ export default function ShortForm({
     }
     if (fichier.size > MAX_VIDEO_OCTETS) {
       setErreurFichier(
-        `Fichier trop lourd (${(fichier.size / 1024 / 1024).toFixed(1)} Mo) : 8 Mo maximum. Raccourcissez la vidéo ou collez une URL https.`,
+        `Fichier trop lourd (${(fichier.size / 1024 / 1024).toFixed(1)} Mo) : 3 Mo maximum. Raccourcissez la vidéo ou collez une URL https.`,
       );
       return;
     }
@@ -70,7 +70,7 @@ export default function ShortForm({
         <textarea id="short-description" name="description" className="form-control" rows={2} maxLength={280} placeholder="Ce que le client doit retenir, en une ou deux phrases." />
       </div>
       <div className="mb-3">
-        <label className="form-label" htmlFor="short-fichier">Vidéo verticale (MP4 ou WebM, 8 Mo maximum)</label>
+        <label className="form-label" htmlFor="short-fichier">Vidéo verticale (MP4 ou WebM, 3 Mo maximum)</label>
         <input
           id="short-fichier"
           type="file"
