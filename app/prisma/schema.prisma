@@ -380,3 +380,20 @@ model ShortLike {
   @@id([userId, shortId])
   @@index([shortId])
 }
+
+model SectionVitrineOfficielle {
+  // Section de la vitrine officielle, modifiable depuis /admin.
+  // Seedée par migration avec les 5 sections historiques ; la page
+  // publique retombe sur SECTIONS_DOCUMENTATION si table vide/erreur.
+  id          String   @id
+  titre       String
+  accroche    String
+  href        String
+  libelleLien String
+  ordre       Int      @default(0)
+  visible     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([ordre])
+}
