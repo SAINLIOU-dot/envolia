@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   HREF_VITRINE_OFFICIELLE,
   SECTIONS_DOCUMENTATION,
+  validerSectionVitrine,
   vitrineOfficielleVisible,
 } from "../src/lib/vitrine-officielle.ts";
 
@@ -29,4 +30,12 @@ test("sections documentation vers les pages existantes", () => {
     assert.ok(section.titre.length > 0);
     assert.ok(section.accroche.length > 0);
   }
+});
+
+test("validation section vitrine admin", () => {
+  const ok = validerSectionVitrine({ titre: "Tarifs", accroche: "Commission seule, sans abonnement.", href: "/tarifs", libelleLien: "Voir", ordre: "2" });
+  assert.equal(ok.succes, true);
+  assert.equal(validerSectionVitrine({ titre: "x", accroche: "Commission seule, sans abonnement.", href: "/tarifs", libelleLien: "Voir", ordre: "2" }).succes, false);
+  assert.equal(validerSectionVitrine({ titre: "Tarifs", accroche: "Commission seule, sans abonnement.", href: "javascript:alert(1)", libelleLien: "Voir", ordre: "2" }).succes, false);
+  assert.equal(validerSectionVitrine({ titre: "Tarifs", accroche: "Commission seule, sans abonnement.", href: "/tarifs", libelleLien: "Voir", ordre: "100" }).succes, false);
 });
