@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import BadgeRole from "@/components/BadgeRole";
 import { conversationsClient } from "@/lib/interactions";
 
 export const metadata = { title: "Mes messages — Envolia" };
@@ -30,7 +31,8 @@ export default async function Messages() {
               className="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-2"
             >
               <span>
-                <strong>{c.shop.nom}</strong>
+                <strong>{c.shop.nom}</strong>{" "}
+                <BadgeRole role={c.shop.owner.role} />
                 {c.messages[0] && (
                   <span className="d-block text-body-secondary text-truncate" style={{ maxWidth: "32rem" }}>
                     {c.messages[0].texte}
