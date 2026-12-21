@@ -3,13 +3,14 @@
 import { useActionState, useRef } from "react";
 import type { EtatFormulaire } from "@/lib/actions";
 import { actionEnvoyerMessage } from "@/lib/actions-client";
+import BadgeRole from "@/components/BadgeRole";
 
 type MessageAffiche = {
   id: string;
   texte: string;
   createdAt: Date;
   auteurId: string;
-  auteur: { prenom: string | null; nom: string | null };
+  auteur: { prenom: string | null; nom: string | null; role: string };
 };
 
 /** Fil de conversation : mes messages à droite, ceux de l'autre à gauche. */
@@ -45,6 +46,12 @@ export function FilConversation({
                   {mien
                     ? "Vous"
                     : [m.auteur.prenom, m.auteur.nom].filter(Boolean).join(" ") || "Interlocuteur"}
+                  {!mien && (
+                    <>
+                      {" "}
+                      <BadgeRole role={m.auteur.role} />
+                    </>
+                  )}
                   {" · "}
                   {new Date(m.createdAt).toLocaleString("fr-FR", {
                     day: "2-digit",

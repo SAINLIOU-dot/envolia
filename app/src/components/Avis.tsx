@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import type { EtatFormulaire } from "@/lib/actions";
 import { actionDeposerAvis } from "@/lib/actions-client";
+import BadgeRole from "@/components/BadgeRole";
 import { IconeEtoile } from "@/components/Icones";
 
 /** Étoiles d'affichage d'une note (1-5), lecture seule. */
@@ -48,7 +49,7 @@ type AvisAffiche = {
   note: number;
   commentaire: string | null;
   createdAt: Date;
-  author: { prenom: string | null; nom: string | null };
+  author: { prenom: string | null; nom: string | null; role: string };
   product?: { nom: string } | null;
 };
 
@@ -70,6 +71,7 @@ export function ListeAvis({ avis }: { avis: AvisAffiche[] }) {
             <strong>
               {[a.author.prenom, a.author.nom].filter(Boolean).join(" ") || "Client Envolia"}
             </strong>
+            <BadgeRole role={a.author.role} />
             <small className="text-body-secondary">
               {new Date(a.createdAt).toLocaleDateString("fr-FR")}
               {a.product ? ` · sur « ${a.product.nom} »` : ""}
