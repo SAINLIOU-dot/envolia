@@ -8,7 +8,7 @@ export const LIBELLES_ROLE: Record<string, string> = {
   CLIENT: "Client",
   SELLER: "Vendeur",
   INCUBATED_SELLER: "Vendeur incubé",
-  ADMIN: "Administrateur",
+  ADMIN: "Admin",
 };
 
 export function libelleRole(role: string): string {
