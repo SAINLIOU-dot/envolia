@@ -332,3 +332,60 @@ a:not(.btn):not(.nav-link):not(.navbar-brand):not(.dropdown-item):not(.page-link
   .flux-shorts { height: calc(100dvh - 62px - 4.2rem); }
   .video-short { width: 100%; }
 }
+
+/* --- Console d'administration : back-office SaaS --- */
+.admin-entete {
+  background: var(--envolia-degrade);
+  border-radius: var(--bs-border-radius-xl);
+  color: #fff;
+  box-shadow: var(--bs-box-shadow-sm);
+}
+.admin-entete .text-body-secondary { color: rgba(255,255,255,.82) !important; }
+.admin-nav { position: sticky; top: 5rem; }
+.admin-nav .nav-link {
+  display: flex; align-items: center; gap: .65rem;
+  color: var(--bs-body-color); font-weight: 600;
+  border-radius: .7rem; padding: .65rem .8rem;
+}
+.admin-nav .nav-link svg { color: var(--bs-secondary-color); flex: 0 0 auto; }
+.admin-nav .nav-link:hover { background: var(--bs-tertiary-bg); }
+.admin-nav .nav-link.active { background: var(--bs-primary); color: #fff; box-shadow: 0 4px 14px rgba(47,111,237,.28); }
+.admin-nav .nav-link.active svg { color: #fff; }
+.admin-carte { border: 1px solid var(--bs-border-color); border-radius: var(--bs-border-radius-lg); box-shadow: var(--bs-box-shadow-sm); overflow: hidden; }
+.admin-carte > .card-header {
+  display: flex; align-items: center; gap: .65rem;
+  background: var(--bs-tertiary-bg); border-bottom: 1px solid var(--bs-border-color);
+  font-weight: 700; padding: .9rem 1.1rem;
+}
+.admin-icone {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.4rem; height: 2.4rem; border-radius: .75rem; flex: 0 0 auto;
+  background: rgba(var(--bs-primary-rgb), .12); color: var(--bs-primary);
+}
+.admin-kpi { transition: transform .15s ease, box-shadow .15s ease; }
+.admin-kpi:hover { transform: translateY(-2px); box-shadow: var(--bs-box-shadow); }
+.admin-kpi .valeur { font-size: 1.65rem; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; }
+.admin-table thead th {
+  font-size: .72rem; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--bs-secondary-color); white-space: nowrap;
+}
+.admin-table tbody tr { transition: background-color .12s ease; }
+.admin-vide {
+  text-align: center; padding: 2.2rem 1rem; color: var(--bs-secondary-color);
+  border: 1px dashed var(--bs-border-color); border-radius: var(--bs-border-radius-lg);
+  background: var(--bs-tertiary-bg);
+}
+.admin-vide .admin-icone { width: 3rem; height: 3rem; margin-bottom: .6rem; }
+.badge-role-admin { background: var(--bs-primary); color: #fff; }
+.badge-role-vendeur { background: rgba(25,135,84,.14); color: #146c43; }
+.badge-role-incube { background: rgba(111,66,193,.14); color: #59359a; }
+.badge-role-client { background: var(--bs-secondary-bg); color: var(--bs-secondary-color); }
+[data-bs-theme="dark"] .badge-role-vendeur { color: #75b798; }
+[data-bs-theme="dark"] .badge-role-incube { color: #c29ffa; }
+[data-bs-theme="dark"] .admin-entete { box-shadow: var(--bs-box-shadow); }
+@media (max-width: 767.98px) {
+  .admin-nav { position: static; }
+  .admin-nav .nav { flex-direction: row !important; flex-wrap: nowrap; overflow-x: auto; padding-bottom: .35rem; scrollbar-width: none; }
+  .admin-nav .nav::-webkit-scrollbar { display: none; }
+  .admin-nav .nav-link { white-space: nowrap; }
+}
