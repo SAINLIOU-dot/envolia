@@ -25,7 +25,7 @@ const LIBELLES_ROLE: Record<string, string> = {
   CLIENT: "Client",
   SELLER: "Vendeur",
   INCUBATED_SELLER: "Vendeur incubé",
-  ADMIN: "Administrateur",
+  ADMIN: "Admin",
 };
 
 export default async function Dashboard() {
