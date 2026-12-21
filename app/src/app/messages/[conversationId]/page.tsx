@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import BadgeRole from "@/components/BadgeRole";
 import { FilConversation, FormulaireMessage } from "@/components/Messagerie";
 import { auth } from "@/lib/auth";
 import { conversationAccessible, marquerMessagesLus } from "@/lib/interactions";
@@ -26,11 +27,17 @@ export default async function ConversationPage({
     ? [conversation.client.prenom, conversation.client.nom].filter(Boolean).join(" ") ||
       conversation.client.email
     : conversation.shop.nom;
+  const roleInterlocuteur = estVendeur
+    ? conversation.client.role
+    : conversation.shop.owner.role;
 
   return (
     <main className="container py-4" style={{ maxWidth: "52rem" }}>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-        <h1 className="h3 fw-bold mb-0">{interlocuteur}</h1>
+        <h1 className="h3 fw-bold mb-0 d-flex flex-wrap align-items-center gap-2">
+          {interlocuteur}
+          <BadgeRole role={roleInterlocuteur} />
+        </h1>
         <Link
           href={estVendeur ? "/dashboard/messages" : "/messages"}
           className="btn btn-outline-secondary"
