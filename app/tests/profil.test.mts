@@ -15,6 +15,7 @@ test("profil : nom affiché et initiales d'avatar", () => {
 test("profil : rôles et membre depuis", () => {
   assert.equal(libelleRole("SELLER"), "Vendeur");
   assert.equal(libelleRole("CLIENT"), "Client");
+  assert.equal(libelleRole("ADMIN"), "Admin");
   assert.equal(libelleRole("AUTRE"), "AUTRE");
   assert.match(membreDepuis(new Date(2026, 11, 13)), /Membre depuis décembre 2026/);
 });
