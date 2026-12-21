@@ -226,3 +226,32 @@ export const IconeSonCoupe = (p: Props) => (
 export const IconeOeil = (p: Props) => (
   <Base {...p}><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="3" /></Base>
 );
+
+/** Grille : vue d'ensemble admin. */
+export const IconeVueEnsemble = (p: Props) => (
+  <Base {...p}><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" /></Base>
+);
+/** Groupe : utilisateurs admin. */
+export const IconeUtilisateurs = (p: Props) => (
+  <Base {...p}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.9-3.2 3.3-5 6.5-5s5.6 1.8 6.5 5" /><path d="M16 5.2a3.5 3.5 0 0 1 0 6M18.5 15.4c1.6.7 2.6 2.2 3 4.6" /></Base>
+);
+/** Reçu : commandes admin. */
+export const IconeCommandes = (p: Props) => (
+  <Base {...p}><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21Z" /><path d="M9 8h6M9 12h6" /></Base>
+);
+/** Engrenage : services admin. */
+export const IconeServices = (p: Props) => (
+  <Base {...p}><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1" /></Base>
+);
+/** Porte et flèche : demandes de sortie. */
+export const IconeSortie = (p: Props) => (
+  <Base {...p}><path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4" /><path d="M3 12h11M10.5 7.5 15 12l-4.5 4.5" /></Base>
+);
+/** Historique : journal d'audit. */
+export const IconeJournal = (p: Props) => (
+  <Base {...p}><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5Z" /><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20" /><path d="M8.5 8h7M8.5 12h5" /></Base>
+);
+/** Portefeuille : chiffre d'affaires. */
+export const IconePortefeuille = (p: Props) => (
+  <Base {...p}><path d="M4 7a2 2 0 0 1 2-2h12v3" /><path d="M4 7v10a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2Z" /><circle cx="16.5" cy="14" r="1.1" fill="currentColor" stroke="none" /></Base>
+);
