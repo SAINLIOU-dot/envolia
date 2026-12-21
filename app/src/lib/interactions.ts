@@ -48,7 +48,7 @@ export function avisBoutique(shopId: string, limite = 20) {
   return prisma.review.findMany({
     where: { shopId },
     include: {
-      author: { select: { prenom: true, nom: true } },
+      author: { select: { prenom: true, nom: true, role: true } },
       product: { select: { id: true, nom: true } },
     },
     orderBy: { createdAt: "desc" },
@@ -59,7 +59,7 @@ export function avisBoutique(shopId: string, limite = 20) {
 export function avisProduit(productId: string, limite = 20) {
   return prisma.review.findMany({
     where: { productId },
-    include: { author: { select: { prenom: true, nom: true } } },
+    include: { author: { select: { prenom: true, nom: true, role: true } } },
     orderBy: { createdAt: "desc" },
     take: limite,
   });
@@ -196,10 +196,15 @@ export async function conversationAccessible(userId: string, conversationId: str
   const conversation = await prisma.conversation.findUnique({
     where: { id: conversationId },
     include: {
-      shop: { select: { id: true, nom: true, slug: true, ownerId: true } },
-      client: { select: { id: true, prenom: true, nom: true, email: true } },
+      shop: {
+        select: {
+          id: true, nom: true, slug: true, ownerId: true,
+          owner: { select: { prenom: true, nom: true, role: true } },
+        },
+      },
+      client: { select: { id: true, prenom: true, nom: true, email: true, role: true } },
       messages: {
-        include: { auteur: { select: { id: true, prenom: true, nom: true } } },
+        include: { auteur: { select: { id: true, prenom: true, nom: true, role: true } } },
         orderBy: { createdAt: "asc" },
       },
     },
@@ -246,7 +251,7 @@ export function conversationsClient(clientId: string) {
   return prisma.conversation.findMany({
     where: { clientId },
     include: {
-      shop: { select: { nom: true, slug: true } },
+      shop: { select: { nom: true, slug: true, owner: { select: { role: true } } } },
       messages: { orderBy: { createdAt: "desc" }, take: 1 },
       _count: { select: { messages: { where: { lu: false, auteurId: { not: clientId } } } } },
     },
@@ -258,7 +263,7 @@ export function conversationsVendeur(shopId: string, vendeurId: string) {
   return prisma.conversation.findMany({
     where: { shopId },
     include: {
-      client: { select: { prenom: true, nom: true, email: true } },
+      client: { select: { prenom: true, nom: true, email: true, role: true } },
       messages: { orderBy: { createdAt: "desc" }, take: 1 },
       _count: { select: { messages: { where: { lu: false, auteurId: { not: vendeurId } } } } },
     },

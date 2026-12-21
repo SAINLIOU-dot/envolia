@@ -163,7 +163,10 @@ export async function supprimerProduit(shopId: string, produitId: string) {
 /* ---------- Lecture publique ---------- */
 
 export function boutiqueParSlug(slug: string) {
-  return prisma.shop.findUnique({ where: { slug } });
+  return prisma.shop.findUnique({
+    where: { slug },
+    include: { owner: { select: { role: true } } },
+  });
 }
 
 export function produitsPubliesBoutique(
