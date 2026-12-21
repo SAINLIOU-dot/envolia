@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ListeAvis, ResumeAvis } from "@/components/Avis";
+import BadgeRole from "@/components/BadgeRole";
 import BadgeSiret from "@/components/BadgeSiret";
 import BlocVitrine from "@/components/BlocVitrine";
 import CarteProduit from "@/components/CarteProduit";
@@ -119,6 +120,7 @@ export default async function Vitrine({
             <div>
               <h1 className="h2 fw-bold mb-1 d-flex flex-wrap align-items-center gap-2">
                 {shop.nom}
+                <BadgeRole role={shop.owner.role} />
                 <BadgeSiret shop={shop} />
               </h1>
               {shop.description && (
