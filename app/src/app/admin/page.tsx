@@ -951,7 +951,7 @@ async function SectionJournal({ role, page }: { role: string; page: number }) {
               <thead className="table-light">
                 <tr>
                   <th scope="col">Date</th>
-                  <th scope="col">Administrateur</th>
+                  <th scope="col">Admin</th>
                   <th scope="col">Action</th>
                   <th scope="col">Cible</th>
                   <th scope="col">Détail</th>
