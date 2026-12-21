@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { boutiqueDuVendeur } from "@/lib/actions-produits";
+import BadgeRole from "@/components/BadgeRole";
 import { conversationsVendeur } from "@/lib/interactions";
 
 export const metadata = { title: "Messages reçus — Envolia" };
@@ -35,7 +36,8 @@ export default async function MessagesVendeur() {
               <span>
                 <strong>
                   {[c.client.prenom, c.client.nom].filter(Boolean).join(" ") || c.client.email}
-                </strong>
+                </strong>{" "}
+                <BadgeRole role={c.client.role} />
                 {c.messages[0] && (
                   <span className="d-block text-body-secondary text-truncate" style={{ maxWidth: "32rem" }}>
                     {c.messages[0].texte}
