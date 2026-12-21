@@ -27,20 +27,50 @@ import {
   LIBELLES_STATUT_SORTIE,
 } from "@/lib/sorties";
 import RevelerEmail from "@/components/RevelerEmail";
+import {
+  IconeBoutique, IconeCommandes, IconeGraphique, IconeJournal,
+  IconePortefeuille, IconeRecherche, IconeServices, IconeSortie,
+  IconeUtilisateurs, IconeVueEnsemble,
+} from "@/components/Icones";
 
 export const metadata = { title: "Administration — Envolia" };
 export const dynamic = "force-dynamic";
 
 const SECTIONS = [
-  ["vue", "Vue d'ensemble"],
-  ["utilisateurs", "Utilisateurs"],
-  ["boutiques", "Boutiques"],
-  ["commandes", "Commandes"],
-  ["services", "Services"],
-  ["sorties", "Demandes de sortie"],
-  ["vitrine", "Vitrine officielle"],
-  ["journal", "Journal d'audit"],
+  ["vue", "Vue d'ensemble", IconeVueEnsemble],
+  ["utilisateurs", "Utilisateurs", IconeUtilisateurs],
+  ["boutiques", "Boutiques", IconeBoutique],
+  ["commandes", "Commandes", IconeCommandes],
+  ["services", "Services", IconeServices],
+  ["sorties", "Demandes de sortie", IconeSortie],
+  ["vitrine", "Vitrine officielle", IconeGraphique],
+  ["journal", "Journal d'audit", IconeJournal],
 ] as const;
+
+const BADGES_ROLE: Record<string, string> = {
+  ADMIN: "badge-role-admin",
+  SELLER: "badge-role-vendeur",
+  INCUBATED_SELLER: "badge-role-incube",
+  CLIENT: "badge-role-client",
+};
+
+function BadgeRole({ role }: { role: string }) {
+  return (
+    <span className={`badge rounded-pill ${BADGES_ROLE[role] ?? "badge-role-client"}`}>
+      {LIBELLES_ROLE[role] ?? role}
+    </span>
+  );
+}
+
+function EtatVide({ texte }: { texte: string }) {
+  return (
+    <div className="admin-vide">
+      <span className="admin-icone"><IconeRecherche taille={22} /></span>
+      <p className="mb-0 fw-semibold">{texte}</p>
+    </div>
+  );
+}
+
 
 const BADGES_SORTIE: Record<string, string> = {
   DEMANDEE: "text-bg-warning",
@@ -74,9 +104,9 @@ function GraphiqueBarres({
   const max = Math.max(1, ...serie.map((s) => s.total));
   const total = serie.reduce((n, s) => n + s.total, 0);
   return (
-    <div className="card h-100 shadow-sm">
+    <div className="card admin-carte h-100">
       <div className="card-body">
-        <h3 className="h6 card-title">
+        <h3 className="h6 card-title d-flex align-items-center gap-2"><span className="admin-icone"><IconeGraphique taille={18} /></span>
           {titre} <span className="text-body-secondary">({total} sur 30 jours)</span>
         </h3>
         <div
@@ -158,17 +188,23 @@ export default async function Admin({
 
   return (
     <main className="container py-4">
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <div>
-          <h1 className="h3 fw-bold mb-0">Console d&apos;administration</h1>
-          <small className="text-body-secondary">
-            Supervision des données, des services et des statistiques
-            d&apos;Envolia.
-          </small>
+      <div className="admin-entete d-flex flex-wrap justify-content-between align-items-center gap-3 p-4 mb-4">
+        <div className="d-flex align-items-center gap-3">
+          <span className="admin-icone bg-white bg-opacity-25 text-white"><IconeServices taille={22} /></span>
+          <div>
+            <h1 className="h3 fw-bold mb-0">Console d&apos;administration</h1>
+            <small className="text-body-secondary">
+              Supervision des données, des services et des statistiques
+              d&apos;Envolia.
+            </small>
+          </div>
         </div>
-        <Link href="/dashboard" className="btn btn-outline-secondary">
-          Mon tableau de bord
-        </Link>
+        <div className="d-flex align-items-center gap-2">
+          <BadgeRole role={admin.role} />
+          <Link href="/dashboard" className="btn btn-light">
+            Mon tableau de bord
+          </Link>
+        </div>
       </div>
 
       {sp.erreur && (
@@ -197,18 +233,22 @@ export default async function Admin({
 
       <div className="row g-4">
         <div className="col-md-3 col-lg-2">
-          <div className="list-group shadow-sm">
-            {SECTIONS.map(([id, libelle]) => (
-              <Link
-                key={id}
-                href={`/admin?section=${id}`}
-                className={`list-group-item list-group-item-action ${section === id ? "active" : ""}`}
-                aria-current={section === id ? "page" : undefined}
-              >
-                {libelle}
-              </Link>
-            ))}
-          </div>
+          <nav className="admin-nav card admin-carte p-2" aria-label="Sections d'administration">
+            <ul className="nav nav-pills flex-column gap-1">
+              {SECTIONS.map(([id, libelle, Icone]) => (
+                <li className="nav-item" key={id}>
+                  <Link
+                    href={`/admin?section=${id}`}
+                    className={`nav-link ${section === id ? "active" : ""}`}
+                    aria-current={section === id ? "page" : undefined}
+                  >
+                    <Icone taille={18} />
+                    {libelle}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
         <div className="col-md-9 col-lg-10">
           {section === "vue" && <SectionVue role={admin.role} />}
@@ -258,22 +298,31 @@ async function SectionVue({ role }: { role: string }) {
   ];
   return (
     <>
-      <div className="row g-2 text-center mb-4">
-        {tuiles.map(([libelle, valeur]) => (
-          <div className="col-6 col-md-4 col-xl-3" key={libelle}>
-            <div className="border rounded p-2 h-100 bg-body">
-              <div className="fw-bold fs-5">{valeur}</div>
-              <small className="text-body-secondary">{libelle}</small>
+      <div className="row g-3 mb-4">
+        {tuiles.map(([libelle, valeur], i) => {
+          const Icone = [IconeUtilisateurs, IconeBoutique, IconeBoutique, IconeGraphique, IconeGraphique, IconeCommandes, IconeJournal, IconeGraphique, IconeVueEnsemble, IconeSortie, IconeServices][i] ?? IconeVueEnsemble;
+          const alerte = (libelle.includes("attente") || libelle.includes("non lus")) && !valeur.startsWith("0");
+          return (
+            <div className="col-6 col-md-4 col-xl-3" key={libelle}>
+              <div className="card admin-carte admin-kpi h-100">
+                <div className="card-body d-flex align-items-center gap-3">
+                  <span className={`admin-icone ${alerte ? "bg-warning-subtle text-warning-emphasis" : ""}`}><Icone taille={20} /></span>
+                  <div>
+                    <div className="valeur">{valeur}</div>
+                    <small className="text-body-secondary fw-semibold">{libelle}</small>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <div className="row g-4 mb-4">
         <div className="col-md-6">
-          <div className="card h-100 shadow-sm">
+          <div className="card admin-carte h-100">
             <div className="card-body">
-              <h2 className="h5 card-title">CA plateforme réel (Stripe)</h2>
+              <h2 className="h5 card-title d-flex align-items-center gap-2"><span className="admin-icone"><IconePortefeuille taille={18} /></span>CA plateforme réel (Stripe)</h2>
               <p className="mb-1">
                 <strong>{formatPrix(vue.reel.caCents)}</strong> hors frais de
                 port · {vue.reel.nbCommandes} commande(s) payée(s)
@@ -285,9 +334,9 @@ async function SectionVue({ role }: { role: string }) {
           </div>
         </div>
         <div className="col-md-6">
-          <div className="card h-100 shadow-sm">
+          <div className="card admin-carte h-100">
             <div className="card-body">
-              <h2 className="h5 card-title">CA en simulation</h2>
+              <h2 className="h5 card-title d-flex align-items-center gap-2"><span className="admin-icone bg-warning-subtle text-warning-emphasis"><IconePortefeuille taille={18} /></span>CA en simulation</h2>
               <p className="mb-1">
                 <strong>{formatPrix(vue.simulation.caCents)}</strong> hors
                 frais de port · {vue.simulation.nbCommandes} commande(s)
@@ -313,7 +362,7 @@ async function SectionVue({ role }: { role: string }) {
 
       <div className="row g-4">
         <div className="col-md-6">
-          <div className="card h-100 shadow-sm">
+          <div className="card admin-carte h-100">
             <div className="card-body">
               <h2 className="h5 card-title">Utilisateurs par rôle</h2>
               <ul className="list-unstyled mb-0">
@@ -347,7 +396,7 @@ async function SectionVue({ role }: { role: string }) {
           </div>
         </div>
         <div className="col-md-6">
-          <div className="card h-100 shadow-sm">
+          <div className="card admin-carte h-100">
             <div className="card-body">
               <h2 className="h5 card-title">
                 Commissions par source (commandes payées)
@@ -363,7 +412,7 @@ async function SectionVue({ role }: { role: string }) {
                 </p>
               ) : (
                 <div className="table-responsive">
-                  <table className="table table-sm align-middle mb-0">
+                  <table className="table table-sm table-hover align-middle mb-0 admin-table">
                     <thead className="table-light">
                       <tr>
                         <th scope="col">Source</th>
@@ -418,9 +467,9 @@ async function SectionUtilisateurs({
     { recherche, page },
   );
   return (
-    <div className="card shadow-sm">
+    <div className="card admin-carte">
       <div className="card-body">
-        <h2 className="h5 card-title">Utilisateurs ({total})</h2>
+        <h2 className="h5 card-title d-flex align-items-center gap-2"><span className="admin-icone"><IconeUtilisateurs taille={18} /></span>Utilisateurs ({total})</h2>
         <form method="get" className="d-flex gap-2 mb-3" role="search">
           <input type="hidden" name="section" value="utilisateurs" />
           <input
@@ -434,10 +483,10 @@ async function SectionUtilisateurs({
           <button type="submit" className="btn btn-primary">Chercher</button>
         </form>
         {utilisateurs.length === 0 ? (
-          <p className="text-body-secondary mb-0">Aucun utilisateur trouvé.</p>
+          <EtatVide texte="Aucun utilisateur trouvé." />
         ) : (
           <div className="table-responsive">
-            <table className="table align-middle mb-0">
+            <table className="table table-hover align-middle mb-0 admin-table">
               <thead className="table-light">
                 <tr>
                   <th scope="col">Compte</th>
@@ -455,7 +504,7 @@ async function SectionUtilisateurs({
                       <div className="fw-semibold">
                         {[u.prenom, u.nom].filter(Boolean).join(" ") || "—"}
                         {u.id === adminId && (
-                          <span className="badge text-bg-primary ms-1">vous</span>
+                          <span className="badge rounded-pill text-bg-primary ms-1">vous</span>
                         )}
                       </div>
                       <RevelerEmail
@@ -464,9 +513,7 @@ async function SectionUtilisateurs({
                       />
                     </td>
                     <td>
-                      <span className="badge text-bg-secondary">
-                        {LIBELLES_ROLE[u.role] ?? u.role}
-                      </span>
+<BadgeRole role={u.role} />
                     </td>
                     <td>
                       {u.shop ? (
@@ -537,14 +584,14 @@ async function SectionBoutiques({ role }: { role: string }) {
   ]);
   return (
     <>
-      <div className="card shadow-sm mb-4">
+      <div className="card admin-carte mb-4">
         <div className="card-body">
-          <h2 className="h5 card-title">Boutiques ({boutiques.length})</h2>
+          <h2 className="h5 card-title d-flex align-items-center gap-2"><span className="admin-icone"><IconeBoutique taille={18} /></span>Boutiques ({boutiques.length})</h2>
           {boutiques.length === 0 ? (
-            <p className="text-body-secondary mb-0">Aucune boutique.</p>
+            <EtatVide texte="Aucune boutique." />
           ) : (
             <div className="table-responsive">
-              <table className="table align-middle mb-0">
+              <table className="table table-hover align-middle mb-0 admin-table">
                 <thead className="table-light">
                   <tr>
                     <th scope="col">Boutique</th>
@@ -575,7 +622,7 @@ async function SectionBoutiques({ role }: { role: string }) {
                       <td>
                         {b.siret ?? "—"}{" "}
                         {b.siretVerifie && (
-                          <span className="badge text-bg-success">vérifié</span>
+                          <span className="badge rounded-pill text-bg-success">vérifié</span>
                         )}
                       </td>
                       <td>{b._count.products}</td>
@@ -605,16 +652,14 @@ async function SectionBoutiques({ role }: { role: string }) {
         </div>
       </div>
 
-      <div className="card shadow-sm">
+      <div className="card admin-carte">
         <div className="card-body">
-          <h2 className="h5 card-title">Domaines vendeurs</h2>
+          <h2 className="h5 card-title d-flex align-items-center gap-2"><span className="admin-icone"><IconeServices taille={18} /></span>Domaines vendeurs</h2>
           {domaines.length === 0 ? (
-            <p className="text-body-secondary mb-0">
-              Aucun domaine enregistré par les vendeurs.
-            </p>
+            <EtatVide texte="Aucun domaine enregistré par les vendeurs." />
           ) : (
             <div className="table-responsive">
-              <table className="table align-middle mb-0">
+              <table className="table table-hover align-middle mb-0 admin-table">
                 <thead className="table-light">
                   <tr>
                     <th scope="col">Domaine</th>
@@ -635,9 +680,9 @@ async function SectionBoutiques({ role }: { role: string }) {
                         </td>
                         <td>
                           {actif ? (
-                            <span className="badge text-bg-success">Actif</span>
+                            <span className="badge rounded-pill text-bg-success">Actif</span>
                           ) : (
-                            <span className="badge text-bg-warning">
+                            <span className="badge rounded-pill text-bg-warning">
                               En attente (DNS + Vercel à vérifier)
                             </span>
                           )}
@@ -692,9 +737,9 @@ async function SectionCommandes({
     page,
   });
   return (
-    <div className="card shadow-sm">
+    <div className="card admin-carte">
       <div className="card-body">
-        <h2 className="h5 card-title">Commandes ({total})</h2>
+        <h2 className="h5 card-title d-flex align-items-center gap-2"><span className="admin-icone"><IconeCommandes taille={18} /></span>Commandes ({total})</h2>
         <form method="get" className="d-flex flex-wrap gap-2 mb-3">
           <input type="hidden" name="section" value="commandes" />
           <select
@@ -722,12 +767,10 @@ async function SectionCommandes({
           <button type="submit" className="btn btn-primary">Filtrer</button>
         </form>
         {commandes.length === 0 ? (
-          <p className="text-body-secondary mb-0">
-            Aucune commande avec ces filtres.
-          </p>
+<EtatVide texte="Aucune commande avec ces filtres." />
         ) : (
           <div className="table-responsive">
-            <table className="table align-middle mb-0">
+            <table className="table table-hover align-middle mb-0 admin-table">
               <thead className="table-light">
                 <tr>
                   <th scope="col">Numéro</th>
@@ -753,7 +796,7 @@ async function SectionCommandes({
                       <Link href={`/boutique/${c.shop.slug}`}>{c.shop.nom}</Link>
                       <div className="small text-body-secondary">{c.client.email}</div>
                     </td>
-                    <td>{LIBELLES_STATUT[c.statut] ?? c.statut}</td>
+                    <td><span className="badge rounded-pill text-bg-light border">{LIBELLES_STATUT[c.statut] ?? c.statut}</span></td>
                     <td>
                       {LIBELLES_SOURCE[c.source] ?? c.source}
                       {c.sourceDetail && (
@@ -762,9 +805,9 @@ async function SectionCommandes({
                     </td>
                     <td>
                       {c.modePaiement === "stripe" ? (
-                        <span className="badge text-bg-success">Stripe réel</span>
+                        <span className="badge rounded-pill text-bg-success">Stripe réel</span>
                       ) : (
-                        <span className="badge text-bg-warning">Simulation</span>
+                        <span className="badge rounded-pill text-bg-warning">Simulation</span>
                       )}
                     </td>
                     <td>
@@ -799,19 +842,19 @@ async function SectionServices({ role }: { role: string }) {
     [
       "Paiements Stripe",
       s.stripeConfigure ? (
-        <span className="badge text-bg-success">Configuré</span>
+        <span className="badge rounded-pill text-bg-success">Configuré</span>
       ) : (
-        <span className="badge text-bg-warning">Non configuré</span>
+        <span className="badge rounded-pill text-bg-warning">Non configuré</span>
       ),
     ],
     [
       "Mode simulation",
       s.modeSimulation ? (
-        <span className="badge text-bg-warning">
+        <span className="badge rounded-pill text-bg-warning">
           Actif : aucun argent réel ne circule
         </span>
       ) : (
-        <span className="badge text-bg-success">Inactif</span>
+        <span className="badge rounded-pill text-bg-success">Inactif</span>
       ),
     ],
     [
@@ -821,11 +864,11 @@ async function SectionServices({ role }: { role: string }) {
     [
       "Base de données",
       s.baseOk ? (
-        <span className="badge text-bg-success">
+        <span className="badge rounded-pill text-bg-success">
           Répond{s.latenceMs !== null ? ` en ${s.latenceMs} ms` : ""}
         </span>
       ) : (
-        <span className="badge text-bg-danger">Ne répond pas</span>
+        <span className="badge rounded-pill text-bg-danger">Ne répond pas</span>
       ),
     ],
     ["Demandes de sortie en attente", String(s.sortiesEnAttente)],
@@ -835,10 +878,10 @@ async function SectionServices({ role }: { role: string }) {
     ["Déploiement", s.deploiement ?? "non renseigné (local)"],
   ];
   return (
-    <div className="card shadow-sm">
+    <div className="card admin-carte">
       <div className="card-body">
-        <h2 className="h5 card-title">État de la plateforme</h2>
-        <table className="table align-middle mb-0">
+        <h2 className="h5 card-title d-flex align-items-center gap-2"><span className="admin-icone"><IconeServices taille={18} /></span>État de la plateforme</h2>
+        <table className="table table-hover align-middle mb-0 admin-table">
           <tbody>
             {lignes.map(([libelle, valeur]) => (
               <tr key={libelle}>
@@ -860,14 +903,14 @@ async function SectionServices({ role }: { role: string }) {
 async function SectionSorties({ role }: { role: string }) {
   const demandes = await listerDemandesSortieAdmin(role);
   return (
-    <div className="card shadow-sm">
+    <div className="card admin-carte">
       <div className="card-body">
-        <h2 className="h5 card-title">Demandes de sortie</h2>
+        <h2 className="h5 card-title d-flex align-items-center gap-2"><span className="admin-icone"><IconeSortie taille={18} /></span>Demandes de sortie</h2>
         {demandes.length === 0 ? (
-          <p className="text-body-secondary mb-0">Aucune demande.</p>
+          <EtatVide texte="Aucune demande." />
         ) : (
           <div className="table-responsive">
-            <table className="table align-middle mb-0">
+            <table className="table table-hover align-middle mb-0 admin-table">
               <thead className="table-light">
                 <tr>
                   <th scope="col">Boutique</th>
@@ -938,16 +981,14 @@ async function SectionSorties({ role }: { role: string }) {
 async function SectionJournal({ role, page }: { role: string; page: number }) {
   const { entrees, total, nbPages } = await listerJournalAdmin(role, page);
   return (
-    <div className="card shadow-sm">
+    <div className="card admin-carte">
       <div className="card-body">
-        <h2 className="h5 card-title">Journal d&apos;audit ({total})</h2>
+        <h2 className="h5 card-title d-flex align-items-center gap-2"><span className="admin-icone"><IconeJournal taille={18} /></span>Journal d&apos;audit ({total})</h2>
         {entrees.length === 0 ? (
-          <p className="text-body-secondary mb-0">
-            Aucune action d&apos;administration enregistrée pour l&apos;instant.
-          </p>
+<EtatVide texte="Aucune action d'administration enregistrée pour l'instant." />
         ) : (
           <div className="table-responsive">
-            <table className="table align-middle mb-0">
+            <table className="table table-hover align-middle mb-0 admin-table">
               <thead className="table-light">
                 <tr>
                   <th scope="col">Date</th>
@@ -964,7 +1005,7 @@ async function SectionJournal({ role, page }: { role: string; page: number }) {
                       {e.createdAt.toLocaleString("fr-FR")}
                     </td>
                     <td className="small">{e.admin.email}</td>
-                    <td>{LIBELLES_ACTION[e.action] ?? e.action}</td>
+                    <td><span className="badge rounded-pill badge-role-client">{LIBELLES_ACTION[e.action] ?? e.action}</span></td>
                     <td className="small">
                       {e.cibleType} · {e.cibleId}
                     </td>
@@ -1000,12 +1041,12 @@ async function SectionVitrine() {
           <form
             key={section.id}
             action={modifierSectionVitrine.bind(null, section.id)}
-            className="card shadow-sm"
+            className="card admin-carte"
           >
             <div className="card-body">
               <div className="d-flex justify-content-between align-items-center mb-2">
                 <strong>{section.titre}</strong>
-                <span className="badge text-bg-secondary">{section.id}</span>
+                <span className="badge rounded-pill badge-role-client">{section.id}</span>
               </div>
               <div className="row g-2">
                 <div className="col-md-6">
