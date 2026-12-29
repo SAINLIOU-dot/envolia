@@ -71,7 +71,9 @@ export default async function MesShorts({
                   <h3 className="h6 fw-bold mb-1">{s.titre}</h3>
                   <p className="small text-body-secondary mb-2">
                     {s.vues} vue{s.vues > 1 ? "s" : ""} · {s._count.likes} like{s._count.likes > 1 ? "s" : ""}
-                    {s.produit ? ` · Produit : ${s.produit.nom}` : ""}
+                    {s.produit
+                      ? ` · Produit : ${s.produit.nom}${s.produit.publie ? "" : " (brouillon : bouton d'achat masqué)"}`
+                      : ""}
                   </p>
                   <form action={actionSupprimerShort.bind(null, s.id)}>
                     <button type="submit" className="btn btn-outline-danger btn-sm">Supprimer</button>
