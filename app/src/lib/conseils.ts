@@ -159,7 +159,7 @@ export function genererConseils(e: EntreeConseils): Conseil[] {
       titre: "Vérifiez vos frais de livraison",
       explication:
         "Ils sont à 0 € sans seuil de franco : si la livraison offerte est voulue, parfait ; sinon, réglez le forfait et le franco pour ne pas la payer de votre poche.",
-      lien: "/dashboard/personnalisation",
+      lien: "/dashboard/personnalisation#livraison",
       libelleLien: "Régler la livraison",
       priorite: 50,
     });
@@ -171,7 +171,7 @@ export function genererConseils(e: EntreeConseils): Conseil[] {
       titre: "Précisez votre politique de retours",
       explication:
         "Délai, état du produit, qui paie le retour : affichée sur la vitrine, elle lève un frein d'achat fréquent.",
-      lien: "/dashboard/personnalisation",
+      lien: "/dashboard/personnalisation#livraison",
       libelleLien: "Écrire ma politique de retours",
       priorite: 45,
     });
