@@ -59,28 +59,28 @@ export default async function MesProduits() {
               <thead className="table-light">
                 <tr>
                   <th scope="col">Produit</th>
-                  <th scope="col">Catégorie</th>
+                  <th scope="col" className="d-none d-md-table-cell">Catégorie</th>
                   <th scope="col">Prix</th>
-                  <th scope="col">Stock</th>
-                  <th scope="col">État</th>
-                  <th scope="col" className="text-end">Actions</th>
+                  <th scope="col" className="d-none d-md-table-cell">Stock</th>
+                  <th scope="col" className="d-none d-md-table-cell">État</th>
+                  <th scope="col" className="text-end position-sticky end-0 bg-body">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {produits.map((p) => (
                   <tr key={p.id}>
-                    <td className="fw-semibold">{p.nom}</td>
-                    <td>{p.categorie ?? "—"}</td>
+                    <td className="fw-semibold text-break">{p.nom}</td>
+                    <td className="d-none d-md-table-cell">{p.categorie ?? "—"}</td>
                     <td>{formatPrix(p.prixCents)}</td>
-                    <td>{p.stock}</td>
-                    <td>
+                    <td className="d-none d-md-table-cell">{p.stock}</td>
+                    <td className="d-none d-md-table-cell">
                       {p.publie ? (
                         <span className="badge text-bg-success">Publié</span>
                       ) : (
                         <span className="badge text-bg-secondary">Brouillon</span>
                       )}
                     </td>
-                    <td className="text-end text-nowrap">
+                    <td className="text-end text-nowrap position-sticky end-0 bg-body">
                       <form className="d-inline" action={basculerPublication.bind(null, p.id)}>
                         <button type="submit" className={`btn btn-sm me-2 ${p.publie ? "btn-outline-warning" : "btn-success"}`}>
                           {p.publie ? "Dépublier" : "Publier"}
