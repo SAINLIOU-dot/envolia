@@ -178,7 +178,7 @@ export default async function Admin({
 }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
-  // Rôle relu en base ; tout non-admin reçoit un 404.
+  // Rôle relu en base ; tout non-admin est redirigé vers l'accueil avec message.
   const admin = await adminConnecte();
   const sp = await searchParams;
   const section = SECTIONS.some(([id]) => id === sp.section)
@@ -187,7 +187,7 @@ export default async function Admin({
   const page = Math.max(1, Number(sp.page ?? 1) || 1);
 
   return (
-    <main className="container py-4">
+    <main className="container-fluid px-3 px-lg-4 py-4">
       <div className="admin-entete d-flex flex-wrap justify-content-between align-items-center gap-3 p-4 mb-4">
         <div className="d-flex align-items-center gap-3">
           <span className="admin-icone bg-white bg-opacity-25 text-white"><IconeServices taille={22} /></span>
@@ -250,7 +250,7 @@ export default async function Admin({
             </ul>
           </nav>
         </div>
-        <div className="col-md-9 col-lg-10">
+        <div className="col-md-9 col-lg-10" style={{ minWidth: 0 }}>
           {section === "vue" && <SectionVue role={admin.role} />}
           {section === "utilisateurs" && (
             <SectionUtilisateurs
@@ -305,7 +305,7 @@ async function SectionVue({ role }: { role: string }) {
           return (
             <div className="col-6 col-md-4 col-xl-3" key={libelle}>
               <div className="card admin-carte admin-kpi h-100">
-                <div className="card-body d-flex align-items-center gap-3">
+                <div className="card-body d-flex flex-wrap align-items-center gap-2 gap-md-3">
                   <span className={`admin-icone ${alerte ? "bg-warning-subtle text-warning-emphasis" : ""}`}><Icone taille={20} /></span>
                   <div>
                     <div className="valeur">{valeur}</div>
@@ -642,7 +642,7 @@ async function SectionBoutiques({ role }: { role: string }) {
                               </div>
                             ))}
                       </td>
-                      <td>{b.stripeStatut}</td>
+                      <td>{{ actif: "Actif", en_cours: "En cours", non_connecte: "Non connecté" }[b.stripeStatut] ?? b.stripeStatut}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -881,6 +881,7 @@ async function SectionServices({ role }: { role: string }) {
     <div className="card admin-carte">
       <div className="card-body">
         <h2 className="h5 card-title d-flex align-items-center gap-2"><span className="admin-icone"><IconeServices taille={18} /></span>État de la plateforme</h2>
+        <div className="table-responsive">
         <table className="table table-hover align-middle mb-0 admin-table">
           <tbody>
             {lignes.map(([libelle, valeur]) => (
@@ -891,6 +892,7 @@ async function SectionServices({ role }: { role: string }) {
             ))}
           </tbody>
         </table>
+        </div>
         <p className="small text-body-secondary mt-2 mb-0">
           Aucune clé ni aucun secret n&apos;est affiché ici : seulement
           l&apos;état configuré ou non de chaque service.
