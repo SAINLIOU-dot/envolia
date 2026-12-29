@@ -120,6 +120,7 @@ export default async function Panier({
                             className="d-flex gap-1"
                           >
                             <input
+                              key={l.quantite}
                               type="number"
                               name="quantite"
                               className="form-control"
@@ -175,8 +176,11 @@ export default async function Panier({
                   )}
                   <dt className="col-7 fw-normal">Livraison</dt>
                   <dd className="col-5 text-end">
-                    {detail.fraisPortCents === 0 ? (
+                    {detail.fraisPortCents === 0 &&
+                    detail.shop.francoSeuilCents ? (
                       <span className="text-success fw-semibold">Offerte</span>
+                    ) : detail.fraisPortCents === 0 ? (
+                      <span>À confirmer</span>
                     ) : (
                       formatPrix(detail.fraisPortCents)
                     )}
