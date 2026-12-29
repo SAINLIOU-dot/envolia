@@ -10,6 +10,7 @@ import {
   commandeSimulee,
   creerCommande,
   tauxCommissionPourSource,
+  annulerCommandePayee,
   changerStatutVendeur,
   type SourceCommande,
 } from "./commandes";
@@ -87,6 +88,7 @@ export async function ajouterAuPanier(produitId: string, formData: FormData) {
     ...(remplace ? {} : { codePromo: actuel?.codePromo }),
   });
   revalidatePath("/panier");
+  revalidatePath("/", "layout");
   redirect(remplace ? "/panier?remplace=1" : "/panier");
 }
 
@@ -110,6 +112,7 @@ export async function modifierQuantite(
         );
   await ecrirePanier({ ...panier, lignes });
   revalidatePath("/panier");
+  revalidatePath("/", "layout");
   redirect("/panier");
 }
 
@@ -127,6 +130,7 @@ export async function retirerDuPanier(
     });
   }
   revalidatePath("/panier");
+  revalidatePath("/", "layout");
   redirect("/panier");
 }
 
@@ -186,6 +190,7 @@ export async function passerCommande() {
       });
       await ecrirePanier(null);
       revalidatePath("/commandes");
+      revalidatePath("/", "layout");
       redirect("/commandes?simulation=1");
     }
 
@@ -297,6 +302,17 @@ export async function connecterStripe() {
     return_url: `${urlBase()}/dashboard?stripe=retour`,
   });
   redirect(lien.url);
+}
+
+/** Annulation par le vendeur : restock si paiement réel, jamais en simulation. */
+export async function annulerCommandeVendeur(orderId: string) {
+  const { shop } = await boutiqueDuVendeur();
+  await annulerCommandePayee(orderId, shop.id);
+  revalidatePath("/dashboard/commandes");
+  revalidatePath("/", "layout");
+  revalidatePath(`/boutique/${shop.slug}`);
+  revalidatePath("/favoris");
+  redirect("/dashboard/commandes");
 }
 
 export async function avancerCommande(orderId: string, nouveau: "expediee" | "livree") {

@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { auth, signIn, unstable_update } from "./auth";
 import { prisma } from "./prisma";
 import { devenirVendeurSchema, inscriptionSchema, slugify } from "./validation";
+import { callbackSur, roleApresConversion, slugLibre } from "./conversion-vendeur";
 
 export type EtatFormulaire = {
   erreur?: string;
@@ -24,11 +25,11 @@ function erreursZod(error: import("zod").ZodError): EtatFormulaire {
 /** Slug unique : "atelier-exemple", puis "atelier-exemple-2", etc. */
 async function slugUnique(nomBoutique: string): Promise<string> {
   const base = slugify(nomBoutique);
-  let slug = base;
-  for (let i = 2; await prisma.shop.findUnique({ where: { slug } }); i++) {
-    slug = `${base}-${i}`;
-  }
-  return slug;
+  const existants = await prisma.shop.findMany({
+    where: { slug: { startsWith: base } },
+    select: { slug: true },
+  });
+  return slugLibre(base, existants.map((s) => s.slug));
 }
 
 const THEME_DEFAUT = { nom: "classique", couleur: "#2f6fed", ordreProduits: "recent" };
@@ -102,7 +103,7 @@ export async function connecter(
     await signIn("credentials", {
       email: formData.get("email"),
       motDePasse: formData.get("motDePasse"),
-      redirectTo: "/dashboard",
+      redirectTo: callbackSur(formData.get("callbackUrl")),
     });
     return {};
   } catch (error) {
@@ -150,12 +151,12 @@ export async function devenirVendeur(
     prisma.user.update({
       where: { id: user.id },
       // Un ADMIN qui ouvre une boutique garde son rôle ADMIN.
-      data: { role: user.role === "CLIENT" ? "SELLER" : user.role },
+      data: { role: roleApresConversion(user.role) },
     }),
   ]);
 
   await unstable_update({
-    user: { role: user.role === "CLIENT" ? "SELLER" : user.role },
+    user: { role: roleApresConversion(user.role) },
   });
   redirect("/dashboard");
 }

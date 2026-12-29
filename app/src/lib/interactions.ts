@@ -22,7 +22,7 @@ export async function produitsPlusVendus(limite = 8) {
     by: ["productId"],
     where: {
       order: { statut: { in: ["payee", "payee_simulee", "expediee", "livree"] } },
-      product: { publie: true },
+      product: { publie: true, stock: { gt: 0 } },
     },
     _sum: { quantite: true },
     orderBy: { _sum: { quantite: "desc" } },
@@ -30,7 +30,7 @@ export async function produitsPlusVendus(limite = 8) {
   });
   if (agregats.length === 0) return [];
   const produits = await prisma.product.findMany({
-    where: { id: { in: agregats.map((a) => a.productId).filter((id): id is string => id !== null) }, publie: true },
+    where: { id: { in: agregats.map((a) => a.productId).filter((id): id is string => id !== null) }, publie: true, stock: { gt: 0 } },
     include: { shop: { select: { nom: true, slug: true, siret: true, siretVerifie: true } }, variants: { select: { id: true } } },
   });
   const parId = new Map(produits.map((p) => [p.id, p]));
@@ -159,13 +159,15 @@ export async function favorisIds(userId: string | undefined): Promise<Set<string
   return new Set(lignes.map((l) => l.productId));
 }
 
-export function listerFavoris(userId: string) {
-  return prisma.favorite.findMany({
+export async function listerFavoris(userId: string) {
+  const favoris = await prisma.favorite.findMany({
     where: { userId, product: { publie: true } },
     include: {
       product: { include: { shop: { select: { nom: true, slug: true, siret: true, siretVerifie: true } }, variants: { select: { id: true } } } },
     },
   });
+  // En stock d'abord, épuisés en fin de grille (badge Épuisé sur la carte).
+  return favoris.sort((a, b) => Number(b.product.stock > 0) - Number(a.product.stock > 0));
 }
 
 /* ---------- Messagerie client-vendeur ---------- */

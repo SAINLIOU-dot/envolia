@@ -4,6 +4,26 @@ import {
   erreurPromo,
   normaliserCodePromo,
 } from "./tarification";
+import {
+  calculerCommission,
+  doitDecrementerStock,
+  doitRestocker,
+  tauxCommissionPourSource,
+  type SourceCommande,
+} from "./commandes-pur";
+
+export {
+  calculerCommission,
+  doitDecrementerStock,
+  doitRestocker,
+  libelleSourceCommande,
+  tauxCommissionDirectPct,
+  tauxCommissionPct,
+  tauxCommissionPourSource,
+  TAUX_DIRECT_DEFAUT_PCT,
+  TAUX_MARKETPLACE_DEFAUT_PCT,
+  type SourceCommande,
+} from "./commandes-pur";
 
 /**
  * Commandes — Sprint 3.
@@ -27,51 +47,6 @@ export type LignePanier = {
   personnalisation?: string | null;
   quantite: number;
 };
-
-export type SourceCommande = "MARKETPLACE" | "DOMAINE" | "DIRECT";
-
-/**
- * Taux de commission Envolia, en pourcentage (ex. 10 = 10 %).
- * NON DÉCIDÉ par le porteur : lu depuis COMMISSION_PCT, 0 par défaut.
- * Aucun taux n'est codé en dur.
- */
-function lirePct(brut: string | undefined): number | null {
-  if (!brut?.trim()) return null;
-  const pct = Number(brut.trim().replace(",", "."));
-  if (!Number.isFinite(pct) || pct < 0 || pct > 100) return null;
-  return pct;
-}
-
-export function tauxCommissionPct(env: NodeJS.ProcessEnv = process.env): number {
-  return lirePct(env.COMMISSION_PCT) ?? 0;
-}
-
-/**
- * Taux de commission « direct » (domaine propre du vendeur ou client amené
- * par son lien de partage/QR) : COMMISSION_DIRECT_PCT si renseignée,
- * sinon repli sur le taux marketplace. Modèle Faire Direct : la
- * plateforme ne prend pas (ou prend moins) quand elle n'a pas amené le
- * client. Aucune valeur codée en dur : 0 par défaut tant que le porteur
- * n'a pas décidé des taux.
- */
-export function tauxCommissionDirectPct(env: NodeJS.ProcessEnv = process.env): number {
-  return lirePct(env.COMMISSION_DIRECT_PCT) ?? tauxCommissionPct(env);
-}
-
-/** Taux applicable selon la source tracée de la commande. */
-export function tauxCommissionPourSource(
-  source: SourceCommande,
-  env: NodeJS.ProcessEnv = process.env,
-): number {
-  return source === "MARKETPLACE"
-    ? tauxCommissionPct(env)
-    : tauxCommissionDirectPct(env);
-}
-
-export function calculerCommission(totalCents: number, pct: number): number {
-  if (pct <= 0) return 0;
-  return Math.round((totalCents * pct) / 100);
-}
 
 export class ErreurCommande extends Error {}
 
@@ -206,7 +181,8 @@ export async function creerCommande(params: {
         if (erreur) throw new ErreurCommande(erreur);
       }
       const totaux = calculerTotaux({ sousTotalCents, reglages: shop, promo });
-      if (promo) {
+      // Simulation : aucune utilisation réelle consommée.
+      if (promo && params.modePaiement !== "simulation") {
         await tx.promoCode.update({
           where: { id: promo.id },
           data: { utilisations: { increment: 1 } },
@@ -270,7 +246,12 @@ export async function confirmerCommande(
     if (order.statut !== "en_attente") {
       throw new ErreurCommande(`Commande ${order.statut} : confirmation impossible.`);
     }
-    for (const item of order.items) {
+    // Simulation isolée : aucun décrément du stock réel.
+    const decrementer = doitDecrementerStock({
+      modePaiement: order.modePaiement,
+      simulee: options.simulee,
+    });
+    for (const item of decrementer ? order.items : []) {
       // Variante : son stock fait foi ; le stock produit (somme miroir)
       // est décrémenté aussi pour rester cohérent partout.
       if (item.variantId) {
@@ -314,7 +295,7 @@ export async function annulerCommandeEnAttente(orderId: string, statut = "annule
   return prisma.$transaction(async (tx) => {
     const order = await tx.order.findUnique({
       where: { id: orderId },
-      select: { shopId: true, codePromo: true, statut: true },
+      select: { shopId: true, codePromo: true, statut: true, modePaiement: true },
     });
     if (!order || order.statut !== "en_attente") return false;
     const { count } = await tx.order.updateMany({
@@ -322,7 +303,53 @@ export async function annulerCommandeEnAttente(orderId: string, statut = "annule
       data: { statut },
     });
     if (count === 0) return false;
-    if (order.codePromo) {
+    if (order.codePromo && order.modePaiement !== "simulation") {
+      await tx.promoCode.updateMany({
+        where: { shopId: order.shopId, code: order.codePromo, utilisations: { gt: 0 } },
+        data: { utilisations: { decrement: 1 } },
+      });
+    }
+    return true;
+  });
+}
+
+/**
+ * Annule une commande payée (réelle) ou payée-simulée non livrée :
+ * restocke produit et variante si le stock avait été décrémenté
+ * (jamais en simulation, où rien n'a été décrémenté), rend
+ * l'utilisation du code promo réel. Idempotent par transition gardée.
+ */
+export async function annulerCommandePayee(orderId: string, shopId?: string) {
+  return prisma.$transaction(async (tx) => {
+    const order = await tx.order.findUnique({
+      where: { id: orderId },
+      include: { items: true },
+    });
+    if (!order || (shopId && order.shopId !== shopId) || !["payee", "payee_simulee", "expediee"].includes(order.statut)) {
+      return false;
+    }
+    const { count } = await tx.order.updateMany({
+      where: { id: orderId, statut: order.statut },
+      data: { statut: "annulee" },
+    });
+    if (count === 0) return false;
+    if (doitRestocker({ modePaiement: order.modePaiement, statut: order.statut })) {
+      for (const item of order.items) {
+        if (item.variantId) {
+          await tx.productVariant.updateMany({
+            where: { id: item.variantId },
+            data: { stock: { increment: item.quantite } },
+          });
+        }
+        if (item.productId) {
+          await tx.product.updateMany({
+            where: { id: item.productId },
+            data: { stock: { increment: item.quantite } },
+          });
+        }
+      }
+    }
+    if (order.codePromo && order.modePaiement !== "simulation") {
       await tx.promoCode.updateMany({
         where: { shopId: order.shopId, code: order.codePromo, utilisations: { gt: 0 } },
         data: { utilisations: { decrement: 1 } },

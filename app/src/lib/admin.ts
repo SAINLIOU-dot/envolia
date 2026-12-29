@@ -171,7 +171,7 @@ export async function vuePlateforme(role: string | null | undefined) {
     prisma.message.count(),
     prisma.message.count({ where: { lu: false } }),
     prisma.review.count(),
-    prisma.favorite.count(),
+    prisma.favorite.count({ where: { product: { publie: true } } }),
     prisma.user.findMany({
       where: { createdAt: { gte: ilY30Jours } },
       select: { createdAt: true },

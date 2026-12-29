@@ -54,7 +54,14 @@ export function libelleLivraison(
     reglages.delaiExpeditionJours <= 1
       ? "Expédié sous 24 h"
       : `Expédié sous ${reglages.delaiExpeditionJours} jours`;
-  if (reglages.fraisPortCents <= 0) return `${delai} · Livraison offerte`;
+  if (reglages.fraisPortCents <= 0) {
+    // Port à 0 sans seuil franco : livraison non configurée par le
+    // vendeur, ne pas promettre « offerte » au client.
+    if (!reglages.francoSeuilCents || reglages.francoSeuilCents <= 0) {
+      return `${delai} · Livraison à confirmer par la boutique`;
+    }
+    return `${delai} · Livraison offerte`;
+  }
   const port = `Livraison ${formatPrix(reglages.fraisPortCents)}`;
   if (reglages.francoSeuilCents && reglages.francoSeuilCents > 0) {
     return `${delai} · ${port} · offerte dès ${formatPrix(reglages.francoSeuilCents)} d'achat`;

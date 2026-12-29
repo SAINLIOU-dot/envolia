@@ -34,6 +34,8 @@ export async function actionBasculerFavori(productId: string) {
   }
   revalidatePath("/favoris");
   revalidatePath("/");
+  revalidatePath("/profil");
+  revalidatePath("/admin");
 }
 
 export async function actionDeposerAvis(

@@ -4,11 +4,11 @@ import { prisma } from "./prisma";
  * Shorts vendeurs : courtes vidéos verticales publicitaires, façon
  * Instagram Reels / YouTube Shorts. MVP gratuit, sans stockage externe :
  * vidéo par URL https (mp4/webm) ou upload en data URL bornée en base,
- * comme les images. Limite honnête : 8 Mo de fichier, formats mp4/webm.
+ * comme les images. Limite honnête : 3 Mo de fichier, formats mp4/webm.
  * Migration future vers un stockage objet quand le budget le permettra.
  */
 
-export const MAX_VIDEO_OCTETS = 3 * 1024 * 1024; // 8 Mo
+export const MAX_VIDEO_OCTETS = 3 * 1024 * 1024; // 3 Mo (limite Vercel 4,5 Mo en data URL)
 // 8 Mo en base64 ≈ 10,7 millions de caractères + préfixe data URL.
 export const MAX_VIDEO_CHARS = 4_200_000;
 
@@ -76,7 +76,7 @@ export async function fluxShorts(limite = 50) {
   const shorts = await prisma.short.findMany({
     include: {
       shop: { select: { nom: true, slug: true } },
-      produit: { select: { id: true, nom: true, prixCents: true, publie: true, stock: true } },
+      produit: { select: { id: true, nom: true, prixCents: true, publie: true, stock: true, shopId: true } },
       _count: { select: { likes: true } },
     },
     orderBy: { createdAt: "desc" },
@@ -86,7 +86,7 @@ export async function fluxShorts(limite = 50) {
     shorts.map((s) => ({
       ...s,
       likes: s._count.likes,
-      produit: s.produit?.publie ? s.produit : null,
+      produit: s.produit?.publie && s.produit.shopId === s.shopId ? s.produit : null,
     })),
   );
 }
@@ -95,7 +95,7 @@ export function shortsDeLaBoutique(shopId: string) {
   return prisma.short.findMany({
     where: { shopId },
     include: {
-      produit: { select: { id: true, nom: true } },
+      produit: { select: { id: true, nom: true, publie: true } },
       _count: { select: { likes: true } },
     },
     orderBy: { createdAt: "desc" },

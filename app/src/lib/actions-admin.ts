@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import {
   activerDomaineAdmin,
   changerRoleAdmin,
@@ -16,7 +16,8 @@ import { validerSectionVitrine } from "./vitrine-officielle";
 
 /**
  * Actions admin : rôle relu en base à chaque appel (jamais le seul JWT),
- * refus net (404) pour tout non-admin. Chaque action sensible est
+ * redirection propre vers l'accueil avec message pour tout non-admin.
+ * Chaque action sensible est
  * journalisée dans AdminLog par la couche lib/admin.
  */
 export async function adminConnecte() {
@@ -26,7 +27,7 @@ export async function adminConnecte() {
     where: { id: session.user.id },
     select: { id: true, email: true, role: true },
   });
-  if (!user || !estAdmin(user.role)) notFound();
+  if (!user || !estAdmin(user.role)) redirect("/?acces=admin");
   return user;
 }
 

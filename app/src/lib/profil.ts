@@ -35,6 +35,6 @@ export function initiales(nomComplet: string): string {
 
 /** « Membre depuis décembre 2026 » à partir de la date de création. */
 export function membreDepuis(date: Date): string {
-  const mois = date.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  const mois = date.toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "Europe/Paris" });
   return `Membre depuis ${mois}`;
 }
