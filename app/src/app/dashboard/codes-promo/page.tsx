@@ -64,9 +64,9 @@ export default async function CodesPromo({
               <thead className="table-light">
                 <tr>
                   <th scope="col">Code</th>
-                  <th scope="col">Remise</th>
-                  <th scope="col">Utilisations</th>
-                  <th scope="col">Expiration</th>
+                  <th scope="col" className="text-nowrap">Remise</th>
+                  <th scope="col" className="d-none d-md-table-cell">Utilisations</th>
+                  <th scope="col" className="d-none d-md-table-cell">Expiration</th>
                   <th scope="col">État</th>
                   <th scope="col" className="text-end">Actions</th>
                 </tr>
@@ -86,11 +86,11 @@ export default async function CodesPromo({
                           ? `-${c.valeur} %`
                           : `-${formatPrix(c.valeur)}`}
                       </td>
-                      <td>
+                      <td className="d-none d-md-table-cell">
                         {c.utilisations}
                         {c.utilisationMax !== null ? ` / ${c.utilisationMax}` : ""}
                       </td>
-                      <td>
+                      <td className="d-none d-md-table-cell">
                         {c.dateExpiration
                           ? c.dateExpiration.toLocaleDateString("fr-FR")
                           : "—"}
