@@ -16,6 +16,8 @@ import {
   formatPct,
 } from "@/lib/tremplin";
 import { sectionsVitrineOfficielle } from "@/lib/vitrine-officielle-db";
+import { auth } from "@/lib/auth";
+import { lienDevenirVendeur } from "@/lib/conversion-vendeur";
 
 export const metadata: Metadata = {
   title: "Vitrine officielle Envolia — documentation vendeurs",
@@ -40,6 +42,8 @@ const ICONES_SECTIONS = [
  * de documentation correspondante (/tremplin, /tarifs).
  */
 export default async function VitrineOfficielle() {
+  const session = await auth();
+  const lienVendeur = lienDevenirVendeur(Boolean(session?.user));
   const sections = await sectionsVitrineOfficielle();
   const taux = tauxAffiches();
   const exemple = exempleCommission(taux);
@@ -87,7 +91,7 @@ export default async function VitrineOfficielle() {
             </p>
           </div>
           <div className="d-flex flex-wrap gap-2">
-            <Link href="/inscription" className="btn btn-light rounded-pill fw-semibold">
+            <Link href={lienVendeur} className="btn btn-light rounded-pill fw-semibold">
               Ouvrir ma vitrine
             </Link>
             <Link href="/" className="btn btn-outline-light rounded-pill">
@@ -213,7 +217,7 @@ export default async function VitrineOfficielle() {
         </div>
 
         <div className="d-flex flex-wrap gap-2">
-          <Link href="/inscription" className="btn btn-primary rounded-pill">
+          <Link href={lienVendeur} className="btn btn-primary rounded-pill">
             Ouvrir ma vitrine
           </Link>
           <Link href="/tarifs" className="btn btn-outline-primary rounded-pill">
