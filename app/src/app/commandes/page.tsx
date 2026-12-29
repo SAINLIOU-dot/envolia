@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { formatPrix } from "@/lib/catalogue";
-import { LIBELLES_STATUT, listerCommandesClient } from "@/lib/commandes";
+import { LIBELLES_STATUT, libelleSourceCommande, listerCommandesClient } from "@/lib/commandes";
 
 export const metadata = { title: "Mes commandes — Envolia" };
 export const dynamic = "force-dynamic";
@@ -49,8 +49,13 @@ export default async function MesCommandes({
                   Commande {c.numero} ·{" "}
                   <Link href={`/boutique/${c.shop.slug}`}>{c.shop.nom}</Link>
                 </span>
-                <span className="badge text-bg-primary">
-                  {LIBELLES_STATUT[c.statut] ?? c.statut}
+                <span className="d-flex flex-wrap gap-1">
+                  <span className="badge text-bg-light border">
+                    {libelleSourceCommande(c.source)}
+                  </span>
+                  <span className="badge text-bg-primary">
+                    {LIBELLES_STATUT[c.statut] ?? c.statut}
+                  </span>
                 </span>
               </div>
               <ul className="list-group list-group-flush">
@@ -77,7 +82,7 @@ export default async function MesCommandes({
                 <li className="list-group-item d-flex justify-content-between">
                   <span>Livraison</span>
                   <span>
-                    {c.fraisPortCents === 0 ? "Offerte" : formatPrix(c.fraisPortCents)}
+                    {c.fraisPortCents === 0 ? "0,00 €" : formatPrix(c.fraisPortCents)}
                   </span>
                 </li>
                 {c.numeroSuivi && (
@@ -94,6 +99,7 @@ export default async function MesCommandes({
                     day: "numeric",
                     month: "long",
                     year: "numeric",
+                    timeZone: "Europe/Paris",
                   })}
                 </span>
                 <strong>Total : {formatPrix(c.totalCents)}</strong>
