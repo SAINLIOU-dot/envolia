@@ -7,6 +7,7 @@ import {
   listerCommandesAdmin,
   listerDemandesSortieAdmin,
   listerDomainesAdmin,
+  listerAvisAdmin,
   listerJournalAdmin,
   listerUtilisateursAdmin,
   vuePlateforme,
@@ -18,6 +19,9 @@ import {
   changerStatutSortie,
   desactiverDomaine,
   modifierSectionVitrine,
+  supprimerAvis,
+  supprimerCommandeSimulation,
+  supprimerUtilisateur,
 } from "@/lib/actions-admin";
 import { sectionsVitrineAdmin } from "@/lib/vitrine-officielle-db";
 import { formatPrix } from "@/lib/catalogue";
@@ -30,7 +34,7 @@ import RevelerEmail from "@/components/RevelerEmail";
 import {
   IconeBoutique, IconeCommandes, IconeGraphique, IconeJournal,
   IconePortefeuille, IconeRecherche, IconeServices, IconeSortie,
-  IconeUtilisateurs, IconeVueEnsemble,
+  IconeEtoile, IconeUtilisateurs, IconeVueEnsemble,
 } from "@/components/Icones";
 
 export const metadata = { title: "Administration — Envolia" };
@@ -41,6 +45,7 @@ const SECTIONS = [
   ["utilisateurs", "Utilisateurs", IconeUtilisateurs],
   ["boutiques", "Boutiques", IconeBoutique],
   ["commandes", "Commandes", IconeCommandes],
+  ["avis", "Avis", IconeEtoile],
   ["services", "Services", IconeServices],
   ["sorties", "Demandes de sortie", IconeSortie],
   ["vitrine", "Vitrine officielle", IconeGraphique],
@@ -225,6 +230,12 @@ export default async function Admin({
           Section de la vitrine officielle mise à jour (action journalisée).
         </div>
       )}
+      {sp.supprime && (
+        <div className="alert alert-success" role="alert">
+          Suppression effectuée et journalisée (compte, avis ou commande
+          simulation). C&apos;est définitif.
+        </div>
+      )}
       {sp.domaine && (
         <div className="alert alert-success" role="alert">
           Domaine {sp.domaine === "actif" ? "activé : il sert maintenant la vitrine du vendeur." : "remis en attente."}
@@ -269,6 +280,7 @@ export default async function Admin({
               page={page}
             />
           )}
+          {section === "avis" && <SectionAvis role={admin.role} />}
           {section === "services" && <SectionServices role={admin.role} />}
           {section === "sorties" && <SectionSorties role={admin.role} />}
           {section === "vitrine" && <SectionVitrine />}
@@ -494,7 +506,7 @@ async function SectionUtilisateurs({
                   <th scope="col">Boutique</th>
                   <th scope="col">Activité</th>
                   <th scope="col">Inscrit le</th>
-                  <th scope="col">Changer le rôle</th>
+                  <th scope="col">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -554,6 +566,28 @@ async function SectionUtilisateurs({
                           </button>
                         </form>
                       )}
+                      {u.id !== adminId && u.role !== "ADMIN" && (
+                        <form
+                          action={supprimerUtilisateur.bind(null, u.id)}
+                          className="d-flex align-items-center gap-2 mt-2"
+                        >
+                          <label className="form-check-label small">
+                            <input
+                              type="checkbox"
+                              name="confirme"
+                              required
+                              className="form-check-input me-1"
+                            />
+                            Je confirme
+                          </label>
+                          <button
+                            type="submit"
+                            className="btn btn-sm btn-outline-danger"
+                          >
+                            Supprimer le compte
+                          </button>
+                        </form>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -569,8 +603,11 @@ async function SectionUtilisateurs({
         />
         <p className="small text-body-secondary mt-2 mb-0">
           Garde-fous : impossible de modifier son propre rôle ni de retirer
-          le dernier administrateur. Chaque changement et chaque révélation
-          d&apos;e-mail sont journalisés.
+          le dernier administrateur. La suppression d&apos;un compte est
+          définitive (boutique, produits, commandes simulation, avis et
+          messages compris) et refusée si le compte a une commande réelle,
+          un financement, un Stripe actif ou une trace dans le journal.
+          Chaque action est journalisée.
         </p>
       </div>
     </div>
@@ -781,6 +818,7 @@ async function SectionCommandes({
                   <th scope="col">Total</th>
                   <th scope="col">Commission</th>
                   <th scope="col">Date</th>
+                  <th scope="col">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -819,6 +857,34 @@ async function SectionCommandes({
                     </td>
                     <td>{formatPrix(c.commissionCents)}</td>
                     <td>{c.createdAt.toLocaleDateString("fr-FR")}</td>
+                    <td>
+                      {c.modePaiement === "simulation" ? (
+                        <form
+                          action={supprimerCommandeSimulation.bind(null, c.id)}
+                          className="d-flex align-items-center gap-2"
+                        >
+                          <label className="form-check-label small">
+                            <input
+                              type="checkbox"
+                              name="confirme"
+                              required
+                              className="form-check-input me-1"
+                            />
+                            Je confirme
+                          </label>
+                          <button
+                            type="submit"
+                            className="btn btn-sm btn-outline-danger"
+                          >
+                            Supprimer
+                          </button>
+                        </form>
+                      ) : (
+                        <span className="small text-body-secondary">
+                          Commande réelle : conservée.
+                        </span>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -831,6 +897,78 @@ async function SectionCommandes({
           nbPages={nbPages}
           params={{ statut, source }}
         />
+      </div>
+    </div>
+  );
+}
+
+async function SectionAvis({ role }: { role: string }) {
+  const avis = await listerAvisAdmin(role);
+  return (
+    <div className="card admin-carte">
+      <div className="card-body">
+        <h2 className="h5 card-title d-flex align-items-center gap-2"><span className="admin-icone"><IconeEtoile taille={18} /></span>Avis ({avis.length})</h2>
+        {avis.length === 0 ? (
+          <EtatVide texte="Aucun avis pour le moment." />
+        ) : (
+          <div className="table-responsive">
+            <table className="table table-hover align-middle mb-0 admin-table">
+              <thead className="table-light">
+                <tr>
+                  <th scope="col">Note</th>
+                  <th scope="col">Boutique / produit</th>
+                  <th scope="col">Auteur</th>
+                  <th scope="col">Commentaire</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {avis.map((a) => (
+                  <tr key={a.id}>
+                    <td className="fw-semibold">{a.note}/5</td>
+                    <td>
+                      <Link href={`/boutique/${a.shop.slug}`}>{a.shop.nom}</Link>
+                      {a.product && (
+                        <div className="small text-body-secondary">{a.product.nom}</div>
+                      )}
+                    </td>
+                    <td className="small">{a.author.emailMasque}</td>
+                    <td className="small">{a.commentaire ?? "—"}</td>
+                    <td>{a.createdAt.toLocaleDateString("fr-FR")}</td>
+                    <td>
+                      <form
+                        action={supprimerAvis.bind(null, a.id)}
+                        className="d-flex align-items-center gap-2"
+                      >
+                        <label className="form-check-label small">
+                          <input
+                            type="checkbox"
+                            name="confirme"
+                            required
+                            className="form-check-input me-1"
+                          />
+                          Je confirme
+                        </label>
+                        <button
+                          type="submit"
+                          className="btn btn-sm btn-outline-danger"
+                        >
+                          Supprimer
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="small text-body-secondary mt-2 mb-0">
+          Suppression définitive, journalisée. Pour un avis de test, le
+          supprimer ici suffit ; supprimer le compte auteur retire aussi
+          tous ses avis.
+        </p>
       </div>
     </div>
   );
