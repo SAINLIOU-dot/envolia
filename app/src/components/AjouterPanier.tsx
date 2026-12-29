@@ -55,14 +55,14 @@ export default function AjouterPanier({
 
   if (compact && (variantes.length > 0 || personnalisable) && lienFiche) {
     return (
-      <Link href={lienFiche} className="btn btn-sm btn-primary">
+      <Link href={lienFiche} className={`btn btn-sm btn-primary${compact ? " w-100" : ""}`}>
         Choisir
       </Link>
     );
   }
   if (stock === 0 && variantes.every((v) => v.stock === 0)) {
     return (
-      <button className={`btn btn-secondary${compact ? " btn-sm" : " btn-lg"}`} disabled>
+      <button className={`btn btn-secondary${compact ? " btn-sm w-100" : " btn-lg"}`} disabled>
         Épuisé
       </button>
     );
@@ -71,7 +71,7 @@ export default function AjouterPanier({
     return (
       <form action={ajouterAuPanier.bind(null, produitId)}>
         <input type="hidden" name="quantite" value="1" />
-        <button className="btn btn-sm btn-primary" type="submit">
+        <button className="btn btn-sm btn-primary w-100" type="submit">
           Ajouter
         </button>
       </form>

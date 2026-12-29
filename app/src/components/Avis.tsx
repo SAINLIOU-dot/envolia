@@ -38,7 +38,7 @@ export function ResumeAvis({
       <Etoiles note={moyenne} />{" "}
       <strong>{moyenne.toLocaleString("fr-FR", { maximumFractionDigits: 1 })}/5</strong>{" "}
       <span className="text-body-secondary">
-        ({nombre} avis)
+        {`(${nombre} avis)`}
       </span>
     </span>
   );
@@ -73,8 +73,8 @@ export function ListeAvis({ avis }: { avis: AvisAffiche[] }) {
             </strong>
             <BadgeRole role={a.author.role} />
             <small className="text-body-secondary">
-              {new Date(a.createdAt).toLocaleDateString("fr-FR")}
-              {a.product ? ` · sur « ${a.product.nom} »` : ""}
+              {new Date(a.createdAt).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
+              {a.product ? ` · sur « ${a.product.nom} »` : a.product === null ? " · sur un produit retiré" : ""}
             </small>
           </div>
           {a.commentaire && <p className="mb-0 mt-1">{a.commentaire}</p>}

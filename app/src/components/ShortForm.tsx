@@ -102,6 +102,7 @@ export default function ShortForm({
       <input type="hidden" name="videoUrl" value={videoUrl} />
       <div className="mb-3">
         <label className="form-label" htmlFor="short-produit">Produit lié (optionnel, bouton d&apos;achat sur le short)</label>
+        <div className="form-text mb-1">Le bouton d&apos;achat n&apos;apparaît que si le produit lié est publié.</div>
         <select id="short-produit" name="produitId" className="form-select" defaultValue="">
           <option value="">Aucun produit lié</option>
           {produits.map((p) => (

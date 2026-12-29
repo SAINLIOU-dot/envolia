@@ -6,11 +6,11 @@ import { initiales, nomAffiche } from "@/lib/profil";
 import BoutonTheme from "@/components/BoutonTheme";
 import {
   IconeAccueil,
+  IconeCommandes,
   IconeAide,
   IconeCoeur,
   IconeMessage,
   IconePanier,
-  IconeProduits,
   IconeProfil,
   IconeShort,
 } from "@/components/Icones";
@@ -69,14 +69,14 @@ export default async function Navbar() {
           </Link>
 
           <Link href="/shorts" className="btn btn-link btn-sm text-body-secondary text-nowrap d-inline-flex align-items-center gap-1">
-            <IconeShort taille={18} /> Shorts
+            <IconeShort taille={18} /> <span className="d-none d-lg-inline">Shorts</span>
           </Link>
           <Link href="/aide" className="btn btn-link btn-sm text-body-secondary text-nowrap d-inline-flex align-items-center gap-1">
-            <IconeAide taille={18} /> Aide
+            <IconeAide taille={18} /> <span className="d-none d-lg-inline">Aide</span>
           </Link>
           <Link
-            href={connecte ? "/dashboard" : "/inscription"}
-            className="btn btn-link btn-sm text-body-secondary text-nowrap d-none d-md-inline"
+            href={connecte ? "/dashboard/devenir-vendeur" : "/inscription"}
+            className="btn btn-link btn-sm text-body-secondary text-nowrap d-none d-xl-inline"
           >
             {connecte ? "Ma boutique" : "Vendre"}
           </Link>
@@ -85,18 +85,19 @@ export default async function Navbar() {
             <BoutonTheme />
             {connecte && (
               <>
-                <Link href="/favoris" className="btn btn-light rounded-circle p-2 lh-1" aria-label="Mes favoris" title="Mes favoris">
+                <Link href="/favoris" className="btn btn-light rounded-circle p-2 lh-1 d-none d-lg-inline-flex" aria-label="Mes favoris" title="Mes favoris">
                   <IconeCoeur taille={20} />
                 </Link>
-                <Link href="/messages" className="btn btn-light rounded-circle p-2 lh-1" aria-label="Mes messages" title="Mes messages">
+                <Link href="/messages" className="btn btn-light rounded-circle p-2 lh-1 d-none d-lg-inline-flex" aria-label="Mes messages" title="Mes messages">
                   <IconeMessage taille={20} />
                 </Link>
-                <Link href="/commandes" className="btn btn-light rounded-circle p-2 lh-1 d-none d-md-inline-flex" aria-label="Mes commandes" title="Mes commandes">
-                  <IconeProduits taille={20} />
+                <Link href="/commandes" className="btn btn-light rounded-pill px-2 py-1 d-none d-lg-inline-flex align-items-center gap-1" aria-label="Mes commandes" title="Mes commandes">
+                  <IconeCommandes taille={18} />
+                  <span className="small fw-medium">Commandes</span>
                 </Link>
               </>
             )}
-            <Link href="/panier" className="btn btn-light rounded-circle p-2 lh-1 position-relative" aria-label="Mon panier" title="Mon panier">
+            <Link href="/panier" className="btn btn-light rounded-circle p-2 lh-1 position-relative d-none d-lg-inline-flex me-1" aria-label={articles > 0 ? `Mon panier, ${articles} article${articles > 1 ? "s" : ""}` : "Mon panier"} title="Mon panier">
               <IconePanier taille={20} />
               {articles > 0 && (
                 <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-primary">
@@ -107,20 +108,20 @@ export default async function Navbar() {
             {connecte ? (
               <>
                 {profil?.role === "ADMIN" && (
-                  <Link href="/admin" className="btn btn-dark btn-sm rounded-pill text-nowrap d-none d-md-inline">
+                  <Link href="/admin" className="btn btn-dark btn-sm rounded-pill text-nowrap d-none d-xl-inline">
                     Administration
                   </Link>
                 )}
                 <Link href="/profil" className="btn btn-light rounded-pill p-1 pe-2 d-inline-flex align-items-center gap-1" aria-label="Mon profil">
                   {avatar}
-                  <span className="small fw-medium d-none d-md-inline">Profil</span>
+                  <span className="small fw-medium d-none d-xl-inline">Profil</span>
                 </Link>
                 <form
                   action={async () => {
                     "use server";
                     await signOut({ redirectTo: "/" });
                   }}
-                  className="d-none d-md-block"
+                  className="d-none d-xl-block"
                 >
                   <button type="submit" className="btn btn-outline-secondary btn-sm rounded-pill text-nowrap">
                     Déconnexion

@@ -25,12 +25,12 @@ export default function CarteVitrineOfficielle() {
       <span className="flex-grow-1 min-w-0">
         <span className="d-flex flex-wrap align-items-center gap-2">
           <strong className="fs-5 text-white">Envolia</strong>
-          <span className="badge rounded-pill bg-white text-primary d-inline-flex align-items-center gap-1">
+          <span className="badge rounded-pill bg-white carte-vitrine-badge d-inline-flex align-items-center gap-1">
             <IconeBouclierCoche taille={14} /> Officiel
           </span>
           <span className="badge rounded-pill text-bg-light">Première vitrine</span>
         </span>
-        <span className="d-block text-white-50 small mt-1">
+        <span className="d-block small mt-1" style={{ color: "rgba(255,255,255,0.92)" }}>
           La vitrine de la plateforme : vendre, tarifs, portes de sortie et
           incubation, tout est expliqué ici.
         </span>

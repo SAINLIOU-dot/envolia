@@ -5,11 +5,12 @@ import { connecter, type EtatFormulaire } from "@/lib/actions";
 
 const etatInitial: EtatFormulaire = {};
 
-export default function ConnexionForm() {
+export default function ConnexionForm({ callbackUrl }: { callbackUrl?: string }) {
   const [etat, action, enCours] = useActionState(connecter, etatInitial);
 
   return (
     <form action={action} noValidate>
+      {callbackUrl && <input type="hidden" name="callbackUrl" value={callbackUrl} />}
       {etat.erreur && (
         <div className="alert alert-danger" role="alert">
           {etat.erreur}

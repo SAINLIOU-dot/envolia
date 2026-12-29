@@ -86,7 +86,7 @@ export default function CarteProduit({
               {formatPrix(produit.prixCents)}
             </span>
             {produit.stock > 0 && produit.stock <= 10 && (
-              <small className="text-warning-emphasis fw-medium">Plus que {produit.stock}</small>
+              <small className="text-warning-emphasis fw-medium">{`Plus que ${produit.stock} en stock`}</small>
             )}
           </div>
           <h3 className="h6 card-title mb-0 carte-titre">{produit.nom}</h3>
@@ -101,7 +101,7 @@ export default function CarteProduit({
         </div>
       </Link>
       <p className="small text-body-secondary mb-0 px-3 d-flex flex-wrap align-items-center gap-1">
-        <Link href={`/boutique/${produit.shop.slug}`} className="text-body-secondary text-truncate">
+        <Link href={`/boutique/${produit.shop.slug}`} className="text-body-secondary text-truncate flex-grow-1" style={{ minWidth: 0 }}>
           {produit.shop.nom}
         </Link>
         <BadgeSiret shop={produit.shop} compact />
