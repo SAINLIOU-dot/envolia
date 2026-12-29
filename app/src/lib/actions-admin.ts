@@ -9,6 +9,9 @@ import {
   desactiverDomaineAdmin,
   estAdmin,
   revelerEmailAdmin,
+  supprimerAvisAdmin,
+  supprimerCommandeSimulationAdmin,
+  supprimerUtilisateurAdmin,
 } from "./admin";
 import { auth } from "./auth";
 import { prisma } from "./prisma";
@@ -120,4 +123,63 @@ export async function modifierSectionVitrine(sectionId: string, formData: FormDa
   revalidatePath("/");
   revalidatePath("/admin");
   redirect("/admin?section=vitrine&vitrine=1");
+}
+
+/**
+ * Suppressions admin (nettoyage des comptes de test, demandes de
+ * suppression) : confirmation explicite par case à cocher obligatoire,
+ * garde-fous et journal d'audit dans lib/admin. Définitif, sans retour.
+ */
+function exigerConfirmation(formData: FormData) {
+  if (formData.get("confirme") !== "on") {
+    throw new Error("Cochez « Je confirme » avant de supprimer.");
+  }
+}
+
+export async function supprimerUtilisateur(cibleId: string, formData: FormData) {
+  const admin = await adminConnecte();
+  try {
+    exigerConfirmation(formData);
+    await supprimerUtilisateurAdmin(admin.role, admin.id, cibleId);
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "Suppression refusée.";
+    redirect(
+      `/admin?section=utilisateurs&erreur=${encodeURIComponent(message)}`,
+    );
+  }
+  revalidatePath("/admin");
+  revalidatePath("/");
+  redirect("/admin?section=utilisateurs&supprime=compte");
+}
+
+export async function supprimerAvis(avisId: string, formData: FormData) {
+  const admin = await adminConnecte();
+  try {
+    exigerConfirmation(formData);
+    await supprimerAvisAdmin(admin.role, admin.id, avisId);
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "Suppression refusée.";
+    redirect(`/admin?section=avis&erreur=${encodeURIComponent(message)}`);
+  }
+  revalidatePath("/admin");
+  revalidatePath("/");
+  redirect("/admin?section=avis&supprime=avis");
+}
+
+export async function supprimerCommandeSimulation(
+  commandeId: string,
+  formData: FormData,
+) {
+  const admin = await adminConnecte();
+  try {
+    exigerConfirmation(formData);
+    await supprimerCommandeSimulationAdmin(admin.role, admin.id, commandeId);
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "Suppression refusée.";
+    redirect(
+      `/admin?section=commandes&erreur=${encodeURIComponent(message)}`,
+    );
+  }
+  revalidatePath("/admin");
+  redirect("/admin?section=commandes&supprime=commande");
 }

@@ -620,3 +620,245 @@ export async function desactiverDomaineAdmin(
   );
   return domaine;
 }
+
+/**
+ * Garde-fous de suppression d'un compte par l'admin (logique pure, testée).
+ * La suppression est définitive et en cascade (boutique, produits,
+ * commandes simulation, avis, messages) : elle sert au nettoyage des
+ * comptes de test et aux demandes de suppression, jamais à effacer une
+ * activité réelle. Refus si :
+ * - on vise son propre compte ou un compte ADMIN ;
+ * - le compte ou sa boutique a une commande réelle (hors simulation) ;
+ * - un contrat de financement existe sur la boutique ;
+ * - le compte a écrit dans le journal d'audit (trace à conserver) ;
+ * - la boutique a un compte Stripe actif branché.
+ */
+export function verifierSuppressionUtilisateur(params: {
+  adminId: string;
+  cibleId: string;
+  roleCible: string;
+  nbCommandesReelles: number;
+  nbContratsFinancement: number;
+  nbJournauxAdmin: number;
+  stripeActif: boolean;
+}): string | null {
+  if (params.cibleId === params.adminId) {
+    return "Vous ne pouvez pas supprimer votre propre compte depuis la console.";
+  }
+  if (params.roleCible === "ADMIN") {
+    return "Un compte administrateur ne se supprime pas depuis la console.";
+  }
+  if (params.nbCommandesReelles > 0) {
+    return "Suppression refusée : ce compte ou sa boutique a des commandes réelles (hors simulation), à conserver.";
+  }
+  if (params.nbContratsFinancement > 0) {
+    return "Suppression refusée : un contrat de financement existe sur cette boutique.";
+  }
+  if (params.nbJournauxAdmin > 0) {
+    return "Suppression refusée : ce compte a écrit dans le journal d'audit, sa trace doit rester.";
+  }
+  if (params.stripeActif) {
+    return "Suppression refusée : la boutique a un compte Stripe actif branché.";
+  }
+  return null;
+}
+
+/** Seules les commandes simulation se suppriment ; une commande réelle reste. */
+export function verifierSuppressionCommande(
+  modePaiement: string,
+): string | null {
+  if (modePaiement !== "simulation") {
+    return "Seules les commandes en simulation peuvent être supprimées.";
+  }
+  return null;
+}
+
+export async function listerAvisAdmin(role: string | null | undefined) {
+  exigerAdmin(role);
+  const avis = await prisma.review.findMany({
+    orderBy: { createdAt: "desc" },
+    take: 100,
+    include: {
+      shop: { select: { nom: true, slug: true } },
+      product: { select: { nom: true } },
+      author: { select: { email: true, prenom: true, nom: true } },
+    },
+  });
+  return avis.map((a) => ({
+    ...a,
+    author: { ...a.author, emailMasque: masquerEmail(a.author.email) },
+  }));
+}
+
+export async function supprimerAvisAdmin(
+  role: string | null | undefined,
+  adminId: string,
+  avisId: string,
+) {
+  exigerAdmin(role);
+  const avis = await prisma.review.findUnique({ where: { id: avisId } });
+  if (!avis) throw new Error("Avis introuvable.");
+  await prisma.$transaction([
+    prisma.review.delete({ where: { id: avisId } }),
+    prisma.adminLog.create({
+      data: {
+        adminId,
+        action: "avis.supprimer",
+        cibleType: "review",
+        cibleId: avisId,
+        detail: `note ${avis.note}/5, boutique ${avis.shopId}`,
+      },
+    }),
+  ]);
+  return avis;
+}
+
+export async function supprimerCommandeSimulationAdmin(
+  role: string | null | undefined,
+  adminId: string,
+  commandeId: string,
+) {
+  exigerAdmin(role);
+  const commande = await prisma.order.findUnique({
+    where: { id: commandeId },
+  });
+  if (!commande) throw new Error("Commande introuvable.");
+  const refus = verifierSuppressionCommande(commande.modePaiement);
+  if (refus) throw new Error(refus);
+  await prisma.$transaction([
+    prisma.orderItem.deleteMany({ where: { orderId: commandeId } }),
+    prisma.order.delete({ where: { id: commandeId } }),
+    prisma.adminLog.create({
+      data: {
+        adminId,
+        action: "commande.simulation.supprimer",
+        cibleType: "order",
+        cibleId: commandeId,
+        detail: commande.numero,
+      },
+    }),
+  ]);
+  return commande;
+}
+
+/**
+ * Suppression définitive d'un compte et de tout ce qui s'y rattache, en
+ * une transaction : commandes simulation (comme client et sur sa
+ * boutique), avis, conversations et messages, favoris, likes, shorts,
+ * codes promo, domaines, demandes de sortie, produits, boutique, compte.
+ * Les garde-fous de verifierSuppressionUtilisateur s'appliquent avant.
+ * Aucun restock : les commandes simulation ne décrémentent plus le stock.
+ */
+export async function supprimerUtilisateurAdmin(
+  role: string | null | undefined,
+  adminId: string,
+  cibleId: string,
+) {
+  exigerAdmin(role);
+  const cible = await prisma.user.findUnique({
+    where: { id: cibleId },
+    include: { shop: { select: { id: true, slug: true, stripeStatut: true, stripeAccountId: true } } },
+  });
+  if (!cible) throw new Error("Compte introuvable.");
+  const shopId = cible.shop?.id;
+  const perimetreCommandes = shopId
+    ? { OR: [{ clientId: cibleId }, { shopId }] }
+    : { clientId: cibleId };
+  const [nbCommandesReelles, nbContrats, nbJournaux] = await Promise.all([
+    prisma.order.count({
+      where: { ...perimetreCommandes, modePaiement: { not: "simulation" } },
+    }),
+    shopId
+      ? prisma.rbfContract.count({ where: { shopId } })
+      : Promise.resolve(0),
+    prisma.adminLog.count({ where: { adminId: cibleId } }),
+  ]);
+  const refus = verifierSuppressionUtilisateur({
+    adminId,
+    cibleId,
+    roleCible: cible.role,
+    nbCommandesReelles,
+    nbContratsFinancement: nbContrats,
+    nbJournauxAdmin: nbJournaux,
+    stripeActif: Boolean(
+      cible.shop?.stripeAccountId && cible.shop.stripeStatut === "actif",
+    ),
+  });
+  if (refus) throw new Error(refus);
+
+  const bilan = await prisma.$transaction(
+    async (tx) => {
+      const commandes = await tx.order.findMany({
+        where: perimetreCommandes,
+        select: { id: true },
+      });
+      const conversations = await tx.conversation.findMany({
+        where: shopId
+          ? { OR: [{ clientId: cibleId }, { shopId }] }
+          : { clientId: cibleId },
+        select: { id: true },
+      });
+      const compte = {
+        commandes: commandes.length,
+        conversations: conversations.length,
+        avis: 0,
+        produits: 0,
+      };
+      await tx.message.deleteMany({
+        where: {
+          OR: [
+            { auteurId: cibleId },
+            { conversationId: { in: conversations.map((c) => c.id) } },
+          ],
+        },
+      });
+      await tx.conversation.deleteMany({
+        where: { id: { in: conversations.map((c) => c.id) } },
+      });
+      const avis = await tx.review.deleteMany({
+        where: shopId
+          ? { OR: [{ authorId: cibleId }, { shopId }] }
+          : { authorId: cibleId },
+      });
+      compte.avis = avis.count;
+      await tx.orderItem.deleteMany({
+        where: { orderId: { in: commandes.map((c) => c.id) } },
+      });
+      await tx.order.deleteMany({
+        where: { id: { in: commandes.map((c) => c.id) } },
+      });
+      await tx.favorite.deleteMany({
+        where: shopId
+          ? { OR: [{ userId: cibleId }, { product: { shopId } }] }
+          : { userId: cibleId },
+      });
+      await tx.shortLike.deleteMany({ where: { userId: cibleId } });
+      if (shopId) {
+        await tx.short.deleteMany({ where: { shopId } });
+        await tx.promoCode.deleteMany({ where: { shopId } });
+        await tx.domain.deleteMany({ where: { shopId } });
+        await tx.exitRequest.deleteMany({ where: { shopId } });
+        const produits = await tx.product.deleteMany({ where: { shopId } });
+        compte.produits = produits.count;
+        await tx.shop.delete({ where: { id: shopId } });
+      }
+      await tx.user.delete({ where: { id: cibleId } });
+      await tx.adminLog.create({
+        data: {
+          adminId,
+          action: "utilisateur.supprimer",
+          cibleType: "user",
+          cibleId,
+          detail:
+            `${masquerEmail(cible.email)} · rôle ${cible.role}` +
+            (cible.shop ? ` · boutique ${cible.shop.slug}` : "") +
+            ` · ${compte.commandes} commande(s) simulation, ${compte.avis} avis, ` +
+            `${compte.conversations} conversation(s), ${compte.produits} produit(s)`,
+        },
+      });
+      return compte;
+    },
+    { timeout: 20000 },
+  );
+  return { emailMasque: masquerEmail(cible.email), ...bilan };
+}
