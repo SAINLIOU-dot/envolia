@@ -15,7 +15,7 @@ export default function DomaineForm() {
       <label htmlFor="hostname" className="form-label">
         Votre domaine
       </label>
-      <div className="input-group" style={{ maxWidth: "32rem" }}>
+      <div className="d-flex flex-column flex-sm-row gap-2" style={{ maxWidth: "32rem" }}>
         <input
           id="hostname"
           name="hostname"
@@ -23,10 +23,10 @@ export default function DomaineForm() {
           className="form-control"
           required
           maxLength={253}
-          placeholder="www.mon-atelier.fr"
+          placeholder="mon-atelier.fr"
           autoComplete="off"
         />
-        <button type="submit" className="btn btn-primary" disabled={enCours}>
+        <button type="submit" className="btn btn-primary text-nowrap" disabled={enCours}>
           {enCours ? "Enregistrement…" : "Enregistrer mon domaine"}
         </button>
       </div>

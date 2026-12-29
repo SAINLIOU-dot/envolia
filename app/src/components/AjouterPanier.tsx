@@ -60,7 +60,7 @@ export default function AjouterPanier({
       </Link>
     );
   }
-  if (stock === 0 && variantes.every((v) => v.stock === 0)) {
+  if (stock <= 0 && variantes.every((v) => v.stock <= 0)) {
     return (
       <button className={`btn btn-secondary${compact ? " btn-sm w-100" : " btn-lg"}`} disabled>
         Épuisé

@@ -72,7 +72,7 @@ export default function CarteProduit({
             {quantiteVendue} vendu{quantiteVendue > 1 ? "s" : ""}
           </span>
         )}
-        {produit.stock === 0 && (
+        {produit.stock <= 0 && (
           <span className="badge text-bg-dark position-absolute bottom-0 start-0 m-2">Épuisé</span>
         )}
         <span className="position-absolute top-0 end-0 m-2 carte-favori">
