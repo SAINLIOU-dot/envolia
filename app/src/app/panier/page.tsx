@@ -76,7 +76,7 @@ export default async function Panier({
                     <tr>
                       <th scope="col">Produit</th>
                       <th scope="col" className="w-25">Quantité</th>
-                      <th scope="col" className="text-end">Prix</th>
+                      <th scope="col" className="text-end text-nowrap">Prix</th>
                       <th scope="col"><span className="visually-hidden">Retirer</span></th>
                     </tr>
                   </thead>
@@ -134,7 +134,7 @@ export default async function Panier({
                             </button>
                           </form>
                         </td>
-                        <td className="text-end">{formatPrix(l.sousTotalCents)}</td>
+                        <td className="text-end text-nowrap">{formatPrix(l.sousTotalCents)}</td>
                         <td className="text-end">
                           <form
                             action={retirerDuPanier.bind(
