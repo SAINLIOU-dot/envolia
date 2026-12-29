@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { auth } from "@/lib/auth";
+import { lienDevenirVendeur } from "@/lib/conversion-vendeur";
 import Partager from "@/components/Partager";
 import SelecteurPortes from "@/components/SelecteurPortes";
 import {
@@ -46,7 +48,9 @@ export const dynamic = "force-dynamic";
 
 const ICONES_ETAPES = [IconeProduits, IconeBoutique, IconeGraphique, IconeEnvol];
 
-export default function PageTremplin() {
+export default async function PageTremplin() {
+  const session = await auth();
+  const lienVendeur = lienDevenirVendeur(Boolean(session?.user));
   const taux = tauxAffiches();
   const exemple = exempleCommission(taux);
   const seuils = SEUILS_FINANCEMENT;
@@ -84,7 +88,7 @@ export default function PageTremplin() {
             ))}
           </div>
           <div className="d-grid gap-2 d-sm-flex mt-4">
-            <Link href="/inscription" className="btn btn-light btn-lg px-4 text-primary">
+            <Link href={lienVendeur} className="btn btn-light btn-lg px-4 text-primary">
               Ouvrir ma vitrine
             </Link>
             <Link href="/tarifs" className="btn btn-outline-light btn-lg px-4">
@@ -237,7 +241,7 @@ export default function PageTremplin() {
         </p>
         <SelecteurPortes tauxDirectPct={taux.directPct} />
         <div className="d-flex flex-wrap gap-2 mt-4">
-          <Link href="/inscription" className="btn btn-primary">
+          <Link href={lienVendeur} className="btn btn-primary">
             Commencer, la porte restera ouverte
           </Link>
           <Link href="/dashboard/sorties" className="btn btn-outline-primary">
@@ -367,7 +371,7 @@ export default function PageTremplin() {
                 tout, y compris ce qui n&apos;est pas encore prêt.
               </p>
               <div className="d-flex flex-wrap gap-2">
-                <Link href="/inscription" className="btn btn-primary btn-lg">
+                <Link href={lienVendeur} className="btn btn-primary btn-lg">
                   Devenir vendeur
                 </Link>
                 <Link href="/tarifs" className="btn btn-outline-primary btn-lg">
