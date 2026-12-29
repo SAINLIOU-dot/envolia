@@ -389,3 +389,43 @@ a:not(.btn):not(.nav-link):not(.navbar-brand):not(.dropdown-item):not(.page-link
   .admin-nav .nav::-webkit-scrollbar { display: none; }
   .admin-nav .nav-link { white-space: nowrap; }
 }
+
+/* --- Corrections 29 déc. 2026 : débordements, barre basse, contraste --- */
+html, body { overflow-x: clip; }
+img, video { max-width: 100%; }
+.navbar .container { min-width: 0; }
+.rangee-carte { flex-basis: min(11.5rem, 72vw); }
+@media (min-width: 768px) { .rangee-carte { flex-basis: 14rem; } }
+/* Barre basse : mobile uniquement, jamais en desktop */
+@media (min-width: 992px) { .barre-mobile { display: none !important; } }
+@media (max-width: 991.98px) {
+  .barre-mobile { display: flex; }
+  body { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
+}
+.barre-mobile a { min-width: 0; flex: 1 1 0; padding-left: 0.15rem; padding-right: 0.15rem; }
+.barre-mobile a small { white-space: nowrap; }
+/* Badge officiel lisible clair et sombre (fond blanc, texte marque foncé) */
+.carte-vitrine-badge { color: #1f55c2 !important; }
+/* Chrome du site en sombre sur toutes les pages */
+[data-bs-theme="dark"] body { background-color: var(--bs-body-bg); color: var(--bs-body-color); }
+[data-bs-theme="dark"] .bg-body { background-color: var(--bs-body-bg) !important; }
+[data-bs-theme="dark"] .bg-body-tertiary { background-color: var(--bs-tertiary-bg) !important; }
+[data-bs-theme="dark"] .text-bg-light {
+  background-color: var(--bs-secondary-bg) !important;
+  color: var(--bs-body-color) !important;
+}
+[data-bs-theme="dark"] .table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--bs-body-color);
+  --bs-table-border-color: var(--bs-border-color);
+}
+[data-bs-theme="dark"] .breadcrumb { --bs-breadcrumb-divider-color: var(--bs-secondary-color); }
+[data-bs-theme="dark"] .carte-vitrine-officielle {
+  background: linear-gradient(120deg, #1d4fc4 0%, #173f9e 70%, #122f78 100%);
+}
+/* Tableaux : défilement interne, jamais la page */
+.table-responsive { max-width: 100%; }
+.admin-table td, .admin-table th { overflow-wrap: anywhere; }
+.min-w-0 { min-width: 0; }
+.rangee-defilante { scroll-padding-inline: 0.75rem; padding-inline-end: 0.75rem; }
+@media (hover: none) { .carte-produit:hover { transform: none; } }

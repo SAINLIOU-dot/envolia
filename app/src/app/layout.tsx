@@ -4,6 +4,10 @@ import "./envolia.css";
 import BootstrapClient from "@/components/BootstrapClient";
 import Navbar from "@/components/Navbar";
 import { urlSite } from "@/lib/seo";
+import { auth } from "@/lib/auth";
+import { lienDevenirVendeur } from "@/lib/conversion-vendeur";
+import { cookies } from "next/headers";
+import { themeDepuisCookies } from "@/lib/theme";
 
 export const metadata: Metadata = {
   metadataBase: new URL(urlSite()),
@@ -21,11 +25,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const session = await auth();
+  const themeCookie = themeDepuisCookies((await cookies()).toString());
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang="fr" data-bs-theme={themeCookie ?? undefined} suppressHydrationWarning>
       <body>
         {/* Thème avant le premier affichage : choix mémorisé, sinon système.
             Évite tout flash clair/sombre au chargement. */}
@@ -61,7 +67,7 @@ export default function RootLayout({
                   <li><a href="/" className="text-body-secondary text-decoration-none">Le marché</a></li>
                   <li><a href="/aide" className="text-body-secondary text-decoration-none">Aide</a></li>
                   <li><a href="/vitrine-envolia" className="text-body-secondary text-decoration-none">Vitrine officielle Envolia</a></li>
-                  <li><a href="/inscription" className="text-body-secondary text-decoration-none">Devenir vendeur</a></li>
+                  <li><a href={lienDevenirVendeur(Boolean(session?.user))} className="text-body-secondary text-decoration-none">Devenir vendeur</a></li>
                 </ul>
               </nav>
               <nav className="col-6 col-md-2" aria-label="Mon compte">

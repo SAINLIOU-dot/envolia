@@ -7,6 +7,7 @@ import { auth } from "@/lib/auth";
 import { categoriesMarketplace, produitsMarketplace } from "@/lib/catalogue";
 import { favorisIds, produitsPlusVendus } from "@/lib/interactions";
 import { urlSite } from "@/lib/seo";
+import { lienDevenirVendeur } from "@/lib/conversion-vendeur";
 
 // Flux marketplace réel depuis la base : jamais rendu au build.
 export const dynamic = "force-dynamic";
@@ -22,9 +23,9 @@ export const dynamic = "force-dynamic";
 export default async function Accueil({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; categorie?: string }>;
+  searchParams: Promise<{ q?: string; categorie?: string; acces?: string }>;
 }) {
-  const { q, categorie } = await searchParams;
+  const { q, categorie, acces } = await searchParams;
   const session = await auth();
   const connecte = Boolean(session?.user?.id);
   let produits: Awaited<ReturnType<typeof produitsMarketplace>> = [];
@@ -71,6 +72,15 @@ export default async function Accueil({
   };
   return (
     <main>
+      {acces === "admin" && (
+        <div className="container pt-3">
+          <div className="alert alert-warning mb-0" role="alert">
+            Cette page est réservée à l&apos;administration d&apos;Envolia.
+            Vous êtes connecté avec un compte client ou vendeur.
+          </div>
+        </div>
+      )}
+      
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -165,7 +175,7 @@ export default async function Accueil({
                   Voir tout le marché
                 </Link>
               ) : (
-                <Link href="/inscription" className="btn btn-primary">
+                <Link href={lienDevenirVendeur(connecte)} className="btn btn-primary">
                   Ouvrir ma vitrine
                 </Link>
               )}
