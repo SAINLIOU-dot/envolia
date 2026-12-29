@@ -45,7 +45,7 @@ export default async function Personnalisation() {
       </div>
 
       <hr className="my-5" />
-      <h2 className="h4 fw-bold mb-1">Livraison et retours</h2>
+      <h2 id="livraison" className="h4 fw-bold mb-1" style={{ scrollMarginTop: "5rem" }}>Livraison et retours</h2>
       <p className="text-body-secondary mb-3">
         Frais de port forfaitaires, livraison offerte dès un seuil, délai
         d&apos;expédition et politique de retours : affichés sur votre vitrine
