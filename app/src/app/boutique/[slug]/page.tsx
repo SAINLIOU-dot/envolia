@@ -269,11 +269,16 @@ export default async function Vitrine({
         </section>
       )}
 
-      <section className="container py-4" style={{ maxWidth: "52rem" }}>
+      <section id="avis" className="container py-4" style={{ maxWidth: "52rem" }}>
         <h2 className="h3 fw-bold mb-1">Appréciations des clients</h2>
         <p className="mb-3">
           <ResumeAvis moyenne={note.moyenne} nombre={note.nombre} />
         </p>
+        {note.nombre > avis.length && (
+          <p className="small text-body-secondary">
+            Les {avis.length} avis les plus récents, sur {note.nombre} au total.
+          </p>
+        )}
         <ListeAvis avis={avis} />
       </section>
     </main>
