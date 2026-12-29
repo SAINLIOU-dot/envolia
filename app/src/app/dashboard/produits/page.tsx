@@ -55,12 +55,12 @@ export default async function MesProduits() {
       ) : (
         <div className="card shadow-sm">
           <div className="table-responsive">
-            <table className="table align-middle mb-0">
+            <table className="table table-sm align-middle mb-0">
               <thead className="table-light">
                 <tr>
-                  <th scope="col">Produit</th>
+                  <th scope="col" style={{ minWidth: 0 }}>Produit</th>
                   <th scope="col" className="d-none d-md-table-cell">Catégorie</th>
-                  <th scope="col">Prix</th>
+                  <th scope="col" className="text-nowrap">Prix</th>
                   <th scope="col" className="d-none d-md-table-cell">Stock</th>
                   <th scope="col" className="d-none d-md-table-cell">État</th>
                   <th scope="col" className="text-end position-sticky end-0 bg-body">Actions</th>
@@ -69,9 +69,9 @@ export default async function MesProduits() {
               <tbody>
                 {produits.map((p) => (
                   <tr key={p.id}>
-                    <td className="fw-semibold text-break">{p.nom}</td>
+                    <td className="fw-semibold text-break" style={{ minWidth: 0, maxWidth: "9rem" }}>{p.nom}</td>
                     <td className="d-none d-md-table-cell">{p.categorie ?? "—"}</td>
-                    <td>{formatPrix(p.prixCents)}</td>
+                    <td className="text-nowrap">{formatPrix(p.prixCents)}</td>
                     <td className="d-none d-md-table-cell">{p.stock}</td>
                     <td className="d-none d-md-table-cell">
                       {p.publie ? (
@@ -80,26 +80,25 @@ export default async function MesProduits() {
                         <span className="badge text-bg-secondary">Brouillon</span>
                       )}
                     </td>
-                    <td className="text-end text-nowrap position-sticky end-0 bg-body">
-                      <form className="d-inline" action={basculerPublication.bind(null, p.id)}>
-                        <button type="submit" className={`btn btn-sm me-2 ${p.publie ? "btn-outline-warning" : "btn-success"}`}>
+                    <td className="text-end position-sticky end-0 bg-body">
+                      <div className="d-flex flex-column flex-md-row justify-content-end gap-1">
+                      <form action={basculerPublication.bind(null, p.id)}>
+                        <button type="submit" className={`btn btn-sm w-100 text-nowrap ${p.publie ? "btn-outline-warning" : "btn-success"}`}>
                           {p.publie ? "Dépublier" : "Publier"}
                         </button>
                       </form>
                       <Link
                         href={`/dashboard/produits/${p.id}`}
-                        className="btn btn-sm btn-outline-secondary me-2"
+                        className="btn btn-sm btn-outline-secondary text-nowrap"
                       >
                         Modifier
                       </Link>
-                      <form
-                        className="d-inline"
-                        action={effacerProduit.bind(null, p.id)}
-                      >
-                        <button type="submit" className="btn btn-sm btn-outline-danger">
+                      <form action={effacerProduit.bind(null, p.id)}>
+                        <button type="submit" className="btn btn-sm btn-outline-danger w-100 text-nowrap">
                           Supprimer
                         </button>
                       </form>
+                      </div>
                     </td>
                   </tr>
                 ))}
