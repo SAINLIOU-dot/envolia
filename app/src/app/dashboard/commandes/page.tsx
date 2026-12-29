@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { boutiqueDuVendeur } from "@/lib/actions-produits";
-import { avancerCommande } from "@/lib/actions-panier";
+import { annulerCommandeVendeur, avancerCommande } from "@/lib/actions-panier";
 import { expedierCommande } from "@/lib/actions-livraison-promo";
 import { formatPrix } from "@/lib/catalogue";
 import { LIBELLES_STATUT, listerCommandesVendeur } from "@/lib/commandes";
@@ -63,7 +63,7 @@ export default async function CommandesVendeur() {
                 <li className="list-group-item d-flex justify-content-between">
                   <span>Livraison</span>
                   <span>
-                    {c.fraisPortCents === 0 ? "Offerte" : formatPrix(c.fraisPortCents)}
+                    {c.fraisPortCents === 0 ? "0,00 €" : formatPrix(c.fraisPortCents)}
                   </span>
                 </li>
               </ul>
@@ -109,6 +109,13 @@ export default async function CommandesVendeur() {
                         {c.statut === "expediee"
                           ? "Mettre à jour le suivi"
                           : "Marquer expédiée"}
+                      </button>
+                    </form>
+                  )}
+                  {(c.statut === "payee" || c.statut === "payee_simulee") && (
+                    <form action={annulerCommandeVendeur.bind(null, c.id)}>
+                      <button className="btn btn-sm btn-outline-danger" type="submit">
+                        Annuler la commande
                       </button>
                     </form>
                   )}
