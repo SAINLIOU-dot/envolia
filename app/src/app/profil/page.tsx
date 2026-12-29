@@ -41,7 +41,7 @@ export default async function Profil() {
       ? [
           { libelle: "Produits", valeur: user.shop!._count.products, href: "/dashboard/produits" },
           { libelle: "Ventes", valeur: user.shop!._count.orders, href: "/dashboard" },
-          { libelle: "Avis reçus", valeur: user.shop!._count.reviews, href: `/boutique/${user.shop!.slug}` },
+          { libelle: "Avis reçus", valeur: user.shop!._count.reviews, href: `/boutique/${user.shop!.slug}#avis` },
         ]
       : []),
   ];
@@ -169,7 +169,7 @@ export default async function Profil() {
             <dd className="col-sm-9">{libelleRole(user.role)}</dd>
             <dt className="col-sm-3">Compte créé le</dt>
             <dd className="col-sm-9">
-              {user.createdAt.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
+              {user.createdAt.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })}
             </dd>
           </dl>
         </div>
@@ -235,10 +235,10 @@ export default async function Profil() {
               <h2 className="h5 fw-bold mb-2">Vous n'avez pas encore de boutique</h2>
               <p className="text-body-secondary">
                 Devenez vendeur pour ouvrir votre vitrine, publier vos créations
-                et vendre sur la marketplace : 8 % de commission sur les ventes
-                marketplace, 4 % sur vos ventes directes, aucun abonnement.
+                et vendre sur la marketplace, sans abonnement. Les conditions
+                vendeur sont détaillées dans la vitrine officielle Envolia.
               </p>
-              <Link href="/dashboard" className="btn btn-primary">
+              <Link href="/dashboard/devenir-vendeur" className="btn btn-primary">
                 Devenir vendeur
               </Link>
             </>
