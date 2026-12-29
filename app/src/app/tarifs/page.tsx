@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { auth } from "@/lib/auth";
+import { lienDevenirVendeur } from "@/lib/conversion-vendeur";
 import SimulateurTarifs from "@/components/SimulateurTarifs";
 import {
   IconeAmpoule,
@@ -117,7 +119,9 @@ const FAQ = [
   },
 ];
 
-export default function PageTarifs() {
+export default async function PageTarifs() {
+  const session = await auth();
+  const lienVendeur = lienDevenirVendeur(Boolean(session?.user));
   const taux = tauxAffiches();
 
   return (
@@ -299,7 +303,7 @@ export default function PageTarifs() {
             engagement et sans être enfermé.
           </p>
           <div className="d-flex flex-wrap justify-content-center gap-2">
-            <Link href="/inscription" className="btn btn-primary btn-lg">
+            <Link href={lienVendeur} className="btn btn-primary btn-lg">
               Devenir vendeur
             </Link>
             <Link href="/tremplin" className="btn btn-outline-primary btn-lg">
